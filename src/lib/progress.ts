@@ -1,0 +1,43 @@
+// Local-only progress. Nothing leaves the device (COPPA: collect as little as possible).
+export type DayLog = {
+  date: string; // YYYY-MM-DD, local time
+  warmGuess?: number;
+  warmOff?: number;
+  sharesNoClue?: boolean;
+  lab?: "melt" | "ai";
+  aiCaught?: boolean;
+  explained: number; // exhibits where the child gave a reason
+  idea?: string;
+};
+
+const KEY = "littlesolver.log.v1";
+
+export function today(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function loadLog(): DayLog[] {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as DayLog[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveDay(day: DayLog) {
+  try {
+    const log = loadLog().filter((d) => d.date !== day.date);
+    log.push(day);
+    localStorage.setItem(KEY, JSON.stringify(log.slice(-120)));
+  } catch {
+    // storage may be unavailable; the visit still works
+  }
+}
+
+export function visitNumber(): number {
+  const log = loadLog();
+  const t = today();
+  return log.filter((d) => d.date !== t).length + 1;
+}

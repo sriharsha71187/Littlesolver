@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LittleSolver
 
-## Getting Started
+A 15-minute daily visit to a hands-on puzzle museum for kids aged 8 to 10.
 
-First, run the development server:
+- **Lobby**: the floor plan is the menu. Galleries open in order.
+- **Gallery 1, Guess the jar**: estimate, lock it in, explain how.
+- **Gallery 2, Fair shares**: cut 3 pizzas, deal slices to 5 friends, decide what to do with the leftovers.
+- **Gallery 3, Lab wing**: World wing (the melting race) or AI wing (spot the sorter's slip, then retrain it).
+- **Exit**: passport stamps, a gift-shop souvenir, then the museum closes until tomorrow.
+- **/parent**: the weekly visitor log for grown-ups.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Sol, the audio-guide coach
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sol only gives clues and asks follow-up questions. It never decides whether an answer is right: each exhibit's answer key does that.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Without an API key, Sol uses the scripted lines in `src/lib/sol.ts`.
+- With a key, Sol calls OpenRouter from the server route `src/app/api/sol/route.ts`. The key never reaches the device.
 
-## Learn More
+```bash
+# .env.local
+OPENROUTER_API_KEY=sk-or-...
+OPENROUTER_MODEL=anthropic/claude-haiku-5.5   # optional; check the exact model id on openrouter.ai
+```
 
-To learn more about Next.js, take a look at the following resources:
+Every model reply is checked before it is shown. If it is too long or gives the answer away (patterns in `FORBIDDEN`), the scripted line is used instead. Requests ask OpenRouter to route only to providers that do not collect prompt data (`provider.data_collection: "deny"`), and they carry no names or identifiers.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Children's privacy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- No accounts, no ads, no tracking. Progress stays in the browser's local storage on the device.
+- Before any launch: verifiable parental consent and a privacy notice under the amended COPPA rule, and a review of what reaches the model provider.
 
-## Deploy on Vercel
+## Credits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3D exhibit objects: Microsoft Fluent Emoji (MIT). Fonts: Overpass and Atkinson Hyperlegible (SIL OFL).
