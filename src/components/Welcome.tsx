@@ -22,7 +22,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
       <main className="app">
         <div className="scene doors sign">
           <div className="marquee enter">
-            <small>Open daily · 15 minutes</small>
+            <small>Open daily, 15 minutes a visit</small>
             <h1>The Puzzle<br />Museum</h1>
             <p>One floor opens every day. Everything in here is meant to be touched.</p>
             <button className="say" onClick={() => readAloud(line)} aria-label="Read this aloud"><Speaker /></button>

@@ -100,7 +100,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
 
   return (
     <PuzzleCtx.Provider value={{ date, level: ctxLevel }}>
-      <main className="app">
+      <main className={`app g-${scene}`}>
         <div className="scene">
           <Band step={step} done={done} mins={mins} onBack={inWing ? () => setScene("lab") : () => setScene("map")} backLabel={inWing ? "Lab" : "Plan"} />
           {scene === "warm" && <Warmup p={day.warm} date={date} onDone={(r) => finish("warm", "estimate", r, { warmGuess: r.guess, warmOff: r.off })} />}

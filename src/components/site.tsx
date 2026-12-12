@@ -3,9 +3,6 @@ import Link from "next/link";
 import { Jar } from "./exhibits";
 
 // The signature: every section is a numbered room, labelled like a museum sign.
-function Room({ n, light, children }: { n: number; light?: boolean; children: React.ReactNode }) {
-  return <p className={`s-room-tag ${light ? "light" : ""}`}><b>{n}</b>{children}</p>;
-}
 
 export function SiteNav() {
   return (
@@ -17,7 +14,7 @@ export function SiteNav() {
           <Link href="/parents">For parents</Link>
           <Link href="/pricing">Pricing</Link>
         </nav>
-        <Link href="/play" className="s-btn small">Open the museum</Link>
+        <Link href="/play" className="s-btn small">Open<span className="long"> the museum</span></Link>
       </div>
     </header>
   );
@@ -46,13 +43,13 @@ export function Hero() {
     <section className="s-hero terr">
       <div className="s-wrap s-hero-in">
         <div className="s-hero-copy">
-          <h1>A puzzle museum for kids that opens a new floor every day</h1>
-          <p>Fifteen minutes of estimating, fair sharing, testing how the world works and catching an AI&apos;s mistakes. For ages 7 to 11, pitched to each child.</p>
+          <h1>A puzzle museum that changes every day</h1>
+          <p>Fifteen minutes of estimating, sharing, testing, and catching AI mistakes.</p>
           <div className="s-ctas">
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
             <Link href="/how-it-works" className="s-link">How a visit works</Link>
           </div>
-          <p className="s-meta">No account for kids · Free during early access</p>
+          <p className="s-meta">Ages 7 to 11, pitched to each child. No account, free in early access.</p>
         </div>
         <div className="s-exhibit" aria-label="The first exhibit of today's visit, guessing how many marbles are in a jar">
           <div className="s-ex-wall">
@@ -81,7 +78,6 @@ export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <Room n={1}>How a visit works</Room>
         <h2>Four galleries, fifteen minutes, then the museum closes</h2>
         <p className="s-lede">A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
@@ -111,7 +107,6 @@ export function Rules() {
     <section className="s-sec alt">
       <div className="s-wrap s-two">
         <div>
-          <Room n={2}>Thinking, not tapping</Room>
           <h2>Every exhibit is the same three moves</h2>
           <ol className="rules">
             <li><b>1</b><div><strong>Guess first</strong><span>A quick hunch before working it out. Estimating is a skill, so we practise it daily.</span></div></li>
@@ -136,7 +131,6 @@ export function AiLiteracy() {
     <section className="s-sec dark sign">
       <div className="s-wrap s-two">
         <div>
-          <Room n={3} light>The AI wing</Room>
           <h2>Kids will grow up with AI, so here they learn to check it</h2>
           <p className="s-lede light">The AI wing has a sorter that is very sure and sometimes wrong, and a chatbot that sounds smart and slips up. Kids find the mistake, fix it, and see how more examples change what a model does.</p>
           <ul className="s-list light">
@@ -162,7 +156,6 @@ export function Adapts() {
     <section className="s-sec">
       <div className="s-wrap s-two">
         <div>
-          <Room n={4}>Grows with your child</Room>
           <h2>Pitched to their age, then tuned to how they actually do</h2>
           <p className="s-lede">Age sets the starting point. Each skill then moves on its own: smooth day, a step harder; tough day with lots of clues, a step easier. No scores, no ranks, nothing for kids to lose.</p>
         </div>
@@ -181,7 +174,6 @@ export function Parents({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec alt" id="parents">
       <div className="s-wrap">
-        <Room n={5}>For grown-ups</Room>
         <h2>Fifteen minutes, then off the screen with something to talk about</h2>
         <div className="s-cards">
           <article><h3>A visitor log, not a leaderboard</h3><p>See what they tried this week, where each skill is pitched, and an idea in their own words.</p></article>
@@ -216,7 +208,6 @@ export function Pricing() {
   return (
     <section className="s-sec" id="pricing">
       <div className="s-wrap">
-        <Room n={6}>Pricing</Room>
         <h2>Free while the museum is in early access</h2>
         <p className="s-lede">We&apos;re still building floors and listening to families. Plans and prices will be announced before anything changes, and nothing will ever be charged without a grown-up choosing it.</p>
         <div className="s-prices">

@@ -51,7 +51,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
         <div className="home terr">
           <section className={`ticket enter ${desk.doneToday ? "used" : ""}`} aria-label="Today's ticket">
             <div className="tk-main">
-              <small>Admit one · {date}</small>
+              <small>Admit one, {date}</small>
               <h2>Floor {day.floor}<span>{day.floorName}</span></h2>
               <ul>
                 {galleries(day).map((g, i) => (
