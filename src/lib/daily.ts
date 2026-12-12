@@ -3,21 +3,25 @@
 // while the numbers are tuned to each child's level in that skill.
 // Pure functions only, so the server (Sol's answer guard) can rebuild any day.
 
-export type Strand = "estimate" | "number" | "world" | "ai";
+export type Strand = "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
 export type Levels = Record<Strand, number>; // 1 (easiest) .. 5
-export type GalleryId = "warm" | "core" | "world" | "ai";
+export type GalleryId = "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
 
-export const STRANDS: Strand[] = ["estimate", "number", "world", "ai"];
+export const STRANDS: Strand[] = ["estimate", "number", "logic", "space", "memory", "attention", "world", "ai"];
 export const STRAND_NAMES: Record<Strand, string> = {
   estimate: "Estimating",
   number: "Number sense",
+  logic: "Logic and patterns",
+  space: "Shapes and space",
+  memory: "Memory",
+  attention: "Focus",
   world: "How the world works",
   ai: "AI skills",
 };
 
 export function startLevels(age: number): Levels {
   const l = Math.min(5, Math.max(1, age - 6)); // 7 -> 1, 8 -> 2, 9 -> 3, 10 -> 4, 11 -> 5
-  return { estimate: l, number: l, world: l, ai: Math.max(1, l - 1) };
+  return { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1) };
 }
 
 /* ---------- seeded randomness ---------- */
@@ -81,7 +85,7 @@ function warm(date: string, level: number): WarmPuzzle {
 export type SharesPuzzle = Coach & { kind: "shares"; items: number; slices: number; friends: number; food: "pizza" | "pie"; each: number; left: number };
 export type BalancePuzzle = Coach & { kind: "balance"; target: number; weights: number[]; ways: number; leftBlocks: number[] };
 export type RulePuzzle = Coach & { kind: "rules"; m: number; b: number; rule: string; feeds: number; first: number; tests: number[]; min: number };
-export type CorePuzzle = SharesPuzzle | BalancePuzzle | RulePuzzle;
+export type CorePuzzle = SharesPuzzle | BalancePuzzle;
 
 // The rule machine: a secret "times m, then add b" rule. Find it from examples, then use it.
 const RULES: [number, number][][] = [
@@ -120,9 +124,8 @@ function rules(date: string, level: number): RulePuzzle {
 
 function core(date: string, level: number): CorePuzzle {
   const r = rng(`${date}:core:${level}`);
-  // The core game cycles shares -> balance -> rule machine, so the same game never comes two days running.
-  const kind = (["shares", "balance", "rules"] as const)[dayNumber(date) % 3];
-  if (kind === "rules") return rules(date, level);
+  // The number room alternates fair shares and the balance, so the same game never comes two days running.
+  const kind = dayNumber(date) % 2 === 0 ? "shares" : "balance";
   if (kind === "shares") {
     for (let tries = 0; tries < 50; tries++) {
       const slices = pick(r, level <= 2 ? [4, 6] : level <= 4 ? [6, 8] : [8, 10]);
@@ -150,6 +153,171 @@ function core(date: string, level: number): CorePuzzle {
     followup: "Could you make it level a different way, with fewer weights?",
     forbid: [num(target)],
     brief: `A balance scale; the left pan holds blocks; the child adds weights of ${weights.join(", ")} to the right pan.`,
+  };
+}
+
+/* ---------- logic: who has which pet ---------- */
+// A small logic grid. Clues are generated until exactly one answer fits, then trimmed to the fewest needed.
+export const PETS = ["dog", "cat", "fish", "rabbit", "turtle"] as const;
+export type Pet = (typeof PETS)[number];
+export type PetClue = { kid: number; pet: Pet; has: boolean };
+export type PetsPuzzle = Coach & { kind: "pets"; kids: string[]; pets: Pet[]; answer: Pet[]; clues: PetClue[] };
+const KIDS = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
+
+function perms<T>(xs: T[]): T[][] {
+  if (xs.length <= 1) return [xs];
+  return xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
+}
+const fits = (p: Pet[], cs: PetClue[]) => cs.every((c) => (p[c.kid] === c.pet) === c.has);
+
+function pets(date: string, level: number): PetsPuzzle {
+  const r = rng(`${date}:pets:${level}`);
+  const n = level >= 4 ? 4 : 3;
+  const kids = shuffle(r, KIDS).slice(0, n);
+  const petList = shuffle(r, [...PETS]).slice(0, n);
+  const answer = shuffle(r, petList);
+  const all = perms(petList);
+  // Negative clues make the child reason; lower levels get one "has" clue to start from.
+  const pool: PetClue[] = shuffle(r, kids.flatMap((_, k) => petList.filter((p) => p !== answer[k]).map((p) => ({ kid: k, pet: p, has: false }))));
+  const clues: PetClue[] = level <= 2 ? [{ kid: int(r, 0, n - 1), pet: "dog", has: true }] : [];
+  if (clues.length) clues[0].pet = answer[clues[0].kid];
+  for (const c of pool) {
+    if (all.filter((p) => fits(p, clues)).length === 1) break;
+    clues.push(c);
+  }
+  // Trim: drop any clue the answer doesn't need.
+  for (let i = clues.length - 1; i >= 0; i--) {
+    const without = clues.filter((_, j) => j !== i);
+    if (all.filter((p) => fits(p, without)).length === 1) clues.splice(i, 1);
+  }
+  return {
+    kind: "pets", kids, pets: petList, answer, clues: shuffle(r, clues),
+    hints: ["Start with a clue that says someone does NOT have a pet. Cross it off.", "Look for a row with only one pet left. That one must be theirs.", "Once a pet is taken, nobody else can have it. Cross it off for everyone else."],
+    followup: "Which clue helped most, and why?",
+    forbid: kids.map((k, i) => `${k}.{0,20}\\b${answer[i]}`),
+    brief: `A logic grid: ${n} children, ${n} pets, clues say who does or doesn't have each pet.`,
+  };
+}
+
+export function clueText(p: PetsPuzzle, c: PetClue) {
+  return c.has ? `${p.kids[c.kid]} has the ${c.pet}.` : `${p.kids[c.kid]} does not have the ${c.pet}.`;
+}
+
+export type LogicPuzzle = RulePuzzle | PetsPuzzle;
+function logic(date: string, level: number): LogicPuzzle {
+  return dayNumber(date) % 2 === 0 ? rules(date, level) : pets(date, level);
+}
+
+/* ---------- space: pack the crate ---------- */
+// A rectangle cut into pieces. The child fits them back in with no gaps; rotation from level 3.
+export type Cell = [number, number]; // [col, row]
+export type Piece = { id: number; cells: Cell[] }; // cells normalised to start at 0,0
+export type CratePuzzle = Coach & { kind: "crate"; w: number; h: number; pieces: Piece[]; rotate: boolean };
+
+export function normalise(cells: Cell[]): Cell[] {
+  const mx = Math.min(...cells.map((c) => c[0])), my = Math.min(...cells.map((c) => c[1]));
+  return cells.map(([x, y]) => [x - mx, y - my] as Cell).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+}
+export const rotateCells = (cells: Cell[]): Cell[] => normalise(cells.map(([x, y]) => [-y, x] as Cell));
+
+function crate(date: string, level: number): CratePuzzle {
+  const r = rng(`${date}:crate:${level}`);
+  const [w, h, maxSize] = [[3, 2, 3], [3, 3, 3], [4, 3, 4], [4, 4, 4], [5, 4, 5]][level - 1];
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const owner: number[][] = Array.from({ length: h }, () => Array(w).fill(-1));
+    const pieces: Cell[][] = [];
+    let ok = true;
+    for (let y = 0; y < h && ok; y++) for (let x = 0; x < w && ok; x++) {
+      if (owner[y][x] !== -1) continue;
+      const id = pieces.length, cells: Cell[] = [[x, y]];
+      owner[y][x] = id;
+      const size = int(r, 2, maxSize);
+      while (cells.length < size) {
+        const opts: Cell[] = [];
+        for (const [cx, cy] of cells) for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx >= 0 && ny >= 0 && nx < w && ny < h && owner[ny][nx] === -1) opts.push([nx, ny]);
+        }
+        if (!opts.length) break;
+        const [nx, ny] = pick(r, opts);
+        owner[ny][nx] = id;
+        cells.push([nx, ny]);
+      }
+      if (cells.length < 2) ok = false;
+      pieces.push(cells);
+    }
+    if (!ok || pieces.length < 3) continue;
+    const rotate = level >= 3;
+    return {
+      kind: "crate", w, h, rotate,
+      pieces: shuffle(r, pieces.map((cells, id) => {
+        let c = normalise(cells);
+        if (rotate) for (let k = int(r, 0, 3); k > 0; k--) c = rotateCells(c);
+        return { id, cells: c };
+      })),
+      hints: ["Start with the biggest or oddest-shaped piece.", "Corners are hard to fill. Which piece fits a corner?", rotate ? "Try turning a piece. Some only fit one way round." : "Count the empty squares. Which piece has that many?"],
+      followup: "Which piece was hardest to place, and how did you find its spot?",
+      forbid: [],
+      brief: `A ${w} by ${h} crate to fill with ${pieces.length} shaped pieces, no gaps${rotate ? ", pieces can be turned" : ""}.`,
+    };
+  }
+  throw new Error("crate generation failed");
+}
+
+/* ---------- memory: remember the path ---------- */
+// Tiles light up one by one; the child taps them back in order (a Corsi-style working-memory task).
+export type MemoryPuzzle = Coach & { kind: "path"; size: number; rounds: number[][] };
+function memory(date: string, level: number): MemoryPuzzle {
+  const r = rng(`${date}:path:${level}`);
+  const size = level >= 4 ? 5 : 4;
+  const len = [3, 4, 5, 6, 7][level - 1];
+  const rounds = [len, len, len + 1].map((n) => {
+    const seq: number[] = [];
+    while (seq.length < n) { const t = int(r, 0, size * size - 1); if (seq[seq.length - 1] !== t && !seq.includes(t)) seq.push(t); }
+    return seq;
+  });
+  return {
+    kind: "path", size, rounds,
+    hints: ["Say the path out loud as it lights up, like a story.", "Look for a shape: does the path make a line, a zigzag, a corner?", "Group the steps in twos or threes. Chunks are easier to hold."],
+    followup: "What trick did you use to remember the path?",
+    forbid: [],
+    brief: `Tiles on a ${size} by ${size} grid light up in order; the child repeats the path. Paths of ${len} to ${len + 1} steps.`,
+  };
+}
+
+/* ---------- attention: find them all ---------- */
+export type SpotItem = { img: string; flip: boolean; target: boolean; x: number; y: number; rot: number };
+export type AttentionPuzzle = Coach & { kind: "spot"; ask: string; items: SpotItem[]; targets: number };
+const CRITTERS = ["fish", "turtle", "rabbit", "cat", "dog"];
+function attention(date: string, level: number): AttentionPuzzle {
+  const r = rng(`${date}:spot:${level}`);
+  const total = [16, 20, 25, 30, 36][level - 1];
+  const targets = [4, 5, 5, 6, 7][level - 1];
+  const main = pick(r, ["fish", "turtle"]);
+  const facing = level >= 3; // from level 3 the target differs only by which way it faces
+  const ask = facing ? `Tap every ${main} facing left.` : `Tap every ${main}.`;
+  const others = CRITTERS.filter((c) => c !== main);
+  const items: Omit<SpotItem, "x" | "y">[] = [];
+  for (let i = 0; i < targets; i++) items.push({ img: main, flip: facing ? false : r() < 0.5, target: true, rot: 0 });
+  while (items.length < total) {
+    const lookAlike = facing && r() < 0.55;
+    items.push({ img: lookAlike ? main : pick(r, others), flip: lookAlike ? true : r() < 0.5, target: false, rot: 0 });
+  }
+  // Lay them on a loose grid with a little jitter so rows don't guide the eye.
+  const cols = Math.ceil(Math.sqrt(total * 1.2));
+  const cells = shuffle(r, Array.from({ length: cols * Math.ceil(total / cols) }, (_, i) => i)).slice(0, total);
+  const rows = Math.ceil(total / cols);
+  const placed: SpotItem[] = shuffle(r, items).map((it, i) => ({
+    ...it, rot: int(r, -18, 18),
+    x: ((cells[i] % cols) + 0.5 + (r() - 0.5) * 0.4) / cols,
+    y: (Math.floor(cells[i] / cols) + 0.5 + (r() - 0.5) * 0.4) / rows,
+  }));
+  return {
+    kind: "spot", ask, items: placed, targets,
+    hints: ["Search in rows, left to right, like reading.", "Look only at the shape first, then check which way it faces.", "Count how many you've found. Are any left in the corners?"],
+    followup: "How did you make sure you didn't miss any?",
+    forbid: [`\\b${targets}\\b`],
+    brief: `A busy picture of animals; the child must find every target: ${ask}`,
   };
 }
 
@@ -397,28 +565,51 @@ const SOUVENIRS = [
 ];
 
 // Today's line-up: 3 of the 4 kinds of game, in a random order. Same for every child on a date.
-export const ROOM_MINUTES: Record<GalleryId, number> = { warm: 4, core: 6, world: 5, ai: 5 };
-export function lineUp(date: string): GalleryId[] {
-  const r = rng(`${date}:lineup`);
-  return shuffle(r, ["warm", "core", "world", "ai"] as GalleryId[]).slice(0, 3);
+// Eight kinds of room, drawn from the research (see the games research doc): MindPal-style skills
+// (memory, attention, maths, problem solving), Think!Think!-style space and logic puzzles, and the AI skills
+// from the EU-OECD framework. Each day opens 3 of them in a random order.
+export const ROOMS: GalleryId[] = ["warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
+export const ROOM_MINUTES: Record<GalleryId, number> = { warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5 };
+// Never repeat a room from yesterday, so two days in a row always look different. Each day depends on the
+// day before, so the chain is walked forward from a fixed start date (a few hundred cheap steps, cached).
+const LINEUP_START = dayNumber("2026-01-01");
+const lineups = new Map<number, GalleryId[]>();
+function lineUpFor(n: number): GalleryId[] {
+  if (n <= LINEUP_START) return shuffle(rng(`lineup:${n}`), ROOMS).slice(0, 3);
+  const hit = lineups.get(n);
+  if (hit) return hit;
+  let prev = lineUpFor(LINEUP_START);
+  let from = LINEUP_START + 1;
+  for (let k = n - 1; k > LINEUP_START; k--) { const c = lineups.get(k); if (c) { prev = c; from = k + 1; break; } }
+  for (let k = from; k <= n; k++) {
+    prev = shuffle(rng(`lineup:${k}`), ROOMS.filter((g) => !prev.includes(g))).slice(0, 3);
+    lineups.set(k, prev);
+  }
+  return prev;
 }
-export const GALLERY_STRAND: Record<GalleryId, Strand> = { warm: "estimate", core: "number", world: "world", ai: "ai" };
+export function lineUp(date: string): GalleryId[] {
+  return lineUpFor(dayNumber(date));
+}
+export const GALLERY_STRAND: Record<GalleryId, Strand> = { warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai" };
 
 export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
   if (g === "warm") return { name: day.warm.title, img: day.warm.kind === "jar" ? "jar" : "seedling", line: "Estimate it" };
   if (g === "core") {
     const c = day.core;
     return c.kind === "shares" ? { name: "Fair shares", img: c.food === "pizza" ? "pizza" : "cookie", line: "Share it fairly" }
-      : c.kind === "rules" ? { name: "The rule machine", img: "gear", line: "Crack the rule" }
       : { name: "Level the scale", img: "balance-scale", line: "Balance it" };
   }
+  if (g === "logic") return day.logic.kind === "rules" ? { name: "The rule machine", img: "gear", line: "Crack the rule" } : { name: "Who has which pet?", img: "dog", line: "Use the clues" };
+  if (g === "space") return { name: "Pack the crate", img: "basket", line: "No gaps allowed" };
+  if (g === "memory") return { name: "Remember the path", img: "brain", line: "Watch, then repeat" };
+  if (g === "attention") return { name: "Find them all", img: "magnifier", line: "Don't miss one" };
   if (g === "world") return { name: day.world.title, img: day.world.object, line: day.world.doorLine };
   return day.ai.kind === "plan" ? { name: "Who should do it?", img: "robot", line: "Me, AI or a grown-up?" } : { name: "Ask it well", img: "speech-balloon", line: "Get AI to draw it" };
 }
 
 export type Day = {
   date: string; floor: number; floorName: string; order: GalleryId[];
-  warm: WarmPuzzle; core: CorePuzzle; world: WorldPuzzle; ai: AiPuzzle;
+  warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
   souvenir: (typeof SOUVENIRS)[number]; dinner: string;
 };
 
@@ -431,11 +622,11 @@ export function buildDay(date: string, levels: Levels): Day {
   const c = core(date, levels.number);
   const dinner = c.kind === "shares"
     ? `If ${c.friends} of us share ${c.items} ${c.food}s cut into ${c.slices}, what do we do with the extra slices?`
-    : c.kind === "rules" ? "Make up a secret number rule. Can anyone at the table guess it in three tries?"
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
     date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date),
-    warm: warm(date, levels.estimate), core: c, world: world(date, levels.world), ai: ai(date, levels.ai),
+    warm: warm(date, levels.estimate), core: c, logic: logic(date, levels.logic), space: crate(date, levels.space),
+    memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world), ai: ai(date, levels.ai),
     souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
   };
 }

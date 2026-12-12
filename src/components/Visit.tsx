@@ -5,13 +5,17 @@ import { useEffect, useMemo, useState } from "react";
 import { buildDay, GALLERY_STRAND, nextLevels, roomInfo, ROOM_MINUTES, type GalleryId } from "@/lib/daily";
 import { saveProfile, type Profile } from "@/lib/profile";
 import { loadLog, saveDay, today, visitNumber, type DayLog } from "@/lib/progress";
-import { AskItWell, Balance, Jar, PlanBoard, Race, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
+import { AskItWell, Balance, FindThemAll, Jar, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
 import { Band, PuzzleCtx } from "./parts";
 
 type Scene = "map" | GalleryId | "exit";
 const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) => string> = {
   warm: (_, log) => `guessed ${log.warmGuess ?? "?"}`,
-  core: (day) => (day.core.kind === "shares" ? "split it fairly" : day.core.kind === "rules" ? "cracked the rule" : "balanced it"),
+  core: (day) => (day.core.kind === "shares" ? "split it fairly" : "balanced it"),
+  logic: (day) => (day.logic.kind === "rules" ? "cracked the rule" : "matched every pet"),
+  space: () => "no gaps left",
+  memory: () => "remembered the path",
+  attention: () => "found them all",
   world: (day) => `ran the ${day.world.title.replace("The ", "").toLowerCase()}`,
   ai: (day) => (day.ai.kind === "plan" ? "picked the right helpers" : "asked AI clearly"),
 };
@@ -112,7 +116,11 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
           {scene === "warm" && <Warmup p={day.warm} date={date} onDone={(r) => finish("warm", r, { warmGuess: r.guess, warmOff: r.off })} />}
           {scene === "core" && day.core.kind === "shares" && <Shares p={day.core} onDone={(r) => finish("core", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "shares" })} />}
           {scene === "core" && day.core.kind === "balance" && <Balance p={day.core} onDone={(r) => finish("core", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "balance" })} />}
-          {scene === "core" && day.core.kind === "rules" && <RuleMachine p={day.core} onDone={(r) => finish("core", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "rules" })} />}
+          {scene === "logic" && day.logic.kind === "rules" && <RuleMachine p={day.logic} onDone={(r) => finish("logic", r, { logicGood: r.good, idea: r.idea })} />}
+          {scene === "logic" && day.logic.kind === "pets" && <PetsGrid p={day.logic} onDone={(r) => finish("logic", r, { logicGood: r.good })} />}
+          {scene === "space" && <PackCrate p={day.space} onDone={(r) => finish("space", r, { spaceGood: r.good })} />}
+          {scene === "memory" && <RememberPath p={day.memory} onDone={(r) => finish("memory", r, { memoryGood: r.good })} />}
+          {scene === "attention" && <FindThemAll p={day.attention} onDone={(r) => finish("attention", r, { attentionGood: r.good })} />}
           {scene === "world" && <Race p={day.world} onDone={(r) => finish("world", r, { worldGood: r.good })} />}
           {scene === "ai" && day.ai.kind === "plan" && <PlanBoard p={day.ai} onDone={(r) => finish("ai", r, { aiKind: "plan", aiGood: r.good })} />}
           {scene === "ai" && day.ai.kind === "ask" && <AskItWell p={day.ai} date={date} onDone={(r) => finish("ai", r, { aiKind: "ask", aiGood: r.good })} />}
