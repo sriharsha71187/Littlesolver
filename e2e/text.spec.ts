@@ -1,0 +1,58 @@
+import { expect, test, type Page } from "@playwright/test";
+import { GAMES } from "../src/lib/catalog";
+import { alignedWithHeader, textFits, watch, withProfile } from "./helpers";
+
+// Every screen, at the device's own size and in a shorter window (browser bars showing, a laptop
+// window that isn't full height): no text may be cut off, hidden out of reach, or drawn over other text.
+const AREAS = ["solve", "estimate", "number", "logic", "space", "memory", "attention", "world", "ai"];
+const RESULTS = Array.from({ length: 60 }, (_, i) => ({
+  t: new Date(Date.UTC(2026, 11, 1 + (i % 11), 9, i)).toISOString(),
+  game: GAMES[i % GAMES.length].id, area: AREAS[i % AREAS.length], good: i % 3 !== 0, clues: i % 4 === 0 ? 1 : 0, level: 3, free: i % 2 === 0,
+}));
+const LOG = Array.from({ length: 10 }, (_, i) => ({ date: `2026-12-${String(2 + i).padStart(2, "0")}`, explained: 0, complete: i % 3 !== 2, played: ["solve", "logic", "memory"] }));
+
+function sizes(page: Page) {
+  const v = page.viewportSize()!;
+  const list = [{ name: "own size", ...v }];
+  if (v.width >= 900) list.push({ name: "short window", width: v.width, height: 640 }, { name: "small laptop", width: 1024, height: 600 }, { name: "big screen", width: 1920, height: 1000 });
+  else list.push({ name: "with browser bars", width: v.width, height: v.height - 110 });
+  return list;
+}
+
+const ALIGNED = new Set(["front desk, new", "front desk, busy", "floor plan", "my skills", "visitor log", "settings", "free play"]);
+
+const SCREENS: [string, (page: Page) => Promise<void>][] = [
+  ["home page", async (p) => { await p.goto("/"); }],
+  ["how it works", async (p) => { await p.goto("/how-it-works"); }],
+  ["for parents", async (p) => { await p.goto("/parents"); }],
+  ["pricing", async (p) => { await p.goto("/pricing"); }],
+  ["privacy", async (p) => { await p.goto("/privacy"); }],
+  ["welcome doors", async (p) => { await p.goto("/play"); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("button.push, button.go").first().waitFor(); }],
+  ["front desk, new", async (p) => { await withProfile(p); await p.goto("/play"); await p.getByText("Front desk").waitFor(); }],
+  ["front desk, busy", async (p) => { await withProfile(p, { "littlesolver.results.v1": RESULTS, "littlesolver.log.v1": LOG }); await p.goto("/play"); await p.getByText("Front desk").waitFor(); }],
+  ["floor plan", async (p) => { await withProfile(p); await p.goto("/play"); await p.getByRole("button", { name: "Enter" }).click(); await p.locator(".fp").waitFor(); }],
+  ["first room", async (p) => { await withProfile(p); await p.goto("/play"); await p.getByRole("button", { name: "Enter" }).click(); await p.locator(".room.open").click(); await p.locator(".placard h2, .stage h2").first().waitFor(); }],
+  ["my skills", async (p) => { await withProfile(p, { "littlesolver.results.v1": RESULTS, "littlesolver.log.v1": LOG }); await p.goto("/play/skills"); await p.locator(".sk-hero").waitFor(); }],
+  ["visitor log", async (p) => { await withProfile(p, { "littlesolver.results.v1": RESULTS, "littlesolver.log.v1": LOG }); await p.goto("/play/parent"); await p.locator("h1, h2").first().waitFor(); }],
+  ["settings", async (p) => { await withProfile(p); await p.goto("/play/settings"); await p.locator("h1, h2").first().waitFor(); }],
+  ["sync gate", async (p) => { await withProfile(p); await p.goto("/play/sync"); await p.locator("input").first().waitFor(); }],
+  ["free play", async (p) => { await withProfile(p); await p.goto("/play/games"); await p.getByText("Play any game").waitFor(); }],
+];
+
+for (const [name, open] of SCREENS) {
+  test(`text fits: ${name}`, async ({ page }) => {
+    const errs = watch(page);
+    const problems: string[] = [];
+    for (const s of sizes(page)) {
+      await page.setViewportSize({ width: s.width, height: s.height });
+      await open(page);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(150);
+      const at = `${name} (${s.name} ${s.width}x${s.height})`;
+      try { await textFits(page, at); } catch (e) { problems.push((e as Error).message.split("\n").slice(0, 12).join("\n")); }
+      if (s.width >= 900 && ALIGNED.has(name)) try { await alignedWithHeader(page, at); } catch (e) { problems.push((e as Error).message.split("\n").slice(0, 12).join("\n")); }
+    }
+    expect(problems, problems.join("\n\n")).toEqual([]);
+    expect(errs).toEqual([]);
+  });
+}

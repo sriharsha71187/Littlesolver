@@ -184,3 +184,124 @@ export async function deckOnScreen(page: Page, where: string) {
   const vh = page.viewportSize()!.height;
   expect(box.y + box.height, `${where}: bottom controls are cut off`).toBeLessThanOrEqual(vh + 1);
 }
+
+// Text that a person can't fully read: cut off by a box that hides overflow, pushed above the top of a
+// scroll area (so it can never be scrolled to), off the side of the screen, or drawn on top of other text.
+export async function textProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const vw = document.documentElement.clientWidth;
+    type Item = { el: Element; text: string; rects: DOMRect[] };
+    const items: Item[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const label = (el: Element) => (el.className && typeof el.className === "string" ? `${el.tagName.toLowerCase()}.${el.className.split(" ")[0]}` : el.tagName.toLowerCase());
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = (n.textContent || "").trim();
+      if (!text) continue;
+      const el = n.parentElement;
+      if (!el || el.closest("script,style,noscript,[aria-hidden='true'],option")) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      // glyph boxes of tall display fonts reach past their line; measure the line itself
+      const lh = parseFloat(getComputedStyle(el).lineHeight);
+      const rects = [...r.getClientRects()].filter((x) => x.width > 1 && x.height > 1)
+        .map((x) => (lh && lh < x.height ? new DOMRect(x.x, x.y + (x.height - lh) / 2, x.width, lh) : x));
+      if (rects.length) items.push({ el, text: text.slice(0, 40), rects });
+    }
+    for (const it of items) {
+      let a: Element | null = it.el.parentElement; let flagged = false;
+      for (; a && !flagged && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+        const b = a.getBoundingClientRect();
+        if (b.width <= 2 || b.height <= 2) { flagged = true; break; } // visually hidden helper text
+        const top = b.top + a.clientTop, left = b.left + a.clientLeft, bottom = top + a.clientHeight, right = left + a.clientWidth;
+        const scrollY = /auto|scroll/.test(s.overflowY), scrollX = /auto|scroll/.test(s.overflowX);
+        for (const r of it.rects) {
+          // above the first scroll position: can never be reached
+          if (r.top < top - a.scrollTop - 2 && s.overflowY !== "visible") { out.push(`"${it.text}" sits above the top of ${label(a)} and can't be scrolled to`); flagged = true; break; }
+          if (!scrollY && s.overflowY !== "visible" && r.bottom > bottom + 2 && r.top < bottom) { out.push(`"${it.text}" is cut off at the bottom by ${label(a)}`); flagged = true; break; }
+          if (!scrollY && s.overflowY !== "visible" && r.top >= bottom) { out.push(`"${it.text}" is hidden below ${label(a)}`); flagged = true; break; }
+          if (!scrollX && s.overflowX !== "visible" && (r.right > right + 2 || r.left < left - 2)) { out.push(`"${it.text}" is cut off at the side by ${label(a)}`); flagged = true; break; }
+        }
+        if (scrollY || scrollX) break; // beyond here the scroll area can bring it into view
+      }
+      if (flagged) continue;
+      for (const r of it.rects) if (r.right > vw + 2 || r.left < -2) { out.push(`"${it.text}" runs off the side of the screen`); break; }
+    }
+    // what is actually painted: each box cut to every ancestor that hides or scrolls its overflow
+    for (const it of items) {
+      for (let a = it.el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+        const b = a.getBoundingClientRect();
+        it.rects = it.rects.map((r) => {
+          const l = Math.max(r.left, b.left), t = Math.max(r.top, b.top), rr = Math.min(r.right, b.right), bb = Math.min(r.bottom, b.bottom);
+          return new DOMRect(l, t, Math.max(0, rr - l), Math.max(0, bb - t));
+        }).filter((r) => r.width > 1 && r.height > 1);
+      }
+    }
+    // text drawn over other text, or under a picture
+    const fixedish = (el: Element) => { for (let e: Element | null = el; e; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return true; } return false; };
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const A = items[i], B = items[j];
+      if (A.el === B.el || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+      if (fixedish(A.el) !== fixedish(B.el)) continue; // a sticky bar over scrolled content is expected
+      let hit = false;
+      for (const p of A.rects) { for (const q of B.rects) {
+        const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+        if (w > 3 && h > Math.min(p.height, q.height) * 0.35) { hit = true; break; }
+      } if (hit) break; }
+      if (hit) out.push(`"${A.text}" overlaps "${B.text}"`);
+    }
+    const pics = [...document.querySelectorAll("img, svg.obj, .mini-jar")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    for (const pic of pics) {
+      let q = pic.getBoundingClientRect();
+      for (let a = pic.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a); if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+        const b = a.getBoundingClientRect(); const l = Math.max(q.left, b.left), t = Math.max(q.top, b.top);
+        q = new DOMRect(l, t, Math.max(0, Math.min(q.right, b.right) - l), Math.max(0, Math.min(q.bottom, b.bottom) - t));
+      }
+      if (q.width < 8 || q.height < 8) continue;
+      for (const it of items) {
+        if (pic.contains(it.el) || it.el.contains(pic) || fixedish(pic) !== fixedish(it.el)) continue;
+        // a picture in the same small label (icon beside its word) sits next to text, not on it
+        const hit = it.rects.some((p) => { const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); return w > 4 && h > p.height * 0.35; });
+        if (hit) out.push(`"${it.text}" is covered by a picture (${(pic.getAttribute("src") || pic.className.toString()).split("/").pop()})`);
+      }
+    }
+    return [...new Set(out)];
+  });
+}
+export async function textFits(page: Page, where: string) {
+  await page.evaluate(() => document.fonts.ready);
+  const p = await textProblems(page);
+  expect(p, `${where}: text can't be read`).toEqual([]);
+}
+
+// On wide screens the page content sits in the same column as the header: cards must not run past the
+// header's left and right edges, and the content block's outer edges must line up with them.
+export async function alignedWithHeader(page: Page, where: string) {
+  const r = await page.evaluate(() => {
+    const head = document.querySelector(".desk-h, .lobby-h, .band, .s-nav .wrap, .s-nav");
+    if (!head) return { skip: true, out: [] as string[] };
+    const hb = head.getBoundingClientRect(), hs = getComputedStyle(head);
+    const L = hb.left + parseFloat(hs.paddingLeft), R = hb.right - parseFloat(hs.paddingRight);
+    const blocks = [...document.querySelectorAll("main .card, main .room, main .ticket, main .sk-area, main .arc, main section")]
+      .filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 40 && !head.contains(e))
+      .map((e) => ({ e, b: e.getBoundingClientRect() }));
+    const out: string[] = [];
+    const name = (e: Element) => `${e.tagName.toLowerCase()}.${(e.className || "").toString().split(" ")[0]}`;
+    for (const { e, b } of blocks) {
+      if (b.left < L - 2) out.push(`${name(e)} starts ${Math.round(L - b.left)}px left of the header's edge`);
+      if (b.right > R + 2) out.push(`${name(e)} runs ${Math.round(b.right - R)}px past the header's right edge`);
+    }
+    if (blocks.length) {
+      const minL = Math.min(...blocks.map((x) => x.b.left)), maxR = Math.max(...blocks.map((x) => x.b.right));
+      if (Math.abs(minL - L) > 2) out.push(`content starts at ${Math.round(minL)}px but the header text starts at ${Math.round(L)}px`);
+      if (Math.abs(maxR - R) > 2 && maxR - minL > (R - L) * 0.6) out.push(`content ends at ${Math.round(maxR)}px but the header ends at ${Math.round(R)}px`);
+    }
+    return { skip: false, out: [...new Set(out)] };
+  });
+  expect(r.out, `${where}: out of line with the header`).toEqual([]);
+}

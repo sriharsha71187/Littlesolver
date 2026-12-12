@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { GAMES } from "../src/lib/catalog";
-import { deckOnScreen, finishButton, monkey, reacted, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
+import { deckOnScreen, finishButton, monkey, reacted, noOverflow, SOLVERS, textFits, watch, withProfile } from "./helpers";
 
 // Every game in free play: opens, fits the screen, can be played to its finish without errors.
 for (const g of GAMES) {
@@ -12,6 +12,7 @@ for (const g of GAMES) {
     await expect(page.locator(".placard h2, .stage h2").first()).toBeVisible();
     await noOverflow(page, g.name);
     await deckOnScreen(page, g.name);
+    await textFits(page, `${g.name}, start`);
     if (SOLVERS[g.id]) await SOLVERS[g.id](page);
     else {
       await monkey(page, 200, g.id.length * 7);
@@ -21,6 +22,7 @@ for (const g of GAMES) {
     const finished = (await finishButton(page).count()) > 0;
     test.info().annotations.push({ type: "finished-by-bot", description: String(finished) });
     if (finished) {
+      await textFits(page, `${g.name}, finish`);
       await finishButton(page).click();
       await expect(page.getByText("Play any game")).toBeVisible();
       const n = await page.evaluate(() => JSON.parse(localStorage.getItem("littlesolver.results.v1") || "[]").length);

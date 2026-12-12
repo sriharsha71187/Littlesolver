@@ -38,11 +38,6 @@ const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) =
   ai: (day) => (day.ai.kind === "plan" ? "picked the right helpers" : "asked AI clearly"),
 };
 // Where each of today's three rooms sits on the floor plan.
-const SPOTS: React.CSSProperties[] = [
-  { left: 0, top: 0, width: "50%", height: "40%" },
-  { left: "50%", top: 0, width: "50%", height: "40%" },
-  { left: 0, top: "40%", width: "62%", height: "36%" },
-];
 
 export default function Visit({ profile, onProfile, onHome }: { profile: Profile; onProfile: (p: Profile) => void; onHome: () => void }) {
   const [scene, setScene] = useState<Scene>("map");
@@ -87,12 +82,12 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   }
 
   if (scene === "map") {
-    const room = (k: GalleryId | "exit", style: React.CSSProperties, num: number, name: string, sub: string, obj: React.ReactNode) => {
+    const room = (k: GalleryId | "exit", num: number, name: string, sub: string, obj: React.ReactNode) => {
       const isDone = k !== "exit" && played.includes(k);
       const st = isDone ? "done" : next === k ? "open" : "";
       const can = next === k;
       return (
-        <button key={k} className={`room ${st}`} style={style} aria-disabled={!can} onClick={() => can && setScene(k)}>
+        <button key={k} className={`room ${st}`} aria-disabled={!can} onClick={() => can && setScene(k)}>
           <b>{num}</b><span>{name}</span><em>{next === k ? "Open now" : sub}</em>{obj}
         </button>
       );
@@ -105,15 +100,15 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
             <div style={{ flex: 1 }}><small>Visit {visit}</small><span className="fl">Floor {day.floor}</span><small>{day.floorName}</small></div>
             <small style={{ textAlign: "right" }}>{mins} minutes<br />{order.length} rooms today</small>
           </div>
-          <div className="terr" style={{ flex: 1, display: "flex" }}>
+          <div className="terr" style={{ flex: 1, display: "flex", overflowY: "auto", minHeight: 0 }}>
             <div className="fp enter">
               {order.map((g, i) => {
                 const info = roomInfo(day, g);
-                return room(g, SPOTS[i], i + 1, info.name, `${ROOM_MINUTES[g]} minutes`, info.img === "jar" ? <Jar className="obj" count={40} seed={date} /> : <img src={`/exhibits/${info.img}.webp`} alt="" />);
+                return room(g, i + 1, info.name, `${ROOM_MINUTES[g]} minutes`, info.img === "jar" ? <Jar className="obj" count={40} seed={date} /> : <img src={`/exhibits/${info.img}.webp`} alt="" />);
               })}
-              {room("exit", { left: "62%", top: "40%", width: "38%", height: "36%" }, 4, "Exit", "Passport", <img src="/exhibits/gift.webp" alt="" />)}
-              <div style={{ position: "absolute", left: 14, top: "80%", font: "800 14px/1.3 var(--head)" }}>Lobby<br /><span style={{ font: "400 13px/1.3 var(--body)", color: "var(--muted)" }}>You are here</span></div>
-              <Link className="room" href="/play/parent" style={{ left: "52%", top: "79%", width: "46%", height: "19%", justifyContent: "flex-end", alignItems: "flex-end", textAlign: "right", textDecoration: "none" }}>
+              {room("exit", 4, "Exit", "Passport", <img src="/exhibits/gift.webp" alt="" />)}
+              <div className="fp-here">Lobby<small>You are here</small></div>
+              <Link className="room fp-log" href="/play/parent">
                 <em>For grown-ups</em><span>Visitor log</span>
               </Link>
             </div>
