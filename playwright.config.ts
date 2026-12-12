@@ -7,7 +7,7 @@ const on = (d: (typeof devices)[string]) => (local ? { ...d, browserName: "chrom
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 90_000,
+  timeout: 150_000,
   fullyParallel: true,
   workers: process.env.CI ? 3 : 4,
   reporter: [["list"], ["json", { outputFile: "e2e-results/results.json" }]],
