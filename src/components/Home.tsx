@@ -81,7 +81,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
             <div className="shelf">
               {shelf.map((s, i) => <div key={i} className={s ? "" : "empty"}>{s && <img src={`/exhibits/${s}.webp`} alt="" />}</div>)}
             </div>
-            <p>{desk.explained > 0 ? `You have told Sol your reasons ${desk.explained} ${desk.explained === 1 ? "time" : "times"}.` : "Every visit ends at the gift shop."}</p>
+            <p>Every visit ends at the gift shop.</p>
           </section>
 
           <Link href="/play/games" className="card arc-link">

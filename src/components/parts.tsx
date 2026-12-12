@@ -59,10 +59,10 @@ export function Placard({ title, line }: { no?: string; title: string; line: str
 }
 
 export function SolLine({ text, quiet }: { text: string; quiet?: boolean }) {
-  return <div className={`line ${quiet ? "quiet" : ""}`} aria-live="polite"><b>Sol, your audio guide</b>{text}</div>;
+  return <div className={`line ${quiet ? "quiet" : ""}`} aria-live="polite">{text}</div>;
 }
 
-// The brass handset: a clue only when the child asks, one sentence at a time.
+// A small hint button: a clue only when the child asks, one sentence at a time.
 export function Guide({ exhibit, situation, idle, onClue }: {
   exhibit: ExhibitId; situation: string; idle: string; onClue?: () => void;
 }) {
@@ -82,39 +82,17 @@ export function Guide({ exhibit, situation, idle, onClue }: {
     readAloud(t);
   }
   return (
-    <div className="guide">
-      <button className={`handset ${level ? "" : "ping"}`} onClick={ask} aria-label="Ask Sol for a clue"><Handset /></button>
-      <div className={busy ? "thinking" : ""}><SolLine text={busy ? "Thinking..." : text ?? idle} quiet={!text} /></div>
+    <div className="hintrow">
+      <div className={`line ${text ? "hint" : "quiet"}`} aria-live="polite">{busy ? "…" : text ?? idle}</div>
+      <button className="hintbtn" onClick={ask} disabled={busy}>{level ? "Another hint" : "Hint"}</button>
     </div>
   );
 }
 
-// Explain-back: the child writes a reason, Sol answers with one follow-up question.
-export function Explain({ exhibit, situation, prompt, placeholder, done, onSaved }: {
+// The end of an exhibit. The write-your-reason step was removed (Dec 2026): it slowed kids down.
+// The props stay so every exhibit keeps one call site if the step ever comes back.
+export function Explain({ done }: {
   exhibit: ExhibitId; situation: string; prompt: string; placeholder: string; done: React.ReactNode; onSaved: (text: string) => void;
 }) {
-  const ctx = useContext(PuzzleCtx);
-  const [value, setValue] = useState("");
-  const [reply, setReply] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function send() {
-    if (!value.trim()) { setReply("Any idea counts. Try one, even a silly one."); return; }
-    setBusy(true);
-    onSaved(value.trim());
-    const t = await askSol({ exhibit, mode: "followup", hintLevel: 1, situation, childText: value.trim(), ...ctx });
-    setReply(t);
-    setBusy(false);
-    readAloud(t);
-  }
-  return (
-    <>
-      <SolLine text={busy ? "Thinking..." : reply ?? prompt} />
-      {reply && value.trim() ? done : (
-        <div className="text">
-          <textarea value={value} onChange={(e) => setValue(e.target.value)} aria-label={prompt} placeholder={placeholder} maxLength={300} />
-          <button className="go" onClick={send} disabled={busy}>Tell Sol</button>
-        </div>
-      )}
-    </>
-  );
+  return <>{done}</>;
 }

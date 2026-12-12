@@ -837,3 +837,9 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
   .mons{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media (min-width:900px){.deck>.readout{flex:none}}
+/* hint button (replaced the Sol handset, Dec 2026) */
+.hintrow{display:flex;align-items:center;gap:12px;min-height:44px}
+.hintrow .line{flex:1;font-size:15px}
+.line.hint{background:var(--g-ai);border-radius:14px;padding:8px 12px;color:var(--ink)}
+.hintbtn{flex:none;border:0;border-radius:var(--r-pill);background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink-2);padding:8px 14px;font:600 14px/1 var(--body);min-height:36px;display:inline-grid;place-items:center}
+.hintbtn:hover:not([disabled]){background:var(--paper-2)}

@@ -5,7 +5,7 @@ import { startLevels } from "@/lib/daily";
 import { BADGES, saveProfile, type Profile } from "@/lib/profile";
 import { today } from "@/lib/progress";
 import { readAloud } from "@/lib/sol";
-import { Handset, Speaker } from "./parts";
+import { Speaker } from "./parts";
 
 // First visit only: the front doors, a visitor badge, then meeting Sol.
 export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
@@ -13,7 +13,6 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const [name, setName] = useState("");
   const [badge, setBadge] = useState<string>("");
   const [age, setAge] = useState(0);
-  const [heard, setHeard] = useState(false);
   const nick = name.trim();
 
   if (step === "doors") {
@@ -84,7 +83,6 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
     );
   }
 
-  const hello = `Hi ${nick}. I'm Sol, your audio guide. I never tell you answers. When you've had a go, press me and I'll give you one clue.`;
   return (
     <main className="app">
       <div className="scene">
@@ -98,15 +96,11 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
           <ol className="rules">
             <li><b>1</b><div><strong>Guess first</strong><span>A quick hunch before you work it out.</span></div></li>
             <li><b>2</b><div><strong>Try it with your hands</strong><span>Cut, sort, drag, test. Mistakes are allowed.</span></div></li>
-            <li><b>3</b><div><strong>Say why</strong><span>Tell Sol how you know. Any idea counts.</span></div></li>
+            <li><b>3</b><div><strong>Stuck? Tap Hint</strong><span>You get one small clue at a time, never the answer.</span></div></li>
           </ol>
         </div>
         <div className="deck">
-          <div className="guide">
-            <button className={`handset ${heard ? "" : "ping"}`} onClick={() => { setHeard(true); readAloud(hello); }} aria-label="Pick up Sol's handset"><Handset /></button>
-            <div className={`line ${heard ? "" : "quiet"}`} aria-live="polite"><b>Sol, your audio guide</b>{heard ? hello : "Pick up the handset to meet me."}</div>
-          </div>
-          <button className="go" disabled={!heard} onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); onDone(p); }}>Get my ticket</button>
+          <button className="go" onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); onDone(p); }}>Get my ticket</button>
         </div>
       </div>
     </main>

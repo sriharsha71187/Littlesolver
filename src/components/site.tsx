@@ -59,7 +59,7 @@ export function Hero() {
           <div className="s-ex-deck">
             <span className="push" aria-hidden="true">Lock it in</span>
             <div className="readout"><b>90</b><i className="s-slider" aria-hidden="true"><i /></i></div>
-            <div className="line"><b>Sol, your audio guide</b>Guess first. Press me if you want a trick.</div>
+            <div className="hintrow"><div className="line quiet">Guess first, then lock it in.</div><span className="hintbtn" aria-hidden="true">Hint</span></div>
           </div>
         </div>
       </div>
@@ -115,15 +115,15 @@ export function Rules() {
           <ol className="rules">
             <li><b>1</b><div><strong>Guess first</strong><span>A quick hunch before working it out. Estimating is a skill, so we practise it daily.</span></div></li>
             <li><b>2</b><div><strong>Try it with your hands</strong><span>Mostly building, sorting, dragging and testing. Very little multiple choice.</span></div></li>
-            <li><b>3</b><div><strong>Say why</strong><span>Kids explain in their own words. Sol asks one follow-up question, like a good teacher would.</span></div></li>
+            <li><b>3</b><div><strong>Hint, not answer</strong><span>Stuck kids tap Hint for one small clue. The exhibit checks the work and shows what happened.</span></div></li>
           </ol>
         </div>
         <div className="s-sol">
           <div className="s-handset" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 4c-3 1-5 4-4 8 2 7 8 13 15 15 4 1 7-1 8-4l-5-4-3 2c-3-1-6-4-7-7l2-3z" fill="var(--ink)" /></svg></div>
-          <h3>Meet Sol, the audio guide</h3>
-          <p>Sol only speaks when a child picks up the handset, and only after they&apos;ve had a go. One short clue at a time, getting a little more specific each time.</p>
+          <h3>Hints that never give it away</h3>
+          <p>There&apos;s no chatty mascot. When a child is stuck, a small Hint button gives one short clue, a little more specific each time.</p>
           <p className="s-quote">&ldquo;Try counting just one row.&rdquo;</p>
-          <p>Sol never says the answer and never says right or wrong. The exhibit itself checks the work. If the AI ever tries to give an answer away, a filter swaps in a prepared clue.</p>
+          <p>A hint never says the answer. The exhibit itself checks the work. If the AI ever tries to give an answer away, a filter swaps in a prepared clue.</p>
         </div>
       </div>
     </section>
@@ -222,7 +222,7 @@ export function Pricing() {
         <div className="s-prices">
           <article className="on">
             <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
-            <ul><li>A new floor every day</li><li>All eight kinds of room and every game</li><li>Sol, the clue-only coach</li><li>The visitor log</li></ul>
+            <ul><li>A new floor every day</li><li>All eight kinds of room and every game</li><li>Hints that never give the answer</li><li>The visitor log</li></ul>
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
           </article>
           <article>
