@@ -30,9 +30,10 @@ export function SiteFooter() {
           <Link href="/parents">For parents</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/play">Open the museum</Link>
-          <Link href="/play/settings">Settings and privacy</Link>
+          <Link href="/play/settings">Settings</Link>
+          <Link href="/privacy">Privacy policy</Link>
         </nav>
-        <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts for children.</small>
+        <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts.</small>
       </div>
     </footer>
   );

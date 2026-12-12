@@ -1,4 +1,5 @@
 // A nickname and a badge, kept on this device only. No accounts, no email (COPPA).
+import { changed } from "./storage";
 import { startLevels, type Levels } from "./daily";
 import { loadLog, today, type DayLog } from "./progress";
 
@@ -29,7 +30,7 @@ export function loadProfile(): Profile | null {
 }
 
 export function saveProfile(p: Profile) {
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* optional */ }
+  try { localStorage.setItem(KEY, JSON.stringify(p)); changed(); } catch { /* optional */ }
 }
 
 export function clearProfile() {

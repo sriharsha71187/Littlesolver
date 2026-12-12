@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteFooter, SiteNav } from "@/components/site";
+
+export const metadata: Metadata = { title: "Privacy policy, LittleSolver" };
+
+// Plain-language policy. Keep it in step with the Google Play Data safety form.
+export default function Privacy() {
+  return (
+    <div className="site">
+      <SiteNav />
+      <main className="s-page">
+        <section className="s-sec">
+          <div className="s-wrap policy">
+            <h1>Privacy policy</h1>
+            <p className="s-lede">LittleSolver is for children aged 7 to 11. We collect as little as we can, we never sell or share it, and there are no ads or tracking. Last updated December 12, 2026.</p>
+
+            <h3>What stays on the device</h3>
+            <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, visit days, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>
+
+            <h3>Family sync (optional, off by default)</h3>
+            <p>A grown-up can turn on sync in <Link href="/play/sync">Sync devices</Link>. A copy of the data listed above is then kept on our server so other devices with the same family code can share it. There is no account, email or password: the family code is the only key. We store the code only in a scrambled (hashed) form.</p>
+            <ul>
+              <li>Purpose: only to sync progress between your devices. Not used for ads, profiling or anything else.</li>
+              <li>Sharing: never shared or sold. It is held by our storage provider (Upstash, on our hosting provider Vercel) only to run the service.</li>
+              <li>Deletion: &ldquo;Delete the synced copy&rdquo; removes it at once for every device. Copies unused for 400 days are deleted automatically.</li>
+              <li>Security: sent over encrypted connections (HTTPS). Wrong codes are limited to stop guessing. If a code was shared by mistake, make a new one from the same page.</li>
+              <li>We ask children to use a made-up nickname rather than their real name, so the synced copy doesn&apos;t identify anyone.</li>
+            </ul>
+
+            <h3>Hints</h3>
+            <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model to word the hint. The nickname and any other details are never sent, and providers are told not to store or train on it.</p>
+
+            <h3>What we never collect</h3>
+            <p>Real names, photos, voice, contact details, location, contacts, advertising IDs or device identifiers beyond a random number that tells your own synced devices apart.</p>
+
+            <h3>Parents&apos; rights</h3>
+            <p>You can review the data on the device in the <Link href="/play/parent">visitor log</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at [contact email to be added].</p>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

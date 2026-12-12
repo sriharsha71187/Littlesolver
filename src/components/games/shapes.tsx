@@ -296,12 +296,12 @@ export function RouteGame({ p, onDone }: { p: RouteP; onDone: Done }) {
         <Finish summary={over ? `Star reached${runs === 1 ? " on the first run" : ` in ${runs} runs`}. Testing and fixing is what programmers do.` : "Tricky route. Have a look where it went wrong."} situation="Programmed a robot route." prompt="How did you find the bug when the robot went wrong?" good={!!over && runs <= 3} clues={clues} onDone={onDone} />
       ) : (
         <>
-          <div className="prog" aria-label="Your program">{prog.length ? prog.map((c, k) => <button key={k} className={k === step ? "now" : ""} disabled={running} onClick={() => setProg(prog.filter((_, j) => j !== k))}>{(p.relative ? REL.find((r) => r.k === c)?.t : ARROWS.find((a) => a.k === c)?.t)}</button>) : <small>Your program is empty. Add moves below.</small>}</div>
-          <div className="keys">{keys.map((k) => <button key={k.k} disabled={running || prog.length >= 24} onClick={() => setProg([...prog, k.k])}>{k.t}</button>)}</div>
+          <div className="prog" aria-label="Your program">{prog.length ? prog.map((c, k) => <button key={k} className={k === step ? "now" : ""} disabled={running} onClick={() => { setProg(prog.filter((_, j) => j !== k)); setNote(null); }}>{(p.relative ? REL.find((r) => r.k === c)?.t : ARROWS.find((a) => a.k === c)?.t)}</button>) : <small>Your program is empty. Add moves below.</small>}</div>
+          <div className="keys">{keys.map((k) => <button key={k.k} disabled={running || prog.length >= 24} onClick={() => { setProg([...prog, k.k]); setNote(null); }}>{k.t}</button>)}</div>
           {won ? <SolLine text="The robot reached the star." /> : note ? <SolLine text={note} /> : <Hint situation={`Robot route on a ${p.size} grid, program ${prog.length} moves.`} idle="Add moves, then run it." onClue={() => setClues((c) => c + 1)} />}
           <div className="ctl">
             {won ? <button className="go grow" onClick={() => setOver(true)}>Done</button> : <>
-              <button className="go ghost" disabled={running || !prog.length} onClick={() => setProg(prog.slice(0, -1))}>Undo</button>
+              <button className="go ghost" disabled={running || !prog.length} onClick={() => { setProg(prog.slice(0, -1)); setNote(null); }}>Undo</button>
               <button className="go grow" disabled={running || !prog.length} onClick={run}>Run it</button>
               {runs >= 4 && <Skip onClick={() => setOver(false)} />}
             </>}

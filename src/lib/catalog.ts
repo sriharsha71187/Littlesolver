@@ -9,6 +9,15 @@ const g = (room: GalleryId, list: [string, string, string, string][], isNew = fa
   list.map(([id, name, img, line]) => ({ id, name, room, img, line, isNew }));
 
 export const GAMES: GameInfo[] = [
+  // Problem solving: one real-world problem, several steps, more than one way in.
+  ...g("solve", [
+    ["picnic", "Picnic on a budget", "basket", "Feed everyone, don't overspend"],
+    ["bus", "Catch the bus", "alarm-clock", "Read the timetable, work backwards"],
+    ["fence", "Fence the rabbit pen", "rabbit", "Most room for the fence you have"],
+    ["save", "Saving up", "coin", "How many weeks until you can buy it?"],
+    ["party", "Party planner", "gift", "Tables and cups for everyone"],
+    ["recipe", "Cook for more", "egg", "Scale the recipe"],
+  ], true),
   ...g("warm", [["jar", "Guess the jar", "magnifier", "Estimate it"], ["tray", "The busy tray", "seedling", "Estimate it"]]),
   ...g("warm", [
     ["line", "Where does it go?", "compass", "Find the spot on the line"],
@@ -76,3 +85,62 @@ export function gameFor(room: GalleryId, dayNo: number): string {
   const lap = Math.floor(dayNo / pool.length);
   return shuffle(rng(`${room}:lap:${lap}`), pool)[dayNo % pool.length];
 }
+
+// The real-world problem behind each game: who needs help, and why it matters. Shown on every placard
+// so a game reads as a problem to solve, not a drill.
+export const STORY: Record<string, string> = {
+  // Estimating
+  jar: "The school fair runs a guess-the-jar stall. Closest guess wins the jar.",
+  tray: "The baker spilled a tray of toppings and needs to know if there's enough left for one more cake.",
+  line: "The bus stops along a straight road. The driver needs to know where each stop goes.",
+  ribbon: "You're wrapping a present and have one paper clip to measure with. Is the ribbon long enough?",
+  flash: "A flock of birds flies past the window. The bird club wants to know how many.",
+  fill: "A recipe needs the glass filled to just the right level, and the glass has no marks.",
+  // Numbers
+  shares: "Friends are sharing food after the game. Nobody wants a smaller share.",
+  balance: "The market stall's scale has to balance before anything can be sold.",
+  target: "The baker has number cards for her trays and must make exactly the right number of cookies.",
+  coins: "The corner shop has run out of change. You must pay the exact amount.",
+  wall: "The builder left some bricks blank. Each brick must hold the two bricks under it added up.",
+  frog: "A frog has to get home to its lily pad, but it can only make two kinds of jumps.",
+  // Logic
+  rules: "A machine at the post office changes every number it is fed. Crack its rule before the parcels pile up.",
+  pets: "The pet show mixed up the name tags. Use the clues to give every pet back to the right child.",
+  garden: "The gardener wants every row and every column to have one of each plant.",
+  lights: "The street lights are wired together and the town is getting dark. Turn every light on.",
+  sequence: "Buses leave on a pattern. The timetable got torn, so work out what comes next.",
+  heavy: "The post office only has a see-saw scale. Line up the parcels from lightest to heaviest.",
+  // Space
+  crate: "Moving day. Every piece has to fit in the crate with no gaps, or the lid won't close.",
+  mirror: "The butterfly painting got smudged on one side. Paint it back so both wings match.",
+  turn: "The sofa has to be turned to fit through the door. Picture it turned before you lift it.",
+  route: "A delivery robot has to reach the star without hitting rocks. It only does what you program.",
+  cubes: "The warehouse needs a count of boxes, including the ones hidden at the back.",
+  // Memory
+  path: "The museum guide shows you a route once. Lead the group the same way.",
+  missing: "Packing for a trip: something didn't make it into the bag. What's missing?",
+  pairs: "The laundry got mixed up. Match every sock with its twin.",
+  places: "Someone moved everything in the toy room. Put each thing back where it was.",
+  echo: "The locker code is read out once. Remember it to open the locker.",
+  // Focus
+  spot: "Some animals got out of the pet shop. Find every single one before closing time.",
+  changes: "Overnight, someone swapped things on the shop shelf. Spot every change.",
+  ink: "The paint pots have the wrong labels. Sort them by the colour you see, not the word.",
+  switch: "You're the ticket checker. The card colour tells you which rule to use.",
+  trail: "Follow the treasure map's stops in order before the tide comes in.",
+  // World
+  melt: "Ice for the picnic is melting. Which spot keeps it frozen longest?",
+  dry: "The laundry has to be dry by tonight. Which place dries it fastest?",
+  sprout: "The class wants the fastest-growing beans for the fair.",
+  float: "You're building a raft. Which things will help it float?",
+  shadow: "The park needs shade. Work out where the shadow falls at different times of day.",
+  chain: "Foxes are disappearing from the woods. To see what changes, first work out who eats whom.",
+  ramp: "Make the toy car park in the spot. A good test changes one thing at a time.",
+  // AI
+  plan: "A real project with jobs to share out. Some jobs need you, some suit AI, some need a grown-up.",
+  ask: "You want AI to draw something for you. It only knows what you tell it.",
+  teach: "You're training a robot to sort monsters. It learns only from the examples you choose.",
+  chef: "A robot helper follows instructions exactly, even silly ones. Write steps it can't get wrong.",
+  isai: "Lots of things around you claim to be 'smart'. Which ones really use AI?",
+  share: "Before you type into a chatbot, decide what's OK to share and what stays private.",
+};

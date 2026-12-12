@@ -11,8 +11,9 @@ import GameView from "./games";
 import { loadProfile } from "@/lib/profile";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
+import { recordResult } from "@/lib/stats";
 
-const ORDER: GalleryId[] = ["warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
+const ORDER: GalleryId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
 const randomDate = () => new Date(Date.UTC(2026, 0, 1) + Math.floor(Math.random() * 1500) * 86400000).toISOString().slice(0, 10);
 
 export default function FreePlay() {
@@ -63,7 +64,10 @@ export default function FreePlay() {
   }
 
   const g = game.room;
-  const done = () => back();
+  const done = (r: { good: boolean; clues: number }) => {
+    recordResult({ game: game.id, area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]], free: true });
+    back();
+  };
   return (
     <PuzzleCtx.Provider value={{ date: day.date, level: levels[GALLERY_STRAND[g]], room: 1, last: true, free: true, game: game.id, seed }}>
       <main className={`app g-${g}`} key={round}>

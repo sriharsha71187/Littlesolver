@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useState } from "react";
 import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
+import { STORY } from "@/lib/catalog";
 
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
@@ -46,13 +47,15 @@ export function Band({ steps, at, onBack }: { steps: { id: string; mins: number;
 }
 
 export function Placard({ title, line }: { no?: string; title: string; line: string }) {
-  const { room, free } = useContext(PuzzleCtx);
+  const { room, free, game } = useContext(PuzzleCtx);
   const no = free ? "Free play" : `Exhibit ${room}`;
+  const story = game ? STORY[game] : undefined;
   return (
     <div className="placard">
       <span className="no">{no}</span>
       <h2>{title}</h2>
-      <button className="say" onClick={() => readAloud(`${title}. ${line}`)} aria-label="Read this label aloud"><Speaker /></button>
+      <button className="say" onClick={() => readAloud(`${title}. ${story ? story + " " : ""}${line}`)} aria-label="Read this label aloud"><Speaker /></button>
+      {story && <p className="story">{story}</p>}
       <p>{line}</p>
     </div>
   );

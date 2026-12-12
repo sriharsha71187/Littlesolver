@@ -1,0 +1,18 @@
+{
+  "name": "littlesolver-android",
+  "private": true,
+  "description": "Android wrapper for LittleSolver: a Capacitor app that opens the live site full screen.",
+  "scripts": {
+    "prepare-android": "cap add android && capacitor-assets generate --android && cap sync android",
+    "prepare-ios": "cap add ios && capacitor-assets generate --ios && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1"
+  }
+}

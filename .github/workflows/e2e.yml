@@ -1,0 +1,48 @@
+name: End-to-end tests
+
+# Plays the whole app in real Chromium, Firefox and WebKit (Safari) at phone, tablet and desktop sizes.
+# Results go to the "e2e" GitHub release as results-<device>.json (and failure screenshots).
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ["src/**", "e2e/**", "playwright.config.ts", "package.json", ".github/workflows/e2e.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: desktop-chrome, engine: chromium }
+          - { project: desktop-firefox, engine: firefox }
+          - { project: desktop-safari, engine: webkit }
+          - { project: iphone-se, engine: webkit }
+          - { project: iphone-15-pro-max, engine: webkit }
+          - { project: pixel-7, engine: chromium }
+          - { project: galaxy-s9, engine: chromium }
+          - { project: ipad-mini, engine: webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - name: Run tests
+        run: npx playwright test --project=${{ matrix.project }}
+        env: { CI: "1" }
+      - name: Publish results
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp e2e-results/results.json results-${{ matrix.project }}.json || echo '{}' > results-${{ matrix.project }}.json
+          (cd e2e-results && zip -qr ../failures-${{ matrix.project }}.zip artifacts) || true
+          gh release view e2e >/dev/null 2>&1 || gh release create e2e --prerelease --title "End-to-end test results" --notes "Latest results per device." || true
+          gh release upload e2e results-${{ matrix.project }}.json --clobber
+          [ -f failures-${{ matrix.project }}.zip ] && gh release upload e2e failures-${{ matrix.project }}.zip --clobber || true
