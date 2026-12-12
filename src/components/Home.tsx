@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { GAMES } from "@/lib/catalog";
 import { useEffect, useState } from "react";
 import { buildDay, roomInfo, type Day } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
@@ -84,7 +85,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           </section>
 
           <Link href="/play/games" className="card arc-link">
-            <h3>Play any game <span>14 games</span></h3>
+            <h3>Play any game <span>{GAMES.length} games</span></h3>
             <div className="arc-icons" aria-hidden="true">
               {["gear", "dog", "basket", "brain", "fish", "ice-cube", "robot"].map((i) => <img key={i} src={`/exhibits/${i}.webp`} alt="" />)}
             </div>

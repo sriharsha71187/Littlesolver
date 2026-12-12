@@ -2,6 +2,9 @@
 // Same date -> same kinds of exhibit for every child (families can compare notes),
 // while the numbers are tuned to each child's level in that skill.
 // Pure functions only, so the server (Sol's answer guard) can rebuild any day.
+import { esc, int, num, pick, rng, shuffle, type Coach } from "./rand";
+import { GAME, gameFor } from "./catalog";
+export { rng };
 
 export type Strand = "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
 export type Levels = Record<Strand, number>; // 1 (easiest) .. 5
@@ -24,34 +27,7 @@ export function startLevels(age: number): Levels {
   return { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1) };
 }
 
-/* ---------- seeded randomness ---------- */
-function hash(s: string) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-export function rng(seed: string) {
-  let a = hash(seed);
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const int = (r: () => number, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
-const pick = <T,>(r: () => number, xs: readonly T[]) => xs[Math.floor(r() * xs.length)];
-function shuffle<T>(r: () => number, xs: T[]) {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const num = (n: number) => `\\b${n}\\b`;
 
-/* ---------- coach material that travels with every exhibit ---------- */
-type Coach = { hints: string[]; followup: string; forbid: string[]; brief: string };
 
 /* ---------- gallery 1: estimation ---------- */
 export type WarmPuzzle = Coach & {
@@ -61,9 +37,9 @@ const JAR_THINGS: [string, string][] = [["marble", "marbles"], ["button", "butto
 const TRAY_THINGS: [string, string][] = [["seed", "seeds"], ["star", "stars"], ["sprinkle", "sprinkles"], ["pebble", "pebbles"]];
 const EST_RANGE = [[20, 45], [40, 85], [70, 140], [110, 210], [160, 300]];
 
-function warm(date: string, level: number): WarmPuzzle {
+function warm(date: string, level: number, want?: string): WarmPuzzle {
   const r = rng(`${date}:warm:${level}`);
-  const kind = dayNumber(date) % 2 === 0 ? "jar" : "tray"; // alternates, so no two days in a row match
+  const kind = want === "jar" || want === "tray" ? want : dayNumber(date) % 2 === 0 ? "jar" : "tray";
   const [lo, hi] = EST_RANGE[level - 1];
   const count = int(r, lo, hi);
   const max = Math.ceil((count * 2.2) / 10) * 10;
@@ -122,10 +98,10 @@ function rules(date: string, level: number): RulePuzzle {
   };
 }
 
-function core(date: string, level: number): CorePuzzle {
+function core(date: string, level: number, want?: string): CorePuzzle {
   const r = rng(`${date}:core:${level}`);
   // The number room alternates fair shares and the balance, so the same game never comes two days running.
-  const kind = dayNumber(date) % 2 === 0 ? "shares" : "balance";
+  const kind = want === "shares" || want === "balance" ? want : dayNumber(date) % 2 === 0 ? "shares" : "balance";
   if (kind === "shares") {
     for (let tries = 0; tries < 50; tries++) {
       const slices = pick(r, level <= 2 ? [4, 6] : level <= 4 ? [6, 8] : [8, 10]);
@@ -204,8 +180,9 @@ export function clueText(p: PetsPuzzle, c: PetClue) {
 }
 
 export type LogicPuzzle = RulePuzzle | PetsPuzzle;
-function logic(date: string, level: number): LogicPuzzle {
-  return dayNumber(date) % 2 === 0 ? rules(date, level) : pets(date, level);
+function logic(date: string, level: number, want?: string): LogicPuzzle {
+  const kind = want === "rules" || want === "pets" ? want : dayNumber(date) % 2 === 0 ? "rules" : "pets";
+  return kind === "rules" ? rules(date, level) : pets(date, level);
 }
 
 /* ---------- space: pack the crate ---------- */
@@ -363,9 +340,9 @@ const RACES = [
   },
 ] as const;
 
-function world(date: string, level: number): WorldPuzzle {
+function world(date: string, level: number, want?: string): WorldPuzzle {
   const r = rng(`${date}:world:${level}`);
-  const R = RACES[dayNumber(date) % RACES.length];
+  const R = RACES.find((x) => x.race === want) ?? RACES[dayNumber(date) % RACES.length];
   const n = Math.min(R.lanes.length, level <= 2 ? 3 : 4);
   const lanes = shuffle(r, [...R.lanes]).slice(0, n);
   const winner = [...lanes].sort((a, b) => a.rate - b.rate)[0];
@@ -549,8 +526,9 @@ export function draw(req: Partial<Card>, target: Card, seed: string): { card: Ca
 
 export type AiPuzzle = PlanPuzzle | AskPuzzle;
 
-function ai(date: string, level: number): AiPuzzle {
-  return dayNumber(date) % 2 === 0 ? plan(date, level) : ask(date, level);
+function ai(date: string, level: number, want?: string): AiPuzzle {
+  const kind = want === "plan" || want === "ask" ? want : dayNumber(date) % 2 === 0 ? "plan" : "ask";
+  return kind === "plan" ? plan(date, level) : ask(date, level);
 }
 
 /* ---------- the floor ---------- */
@@ -593,6 +571,8 @@ export function lineUp(date: string): GalleryId[] {
 export const GALLERY_STRAND: Record<GalleryId, Strand> = { warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai" };
 
 export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
+  const info = GAME[day.picks[g]];
+  if (info?.isNew) return { name: info.name, img: info.img, line: info.line };
   if (g === "warm") return { name: day.warm.title, img: day.warm.kind === "jar" ? "jar" : "seedling", line: "Estimate it" };
   if (g === "core") {
     const c = day.core;
@@ -608,7 +588,7 @@ export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; l
 }
 
 export type Day = {
-  date: string; floor: number; floorName: string; order: GalleryId[];
+  date: string; floor: number; floorName: string; order: GalleryId[]; picks: Record<GalleryId, string>;
   warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
   souvenir: (typeof SOUVENIRS)[number]; dinner: string;
 };
@@ -617,16 +597,18 @@ export function dayNumber(date: string) {
   return Math.floor(Date.parse(date + "T12:00:00Z") / 86400000);
 }
 
-export function buildDay(date: string, levels: Levels): Day {
+// force picks the game for a room (free play, and Sol rebuilding the exact puzzle a child sees).
+export function buildDay(date: string, levels: Levels, force: Partial<Record<GalleryId, string>> = {}): Day {
   const n = dayNumber(date);
-  const c = core(date, levels.number);
+  const picks = Object.fromEntries(ROOMS.map((g) => [g, force[g] ?? gameFor(g, n)])) as Record<GalleryId, string>;
+  const c = core(date, levels.number, picks.core);
   const dinner = c.kind === "shares"
     ? `If ${c.friends} of us share ${c.items} ${c.food}s cut into ${c.slices}, what do we do with the extra slices?`
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
-    date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date),
-    warm: warm(date, levels.estimate), core: c, logic: logic(date, levels.logic), space: crate(date, levels.space),
-    memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world), ai: ai(date, levels.ai),
+    date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date), picks,
+    warm: warm(date, levels.estimate, picks.warm), core: c, logic: logic(date, levels.logic, picks.logic), space: crate(date, levels.space),
+    memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world, picks.world), ai: ai(date, levels.ai, picks.ai),
     souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
   };
 }

@@ -5,7 +5,7 @@ import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
 // Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
-export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean }>({ date: "", level: 3, room: 1, last: false });
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
 
 // The button that ends an exhibit: on to the next room, or to the exit after the last one.
 export function NextRoom({ onClick }: { onClick: () => void }) {
