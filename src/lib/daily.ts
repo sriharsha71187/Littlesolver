@@ -59,7 +59,7 @@ const EST_RANGE = [[20, 45], [40, 85], [70, 140], [110, 210], [160, 300]];
 
 function warm(date: string, level: number): WarmPuzzle {
   const r = rng(`${date}:warm:${level}`);
-  const kind = rng(`${date}:warm-kind`)() < 0.5 ? "jar" : "tray";
+  const kind = dayNumber(date) % 2 === 0 ? "jar" : "tray"; // alternates, so no two days in a row match
   const [lo, hi] = EST_RANGE[level - 1];
   const count = int(r, lo, hi);
   const max = Math.ceil((count * 2.2) / 10) * 10;
@@ -120,9 +120,9 @@ function rules(date: string, level: number): RulePuzzle {
 
 function core(date: string, level: number): CorePuzzle {
   const r = rng(`${date}:core:${level}`);
-  const v = rng(`${date}:core-kind`)();
-  if (v >= 0.66) return rules(date, level);
-  const kind = v < 0.36 ? "shares" : "balance";
+  // The core game cycles shares -> balance -> rule machine, so the same game never comes two days running.
+  const kind = (["shares", "balance", "rules"] as const)[dayNumber(date) % 3];
+  if (kind === "rules") return rules(date, level);
   if (kind === "shares") {
     for (let tries = 0; tries < 50; tries++) {
       const slices = pick(r, level <= 2 ? [4, 6] : level <= 4 ? [6, 8] : [8, 10]);
@@ -197,7 +197,7 @@ const RACES = [
 
 function world(date: string, level: number): WorldPuzzle {
   const r = rng(`${date}:world:${level}`);
-  const R = pick(rng(`${date}:world-kind`), RACES);
+  const R = RACES[dayNumber(date) % RACES.length];
   const n = Math.min(R.lanes.length, level <= 2 ? 3 : 4);
   const lanes = shuffle(r, [...R.lanes]).slice(0, n);
   const winner = [...lanes].sort((a, b) => a.rate - b.rate)[0];
@@ -382,7 +382,7 @@ export function draw(req: Partial<Card>, target: Card, seed: string): { card: Ca
 export type AiPuzzle = PlanPuzzle | AskPuzzle;
 
 function ai(date: string, level: number): AiPuzzle {
-  return rng(`${date}:ai-kind`)() < 0.5 ? plan(date, level) : ask(date, level);
+  return dayNumber(date) % 2 === 0 ? plan(date, level) : ask(date, level);
 }
 
 /* ---------- the floor ---------- */
@@ -396,8 +396,28 @@ const SOUVENIRS = [
   { img: "books", name: "The guidebook", line: "You know this floor now." },
 ];
 
+// Today's line-up: 3 of the 4 kinds of game, in a random order. Same for every child on a date.
+export const ROOM_MINUTES: Record<GalleryId, number> = { warm: 4, core: 6, world: 5, ai: 5 };
+export function lineUp(date: string): GalleryId[] {
+  const r = rng(`${date}:lineup`);
+  return shuffle(r, ["warm", "core", "world", "ai"] as GalleryId[]).slice(0, 3);
+}
+export const GALLERY_STRAND: Record<GalleryId, Strand> = { warm: "estimate", core: "number", world: "world", ai: "ai" };
+
+export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
+  if (g === "warm") return { name: day.warm.title, img: day.warm.kind === "jar" ? "jar" : "seedling", line: "Estimate it" };
+  if (g === "core") {
+    const c = day.core;
+    return c.kind === "shares" ? { name: "Fair shares", img: c.food === "pizza" ? "pizza" : "cookie", line: "Share it fairly" }
+      : c.kind === "rules" ? { name: "The rule machine", img: "gear", line: "Crack the rule" }
+      : { name: "Level the scale", img: "balance-scale", line: "Balance it" };
+  }
+  if (g === "world") return { name: day.world.title, img: day.world.object, line: day.world.doorLine };
+  return day.ai.kind === "plan" ? { name: "Who should do it?", img: "robot", line: "Me, AI or a grown-up?" } : { name: "Ask it well", img: "speech-balloon", line: "Get AI to draw it" };
+}
+
 export type Day = {
-  date: string; floor: number; floorName: string;
+  date: string; floor: number; floorName: string; order: GalleryId[];
   warm: WarmPuzzle; core: CorePuzzle; world: WorldPuzzle; ai: AiPuzzle;
   souvenir: (typeof SOUVENIRS)[number]; dinner: string;
 };
@@ -414,7 +434,7 @@ export function buildDay(date: string, levels: Levels): Day {
     : c.kind === "rules" ? "Make up a secret number rule. Can anyone at the table guess it in three tries?"
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
-    date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length],
+    date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date),
     warm: warm(date, levels.estimate), core: c, world: world(date, levels.world), ai: ai(date, levels.ai),
     souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
   };

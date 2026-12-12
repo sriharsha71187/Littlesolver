@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useMemo, useState } from "react";
-import { applyRule, draw, JOB_MISS, JOB_OK, OWNERS, readRequest, rng, THINGS, type AiPuzzle, type AskPuzzle, type BalancePuzzle, type Card, type CardKey, type Lane, type Owner, type PlanPuzzle, type RulePuzzle, type SharesPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
-import { Explain, Guide, NAMES, Placard, SolLine } from "./parts";
+import { applyRule, draw, JOB_MISS, JOB_OK, OWNERS, readRequest, rng, THINGS, type AskPuzzle, type BalancePuzzle, type Card, type CardKey, type Lane, type Owner, type PlanPuzzle, type RulePuzzle, type SharesPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
+import { Explain, Guide, NAMES, NextRoom, Placard, SolLine } from "./parts";
 
 const img = (n: string) => `/exhibits/${n}.webp`;
 export type Result = { clues: number; good: boolean; idea?: string; guess?: number; off?: number };
@@ -90,7 +90,7 @@ export function Warmup({ p, date, onDone }: { p: WarmPuzzle; date: string; onDon
             </div>
             <Explain exhibit="warm" situation={`The child guessed ${guess}; the real count is ${p.count}.`}
               prompt={`${close ? "Really close. Sharp guess." : `Off by ${off}.`} How did you decide?`} placeholder="I counted one part, then..."
-              onSaved={() => {}} done={<button className="go" onClick={() => onDone({ guess, off, good: close, clues })}>Next gallery</button>} />
+              onSaved={() => {}} done={<NextRoom onClick={() => onDone({ guess, off, good: close, clues })} />} />
           </>
         )}
       </div>
@@ -153,7 +153,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${Math.min(p.friends, 8)},minmax(0,1fr))` }}>{plates.map((n, i) => <div className="flap" key={i}><b>{n}</b><span>{names[i]}</span></div>)}</div>
             <Explain exhibit="core" situation={`All cut; each of ${p.friends} friends has ${plates[0]} slices and ${left} slices are left.`}
               prompt={`Everyone has ${plates[0]}, and ${left} ${left === 1 ? "is" : "are"} left. What should they do?`} placeholder="They could..."
-              onSaved={setIdea} done={<button className="go" onClick={() => onDone({ clues, good: true, idea })}>Next gallery</button>} />
+              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -208,7 +208,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
           <>
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${ways.length},minmax(0,1fr))` }}>{ways.map((w) => <div className="flap" key={w}><b style={{ fontSize: 18 }}>{w}</b><span>a level way</span></div>)}</div>
             <Explain exhibit="core" situation={`The child balanced ${p.target} as ${ways.join(" and ")}.`} prompt="How did you know which weights to try?" placeholder="I started with..."
-              onSaved={setIdea} done={<button className="go" onClick={() => onDone({ clues, good: true, idea })}>Next gallery</button>} />
+              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -228,23 +228,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
   );
 }
 
-/* ---------- Gallery 3: lab wing ---------- */
-export function LabPick({ world, ai, onPick }: { world: WorldPuzzle; ai: AiPuzzle; onPick: (w: "world" | "ai") => void }) {
-  const aiObj = ai.kind === "plan" ? "robot" : "speech-balloon";
-  return (
-    <>
-      <div className="stage terr">
-        <Placard no="Gallery 3" title="Pick a door" line="No points in here. Just finding out." />
-        <div className="doors enter" style={{ marginBottom: 18 }}>
-          <button className="door" onClick={() => onPick("world")}><div className="arch"><img src={img(world.object)} alt="" /><span className="tag2">World wing</span></div><b>{world.door}</b><span>{world.doorLine}</span></button>
-          <button className="door" onClick={() => onPick("ai")}><div className="arch"><img src={img(aiObj)} alt="" /><span className="tag2">AI wing</span></div><b>{ai.kind === "plan" ? "Who should do it?" : "Ask it well"}</b><span>{ai.kind === "plan" ? "Me, AI, a tool or a grown-up?" : "Can you get AI to draw it?"}</span></button>
-        </div>
-      </div>
-      <div className="deck"><SolLine text="Pick the one you're curious about. Tomorrow both doors change." quiet /></div>
-    </>
-  );
-}
-
+/* ---------- World: prediction races ---------- */
 function LaneIcon({ icon }: { icon: string }) {
   if (icon === "salt") return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="12" y="10" width="16" height="26" rx="4" fill="var(--salt)" stroke="var(--ink)" strokeWidth="2.5" /><rect x="12" y="4" width="16" height="8" fill="var(--muted)" /></svg>;
   if (icon === "shade") return <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M4 22 A16 16 0 0 1 36 22 Z" fill="var(--shade)" /><path d="M20 22 V38" stroke="var(--ink)" strokeWidth="2.5" /></svg>;
@@ -283,7 +267,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
         {ranked && t >= end ? (
           <Explain exhibit="world" situation={`Race over: ${winner.label} finished first and ${last.label} last.`}
             prompt={`${order[0] === winner.id ? "Your first pick won." : `"${winner.label}" won.`} ${p.question}`} placeholder="I think..."
-            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: order[0] === winner.id })}>Leave the lab</button>} />
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: order[0] === winner.id })} />} />
         ) : ranked ? <button className="go ghost" onClick={() => { setOrder([]); setT(0); }}>Change my order</button>
           : <Guide exhibit="world" onClue={() => setClues((c) => c + 1)} situation={`The child has ranked ${order.length} of ${n}.`} idle="Make your prediction first." />}
       </div>
@@ -373,7 +357,7 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
             <Explain exhibit="core" situation={`The child predicted every output; the rule is: ${p.rule}.`} prompt="All three right. What is the secret rule, in your words?" placeholder="It takes the number and..."
               onSaved={setIdea} done={<>
                 <SolLine text={`The rule was: ${p.rule}. You found it from examples, which is how an AI learns too.`} />
-                <button className="go" onClick={() => onDone({ clues, good: checks === 1, idea })}>Next gallery</button>
+                <NextRoom onClick={() => onDone({ clues, good: checks === 1, idea })} />
               </>} />
           </>
         )}
@@ -433,7 +417,7 @@ export function PlanBoard({ p, onDone }: { p: PlanPuzzle; onDone: (r: Result) =>
         {allOk ? (
           <Explain exhibit="ai" situation={`The child planned "${p.title}" and every job went well after ${runs} ${runs === 1 ? "run" : "runs"}.`}
             prompt="Every job went well. Which job did you keep for yourself, and why?" placeholder="I kept... because..."
-            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: runs === 1 })}>Leave the lab</button>} />
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: runs === 1 })} />} />
         ) : (
           <>
             <div className="ctl">
@@ -527,7 +511,7 @@ export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onD
             prompt={`It matched on try ${tries.length}. What did you add that made it work?`} placeholder="I said how many and..."
             onSaved={() => {}} done={<>
               <SolLine text="AI fills every gap with a guess. The more clearly you ask, the less it guesses." />
-              <button className="go" onClick={() => onDone({ clues, good: tries.length <= 2 })}>Leave the lab</button>
+              <NextRoom onClick={() => onDone({ clues, good: tries.length <= 2 })} />
             </>} />
         ) : (
           <>

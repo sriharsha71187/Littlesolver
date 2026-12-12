@@ -32,8 +32,8 @@ export default function VisitorLog() {
   const jars = week.filter((d) => d.warmOff !== undefined);
   const close = jars.filter((d) => (d.warmOff ?? 99) <= 9).length;
   const noClue = week.filter((d) => d.sharesNoClue).length;
-  const ai = week.filter((d) => d.lab === "ai");
-  const worldDays = week.filter((d) => d.lab === "world" || d.lab === "melt");
+  const ai = week.filter((d) => d.lab === "ai" || d.aiKind);
+  const worldDays = week.filter((d) => d.lab === "world" || d.lab === "melt" || d.worldGood !== undefined);
   const explained = week.filter((d) => d.explained > 0).length;
   const lastIdea = [...week].reverse().find((d) => d.idea)?.idea;
   const label = new Date(days[0] + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" });

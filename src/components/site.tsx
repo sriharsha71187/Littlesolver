@@ -68,18 +68,18 @@ export function Hero() {
 }
 
 const GALLERIES = [
-  { n: 1, min: 3, name: "Warm-up", what: "Estimate a jar, a tray, a crowd. Lock in a guess, then see how close you got.", img: "magnifier" },
-  { n: 2, min: 6, name: "Core puzzle", what: "Share pizzas fairly, level a scale, find more than one way. Real numbers, real leftovers.", img: "balance-scale" },
-  { n: 3, min: 4, name: "Lab wing", what: "Pick a door. Run a melting, drying or sprouting race, or teach and test an AI.", img: "test-tube" },
-  { n: 4, min: 2, name: "Exit", what: "Stamp the passport, open the gift shop, take home a question for dinner.", img: "gift" },
+  { n: 1, min: 4, name: "Estimating", what: "Guess a jar or a busy tray. Lock in a guess, then see how close you got.", img: "magnifier" },
+  { n: 2, min: 6, name: "Number puzzles", what: "Share pizzas fairly, level a scale, or crack a number machine's secret rule.", img: "balance-scale" },
+  { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
+  { n: 4, min: 5, name: "AI skills", what: "Decide who should do each job, or get a picture AI to draw exactly what you mean.", img: "robot" },
 ];
 
 export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <h2>Four galleries, fifteen minutes, then the museum closes</h2>
-        <p className="s-lede">A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
+        <h2>Three rooms a day, picked at random, then the museum closes</h2>
+        <p className="s-lede">Each day opens three of these four kinds of room, in a different order, about 15 minutes in all. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
           {GALLERIES.map((g) => (
             <article key={g.n} className={`s-room r${g.n}`}>
@@ -216,7 +216,7 @@ export function Pricing() {
         <div className="s-prices">
           <article className="on">
             <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
-            <ul><li>A new floor every day</li><li>All four galleries and both lab wings</li><li>Sol, the clue-only coach</li><li>The visitor log</li></ul>
+            <ul><li>A new floor every day</li><li>All four kinds of room and every game</li><li>Sol, the clue-only coach</li><li>The visitor log</li></ul>
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
           </article>
           <article>
