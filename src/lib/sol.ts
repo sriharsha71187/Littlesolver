@@ -28,7 +28,7 @@ export function coachMaterial(req: Pick<SolRequest, "exhibit" | "date" | "level"
     return { hints: [LAB_HINT], followup: LAB_FOLLOW, forbid: [] as string[], brief: "" };
   }
   const l = Math.min(5, Math.max(1, Math.round(req.level ?? 3)));
-  const levels: Levels = { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: l };
+  const levels: Levels = { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: l };
   return buildDay(req.date, levels, game ? { [req.exhibit]: game } : {})[req.exhibit];
 }
 

@@ -13,6 +13,7 @@ import { isNewGame } from "@/lib/games";
 
 // What a newer game writes into the day's log, so the visitor log can report on each room.
 function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
+  if (g === "solve") return { solveKind: id, solveGood: r.good, idea: r.idea };
   if (g === "core") return { sharesNoClue: r.clues === 0, idea: r.idea };
   if (g === "logic") return { logicGood: r.good, idea: r.idea };
   if (g === "space") return { spaceGood: r.good };
@@ -25,6 +26,7 @@ function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
 
 type Scene = "map" | GalleryId | "exit";
 const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) => string> = {
+  solve: () => "solved it",
   warm: (_, log) => `guessed ${log.warmGuess ?? "?"}`,
   core: (day) => (day.core.kind === "shares" ? "split it fairly" : "balanced it"),
   logic: (day) => (day.logic.kind === "rules" ? "cracked the rule" : "matched every pet"),
