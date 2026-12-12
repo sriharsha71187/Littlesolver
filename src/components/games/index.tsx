@@ -6,6 +6,7 @@ import type { Done } from "./kit";
 import { CoinsGame, FillGame, FlashGame, FrogGame, LineGame, RibbonGame, TargetGame, WallGame } from "./numbers";
 import { CubesGame, GardenGame, HeavyGame, LightsGame, MirrorGame, RouteGame, SequenceGame, TurnGame } from "./shapes";
 import { ChangesGame, EchoGame, InkGame, MissingGame, PairsGame, PlacesGame, SwitchGame, TrailGame } from "./minds";
+import { BusGame, FenceGame, PartyGame, PicnicGame, RecipeGame, SaveGame } from "./solve";
 import { ChainGame, ChefGame, FloatGame, IsAiGame, RampGame, ShadowGame, ShareGame, TeachGame } from "./world";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,6 +19,7 @@ const VIEWS: Record<NewGameId, React.ComponentType<{ p: any; onDone: Done }>> = 
   changes: ChangesGame, ink: InkGame, switch: SwitchGame, trail: TrailGame,
   float: FloatGame, shadow: ShadowGame, chain: ChainGame, ramp: RampGame,
   teach: TeachGame, chef: ChefGame, isai: IsAiGame, share: ShareGame,
+  picnic: PicnicGame, bus: BusGame, fence: FenceGame, save: SaveGame, party: PartyGame, recipe: RecipeGame,
 };
 
 export default function GameView({ id, seed, level, onDone }: { id: NewGameId; seed: string; level: number; onDone: Done }) {

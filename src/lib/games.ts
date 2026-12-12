@@ -2,6 +2,7 @@
 // same puzzle, so Sol (on the server) can rebuild exactly what the child is looking at.
 // Every puzzle carries its answer key; the screens check answers, Sol only gives clues.
 import { int, num, pick, rng, shuffle, type Coach, type R } from "./rand";
+import { PROBLEMS } from "./problems";
 
 const coach = (brief: string, hints: string[], followup: string, forbid: (string | number)[] = []): Coach => ({
   brief, hints, followup, forbid: forbid.map((f) => (typeof f === "number" ? num(f) : f)),
@@ -685,6 +686,7 @@ const MAKERS = {
   garden, lights, sequence, heavy, mirror, turn, route, cubes,
   missing, pairs, places, echo, changes, ink, switch: sw, trail,
   float, shadow, chain, ramp, teach, chef, isai, share,
+  ...PROBLEMS,
 } as const;
 export type NewGameId = keyof typeof MAKERS;
 export const isNewGame = (id: string): id is NewGameId => id in MAKERS;

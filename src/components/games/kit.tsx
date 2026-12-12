@@ -2,6 +2,7 @@
 // Shared pieces for the newer games: the room layout, round markers and the finish (explain-back) panel.
 import { useContext, useRef } from "react";
 import { GAME } from "@/lib/catalog";
+import { pointsFor } from "@/lib/stats";
 import type { GalleryId } from "@/lib/daily";
 import { Explain, Guide, NextRoom, Placard, PuzzleCtx, SolLine } from "../parts";
 
@@ -46,6 +47,7 @@ export function Finish({ summary, situation, prompt, good, clues, onDone }: { su
   return (
     <>
       <SolLine text={summary} />
+      <div className="pts" aria-label={`${pointsFor(good, clues)} skill points`}><b>+{pointsFor(good, clues)}</b> skill points{good && clues === 0 ? <em>Solved without a hint</em> : null}</div>
       <Explain exhibit={room} situation={situation} prompt={prompt} placeholder="I think..." onSaved={(t) => { idea.current = t; }}
         done={<NextRoom onClick={() => onDone({ clues, good, idea: idea.current })} />} />
     </>

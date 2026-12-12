@@ -6,12 +6,13 @@ import { esc, int, num, pick, rng, shuffle, type Coach } from "./rand";
 import { GAME, gameFor } from "./catalog";
 export { rng };
 
-export type Strand = "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
+export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
 export type Levels = Record<Strand, number>; // 1 (easiest) .. 5
-export type GalleryId = "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
+export type GalleryId = "solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
 
-export const STRANDS: Strand[] = ["estimate", "number", "logic", "space", "memory", "attention", "world", "ai"];
+export const STRANDS: Strand[] = ["solve", "estimate", "number", "logic", "space", "memory", "attention", "world", "ai"];
 export const STRAND_NAMES: Record<Strand, string> = {
+  solve: "Problem solving",
   estimate: "Estimating",
   number: "Number sense",
   logic: "Logic and patterns",
@@ -24,7 +25,7 @@ export const STRAND_NAMES: Record<Strand, string> = {
 
 export function startLevels(age: number): Levels {
   const l = Math.min(5, Math.max(1, age - 6)); // 7 -> 1, 8 -> 2, 9 -> 3, 10 -> 4, 11 -> 5
-  return { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1) };
+  return { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1) };
 }
 
 
@@ -542,33 +543,33 @@ const SOUVENIRS = [
   { img: "books", name: "The guidebook", line: "You know this floor now." },
 ];
 
-// Today's line-up: 3 of the 4 kinds of game, in a random order. Same for every child on a date.
-// Eight kinds of room, drawn from the research (see the games research doc): MindPal-style skills
-// (memory, attention, maths, problem solving), Think!Think!-style space and logic puzzles, and the AI skills
-// from the EU-OECD framework. Each day opens 3 of them in a random order.
-export const ROOMS: GalleryId[] = ["warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
-export const ROOM_MINUTES: Record<GalleryId, number> = { warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5 };
-// Never repeat a room from yesterday, so two days in a row always look different. Each day depends on the
-// day before, so the chain is walked forward from a fixed start date (a few hundred cheap steps, cached).
+// Today's line-up. Problem solving (one real-world problem with several steps) opens every day; the
+// other two rooms are drawn from the eight skill rooms, and the three come in a random order.
+// The skill rooms never repeat from yesterday, so two days in a row always look different. Each day
+// depends on the day before, so the chain is walked forward from a fixed start date (cached).
+export const ROOMS: GalleryId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
+const SKILL_ROOMS = ROOMS.filter((g) => g !== "solve");
+export const ROOM_MINUTES: Record<GalleryId, number> = { solve: 7, warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5 };
 const LINEUP_START = dayNumber("2026-01-01");
-const lineups = new Map<number, GalleryId[]>();
-function lineUpFor(n: number): GalleryId[] {
-  if (n <= LINEUP_START) return shuffle(rng(`lineup:${n}`), ROOMS).slice(0, 3);
-  const hit = lineups.get(n);
+const skills = new Map<number, GalleryId[]>();
+function skillsFor(n: number): GalleryId[] {
+  if (n <= LINEUP_START) return shuffle(rng(`lineup:${n}`), SKILL_ROOMS).slice(0, 2);
+  const hit = skills.get(n);
   if (hit) return hit;
-  let prev = lineUpFor(LINEUP_START);
+  let prev = skillsFor(LINEUP_START);
   let from = LINEUP_START + 1;
-  for (let k = n - 1; k > LINEUP_START; k--) { const c = lineups.get(k); if (c) { prev = c; from = k + 1; break; } }
+  for (let k = n - 1; k > LINEUP_START; k--) { const c = skills.get(k); if (c) { prev = c; from = k + 1; break; } }
   for (let k = from; k <= n; k++) {
-    prev = shuffle(rng(`lineup:${k}`), ROOMS.filter((g) => !prev.includes(g))).slice(0, 3);
-    lineups.set(k, prev);
+    prev = shuffle(rng(`lineup:${k}`), SKILL_ROOMS.filter((g) => !prev.includes(g))).slice(0, 2);
+    skills.set(k, prev);
   }
   return prev;
 }
 export function lineUp(date: string): GalleryId[] {
-  return lineUpFor(dayNumber(date));
+  const n = dayNumber(date);
+  return shuffle(rng(`order:${n}`), ["solve" as GalleryId, ...skillsFor(n)]);
 }
-export const GALLERY_STRAND: Record<GalleryId, Strand> = { warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai" };
+export const GALLERY_STRAND: Record<GalleryId, Strand> = { solve: "solve", warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai" };
 
 export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
   const info = GAME[day.picks[g]];
@@ -589,9 +590,12 @@ export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; l
 
 export type Day = {
   date: string; floor: number; floorName: string; order: GalleryId[]; picks: Record<GalleryId, string>;
-  warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
+  solve: Coach; warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
   souvenir: (typeof SOUVENIRS)[number]; dinner: string;
 };
+
+// Problem solving games are all newer games, so their real clues come from makeGame (see sol.ts).
+const SOLVE_COACH: Coach = { brief: "A real-world problem with more than one step.", hints: ["What do you need to find out first?", "Write down what you know.", "Check your answer against every part of the problem."], followup: "What did you work out first?", forbid: [] };
 
 export function dayNumber(date: string) {
   return Math.floor(Date.parse(date + "T12:00:00Z") / 86400000);
@@ -607,7 +611,7 @@ export function buildDay(date: string, levels: Levels, force: Partial<Record<Gal
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
     date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date), picks,
-    warm: warm(date, levels.estimate, picks.warm), core: c, logic: logic(date, levels.logic, picks.logic), space: crate(date, levels.space),
+    solve: SOLVE_COACH, warm: warm(date, levels.estimate, picks.warm), core: c, logic: logic(date, levels.logic, picks.logic), space: crate(date, levels.space),
     memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world, picks.world), ai: ai(date, levels.ai, picks.ai),
     souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
   };

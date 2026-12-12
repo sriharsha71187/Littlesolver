@@ -1,4 +1,5 @@
 // Local-only progress. Nothing leaves the device (COPPA: collect as little as possible).
+import { changed } from "./storage";
 export type DayLog = {
   date: string; // YYYY-MM-DD, local time
   warmGuess?: number;
@@ -7,11 +8,13 @@ export type DayLog = {
   lab?: "melt" | "world" | "ai";
   aiCaught?: boolean; // retired game, kept so old logs still read
   aiKind?: string; // which AI game was played
+  solveKind?: string; // which real-world problem was solved
+  solveGood?: boolean;
   aiGood?: boolean;
   worldGood?: boolean;
   coreKind?: "shares" | "balance" | "rules";
   clues?: number;
-  played?: ("warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai")[]; // rooms finished today, in order
+  played?: ("solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai")[]; // rooms finished today, in order
   logicGood?: boolean;
   spaceGood?: boolean;
   memoryGood?: boolean;
@@ -42,6 +45,7 @@ export function saveDay(day: DayLog) {
     const log = loadLog().filter((d) => d.date !== day.date);
     log.push(day);
     localStorage.setItem(KEY, JSON.stringify(log.slice(-120)));
+    changed();
   } catch {
     // storage may be unavailable; the visit still works
   }

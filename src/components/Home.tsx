@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 import { buildDay, roomInfo, type Day } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
 import { today } from "@/lib/progress";
+import { areaStats, badges, loadResults, overallRank } from "@/lib/stats";
+import { STRANDS, STRAND_NAMES, type Strand } from "@/lib/daily";
+import { AREA_IMG } from "./Skills";
 
 const SOUVENIRS = ["magnifier", "glowing-star", "compass", "light-bulb", "puzzle", "books"];
 function galleries(day: Day) {
@@ -25,6 +28,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
   const [date, setDate] = useState("");
   const [left, setLeft] = useState("");
   const [day, setDay] = useState<Day | null>(null);
+  const [sk, setSk] = useState<{ total: number; top: Strand[]; got: number; of: number } | null>(null);
   useEffect(() => {
     // Dates and local progress are read after mount so the server render stays stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -32,6 +36,8 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
     setDate(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
     setLeft(untilMidnight());
     setDay(buildDay(today(), profile.levels));
+    const res = loadResults(), st = areaStats(res), bs = badges(res);
+    setSk({ total: STRANDS.reduce((n, a) => n + st[a].points, 0), top: [...STRANDS].filter((a) => st[a].points > 0).sort((a, b) => st[b].points - st[a].points).slice(0, 3), got: bs.filter((b) => b.got).length, of: bs.length });
   }, [profile.levels]);
   if (!desk || !day) return <main className="app" />;
 
@@ -64,6 +70,16 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
             </div>
           </section>
 
+          {sk && (
+            <Link href="/play/skills" className="card arc-link sk-card">
+              <h3>My skills <span>{overallRank(sk.total).name} · {sk.total} pts</span></h3>
+              <div className="sk-chips">
+                {sk.top.length ? sk.top.map((a) => <span key={a}><img src={`/exhibits/${AREA_IMG[a]}.webp`} alt="" />{STRAND_NAMES[a]}</span>) : <span>Finish a game to earn your first points</span>}
+              </div>
+              <p>{sk.got} of {sk.of} badges earned. See every thinking area.</p>
+            </Link>
+          )}
+
           <section className="card">
             <h3>This week</h3>
             <div className="week-s">
@@ -95,6 +111,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           <div className="desk-links">
             <Link href="/play/parent">For grown-ups: visitor log</Link>
             <Link href="/play/settings">Settings</Link>
+            <Link href="/play/sync">Sync devices</Link>
             <button onClick={onReset}>Not {profile.name}? New badge</button>
           </div>
         </div>

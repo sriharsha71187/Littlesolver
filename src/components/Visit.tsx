@@ -10,9 +10,11 @@ import { Band, PuzzleCtx } from "./parts";
 import GameView from "./games";
 import { GAME } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
+import { recordResult } from "@/lib/stats";
 
 // What a newer game writes into the day's log, so the visitor log can report on each room.
 function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
+  if (g === "solve") return { solveKind: id, solveGood: r.good, idea: r.idea };
   if (g === "core") return { sharesNoClue: r.clues === 0, idea: r.idea };
   if (g === "logic") return { logicGood: r.good, idea: r.idea };
   if (g === "space") return { spaceGood: r.good };
@@ -25,6 +27,7 @@ function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
 
 type Scene = "map" | GalleryId | "exit";
 const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) => string> = {
+  solve: () => "solved it",
   warm: (_, log) => `guessed ${log.warmGuess ?? "?"}`,
   core: (day) => (day.core.kind === "shares" ? "split it fairly" : "balanced it"),
   logic: (day) => (day.logic.kind === "rules" ? "cracked the rule" : "matched every pet"),
@@ -71,6 +74,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   const mins = order.filter((g) => !played.includes(g)).reduce((m, g) => m + ROOM_MINUTES[g], 0);
 
   function finish(g: GalleryId, r: Result, patch: Partial<DayLog>) {
+    recordResult({ game: day!.picks[g], area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]] });
     const nowPlayed = [...played, g];
     const updated: DayLog = { ...log, ...patch, date, played: nowPlayed, complete: order.every((x) => nowPlayed.includes(x)), explained: log.explained + 1, clues: (log.clues ?? 0) + r.clues };
     setLog(updated);
