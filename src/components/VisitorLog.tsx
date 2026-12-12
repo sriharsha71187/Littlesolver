@@ -60,7 +60,7 @@ export default function VisitorLog() {
         ) : (
           <div className="lines">
             <div><b>Estimating<span>Jar guesses within 10</span></b><em>{close} of {jars.length}</em></div>
-            <div><b>Number puzzles<span>Solved without asking Sol for a clue</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
+            <div><b>Number puzzles<span>Solved without a hint</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
             <div><b>Logic and space<span>Solved a logic grid, rule machine or packing puzzle</span></b><em>{puzzles} {puzzles === 1 ? "time" : "times"}</em></div>
             <div><b>Memory and focus<span>Held a path in mind or searched a busy picture</span></b><em>{mind} {mind === 1 ? "time" : "times"}</em></div>
             <div><b>How the world works<span>Ran a prediction race</span></b><em>{worldDays.length} {worldDays.length === 1 ? "time" : "times"}</em></div>

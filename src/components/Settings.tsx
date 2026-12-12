@@ -56,11 +56,11 @@ export default function Settings() {
         )}
         <section className="set">
           <h3>Sound</h3>
-          <label className="toggle"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); try { localStorage.setItem("littlesolver.voice", e.target.checked ? "on" : "off"); } catch { /* optional */ } setSaved("Saved."); }} /> Read placards and Sol&apos;s clues aloud</label>
+          <label className="toggle"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); try { localStorage.setItem("littlesolver.voice", e.target.checked ? "on" : "off"); } catch { /* optional */ } setSaved("Saved."); }} /> Read placards and hints aloud</label>
         </section>
         <section className="set">
           <h3>Privacy</h3>
-          <p>No account, no email, no tracking. Visits, the nickname and levels live only in this browser. When Sol gives a clue, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it.</p>
+          <p>No account, no email, no tracking. Visits, the nickname and levels live only in this browser. When a child asks for a hint, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it.</p>
           {confirmErase ? (
             <div className="row"><button className="go danger" onClick={() => { clearProfile(); try { localStorage.removeItem("littlesolver.log.v1"); } catch { /* optional */ } setP(null); setConfirmErase(false); setSaved("Everything on this device was erased."); }}>Yes, erase everything</button><button className="go ghost dark" onClick={() => setConfirmErase(false)}>Keep it</button></div>
           ) : <button className="go ghost dark" onClick={() => setConfirmErase(true)}>Erase all LittleSolver data on this device</button>}
