@@ -266,7 +266,13 @@ export async function textProblems(page: Page): Promise<string[]> {
       for (const it of items) {
         if (pic.contains(it.el) || it.el.contains(pic) || fixedish(pic) !== fixedish(it.el)) continue;
         // a picture in the same small label (icon beside its word) sits next to text, not on it
-        const hit = it.rects.some((p) => { const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); return w > 4 && h > p.height * 0.35; });
+        const hit = it.rects.some((p) => {
+          const l = Math.max(p.left, q.left), t = Math.max(p.top, q.top), w = Math.min(p.right, q.right) - l, h = Math.min(p.bottom, q.bottom) - t;
+          if (!(w > 4 && h > p.height * 0.35)) return false;
+          // a label badge drawn on top of its picture is fine; only text underneath the picture counts
+          const top = document.elementFromPoint(l + w / 2, t + h / 2);
+          return !!top && (top === pic || pic.contains(top));
+        });
         if (hit) out.push(`"${it.text}" is covered by a picture (${(pic.getAttribute("src") || pic.className.toString()).split("/").pop()})`);
       }
     }
