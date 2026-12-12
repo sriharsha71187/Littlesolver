@@ -1,11 +1,17 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { Jar } from "./exhibits";
+
+// The signature: every section is a numbered room, labelled like a museum sign.
+function Room({ n, light, children }: { n: number; light?: boolean; children: React.ReactNode }) {
+  return <p className={`s-room-tag ${light ? "light" : ""}`}><b>{n}</b>{children}</p>;
+}
 
 export function SiteNav() {
   return (
     <header className="s-nav sign">
       <div className="s-wrap s-nav-in">
-        <Link href="/" className="s-logo"><span aria-hidden="true">LS</span>LittleSolver</Link>
+        <Link href="/" className="s-logo"><span aria-hidden="true">L</span>LittleSolver</Link>
         <nav aria-label="Main">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -21,7 +27,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><span aria-hidden="true">LS</span>LittleSolver</b><p>A daily 15-minute puzzle museum for kids aged 7 to 11.</p></div>
+        <div><b className="s-logo"><span aria-hidden="true">L</span>LittleSolver</b><p>A daily 15-minute puzzle museum for kids aged 7 to 11.</p></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -40,24 +46,24 @@ export function Hero() {
     <section className="s-hero terr">
       <div className="s-wrap s-hero-in">
         <div className="s-hero-copy">
-          <small className="s-kicker">Open daily · 15 minutes · ages 7 to 11</small>
-          <h1>A puzzle museum that opens a new floor every day.</h1>
-          <p>Kids estimate, share, predict and catch an AI&apos;s mistakes. They guess first, try it with their hands, and say why. The coach gives clues, never answers.</p>
+          <h1>A puzzle museum for kids that opens a new floor every day</h1>
+          <p>Fifteen minutes of estimating, fair sharing, testing how the world works and catching an AI&apos;s mistakes. For ages 7 to 11, pitched to each child.</p>
           <div className="s-ctas">
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
-            <Link href="/how-it-works" className="s-btn ghost">See how a visit works</Link>
+            <Link href="/how-it-works" className="s-link">How a visit works</Link>
           </div>
-          <ul className="s-ticks">
-            <li>No account or email for kids</li>
-            <li>Works on phone, tablet and laptop</li>
-            <li>Free during early access</li>
-          </ul>
+          <p className="s-meta">No account for kids · Free during early access</p>
         </div>
-        <div className="s-phones" aria-hidden="true">
-          <img className="s-phone back" src="/site/lobby.webp" alt="" />
-          <img className="s-phone front" src="/site/home.webp" alt="" />
-          <img className="s-float a" src="/exhibits/ice-cube.webp" alt="" />
-          <img className="s-float b" src="/exhibits/robot.webp" alt="" />
+        <div className="s-exhibit" aria-label="The first exhibit of today's visit, guessing how many marbles are in a jar">
+          <div className="s-ex-wall">
+            <div className="placard"><span className="no">Exhibit 1</span><h2>Guess the jar</h2><p>How many marbles? Don&apos;t count them all.</p></div>
+            <div className="plinth"><Jar count={112} palette={0} seed="site-hero" /></div>
+          </div>
+          <div className="s-ex-deck">
+            <span className="push" aria-hidden="true">Lock it in</span>
+            <div className="readout"><b>90</b><i className="s-slider" aria-hidden="true"><i /></i></div>
+            <div className="line"><b>Sol, your audio guide</b>Guess first. Press me if you want a trick.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -75,8 +81,8 @@ export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <small className="s-kicker dark">How a visit works</small>
-        <h2>Four galleries, fifteen minutes, then the museum closes.</h2>
+        <Room n={1}>How a visit works</Room>
+        <h2>Four galleries, fifteen minutes, then the museum closes</h2>
         <p className="s-lede">A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
           {GALLERIES.map((g) => (
@@ -105,8 +111,8 @@ export function Rules() {
     <section className="s-sec alt">
       <div className="s-wrap s-two">
         <div>
-          <small className="s-kicker dark">Thinking, not tapping</small>
-          <h2>Every exhibit is the same three moves.</h2>
+          <Room n={2}>Thinking, not tapping</Room>
+          <h2>Every exhibit is the same three moves</h2>
           <ol className="rules">
             <li><b>1</b><div><strong>Guess first</strong><span>A quick hunch before working it out. Estimating is a skill, so we practise it daily.</span></div></li>
             <li><b>2</b><div><strong>Try it with your hands</strong><span>Mostly building, sorting, dragging and testing. Very little multiple choice.</span></div></li>
@@ -130,10 +136,10 @@ export function AiLiteracy() {
     <section className="s-sec dark sign">
       <div className="s-wrap s-two">
         <div>
-          <small className="s-kicker">AI skills, built in</small>
-          <h2>Kids will grow up with AI. Here they learn to check it.</h2>
+          <Room n={3} light>The AI wing</Room>
+          <h2>Kids will grow up with AI, so here they learn to check it</h2>
           <p className="s-lede light">The AI wing has a sorter that is very sure and sometimes wrong, and a chatbot that sounds smart and slips up. Kids find the mistake, fix it, and see how more examples change what a model does.</p>
-          <ul className="s-ticks light">
+          <ul className="s-list light">
             <li>Spot the slip: confidence is not correctness</li>
             <li>Teach the sorter: examples shape a model</li>
             <li>Check the chatbot: verify before you trust</li>
@@ -156,8 +162,8 @@ export function Adapts() {
     <section className="s-sec">
       <div className="s-wrap s-two">
         <div>
-          <small className="s-kicker dark">Grows with your child</small>
-          <h2>Pitched to their age, then tuned to how they actually do.</h2>
+          <Room n={4}>Grows with your child</Room>
+          <h2>Pitched to their age, then tuned to how they actually do</h2>
           <p className="s-lede">Age sets the starting point. Each skill then moves on its own: smooth day, a step harder; tough day with lots of clues, a step easier. No scores, no ranks, nothing for kids to lose.</p>
         </div>
         <div className="s-levels">
@@ -175,13 +181,13 @@ export function Parents({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec alt" id="parents">
       <div className="s-wrap">
-        <small className="s-kicker dark">For parents</small>
-        <h2>Fifteen minutes, then off the screen, with something to talk about.</h2>
+        <Room n={5}>For grown-ups</Room>
+        <h2>Fifteen minutes, then off the screen with something to talk about</h2>
         <div className="s-cards">
-          <article><img src="/exhibits/books.webp" alt="" /><h3>A visitor log, not a leaderboard</h3><p>See what they tried this week, where each skill is pitched, and an idea in their own words.</p></article>
-          <article><img src="/exhibits/speech-balloon.webp" alt="" /><h3>A question for dinner</h3><p>Every day ends with one question built from that day&apos;s puzzle, so the thinking carries on at the table.</p></article>
-          <article><img src="/exhibits/compass.webp" alt="" /><h3>Private by design</h3><p>No account, email or photo from your child. Progress stays in the browser. The AI coach gets a short puzzle description, never a name.</p></article>
-          <article><img src="/exhibits/alarm-clock.webp" alt="" /><h3>A visit that ends</h3><p>One floor a day, about 15 minutes. Missed days never reset anything, and rest days are part of the plan.</p></article>
+          <article><h3>A visitor log, not a leaderboard</h3><p>See what they tried this week, where each skill is pitched, and an idea in their own words.</p></article>
+          <article><h3>A question for dinner</h3><p>Every day ends with one question built from that day&apos;s puzzle, so the thinking carries on at the table.</p></article>
+          <article><h3>Private by design</h3><p>No account, email or photo from your child. Progress stays in the browser. The AI coach gets a short puzzle description, never a name.</p></article>
+          <article><h3>A visit that ends</h3><p>One floor a day, about 15 minutes. Missed days never reset anything, and rest days are part of the plan.</p></article>
         </div>
         {full && (
           <div className="s-two" style={{ marginTop: 40 }}>
@@ -210,8 +216,8 @@ export function Pricing() {
   return (
     <section className="s-sec" id="pricing">
       <div className="s-wrap">
-        <small className="s-kicker dark">Pricing</small>
-        <h2>Free while the museum is in early access.</h2>
+        <Room n={6}>Pricing</Room>
+        <h2>Free while the museum is in early access</h2>
         <p className="s-lede">We&apos;re still building floors and listening to families. Plans and prices will be announced before anything changes, and nothing will ever be charged without a grown-up choosing it.</p>
         <div className="s-prices">
           <article className="on">
@@ -239,8 +245,8 @@ export function Cta() {
   return (
     <section className="s-cta sign">
       <div className="s-wrap s-cta-in">
-        <div><h2>Today&apos;s floor is open.</h2><p>Fifteen minutes. No sign-up. Bring a grown-up for the first visit.</p></div>
-        <Link href="/play" className="s-btn">Push the door</Link>
+        <div><h2>Today&apos;s floor is open</h2><p>About fifteen minutes, no sign-up. Sit with them for the first visit.</p></div>
+        <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
       </div>
     </section>
   );

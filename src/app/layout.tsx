@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Overpass, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 
-const overpass = Overpass({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-overpass" });
+const overpass = Overpass({ subsets: ["latin"], weight: ["500", "600", "800"], variable: "--font-overpass" });
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson" });
 
 export const metadata: Metadata = {
