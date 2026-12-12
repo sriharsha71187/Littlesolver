@@ -8,7 +8,7 @@ export function watch(page: Page) {
   const errs: string[] = [];
   // WebKit reports fetches it cancels when a test switches pages quickly (service worker, page prefetch); not app errors.
   page.on("pageerror", (e) => { if (!/localhost:3100\/\S* due to access control checks/.test(e.message)) errs.push(e.message); });
-  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)|downloadable font: download failed.*status=2152398850|localhost:3100\/\S* due to access control checks/.test(m.text())) errs.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)|downloadable font: download failed.*status=2152398850|Image corrupt or truncated|localhost:3100\/\S* due to access control checks/.test(m.text())) errs.push(m.text()); });
   return errs;
 }
 export async function withProfile(page: Page, extra: Record<string, unknown> = {}) {

@@ -1,6 +1,6 @@
 // LittleSolver service worker: keeps the app shell and game pictures on the device so the
 // app opens fast and still opens with a weak connection. Pages are network-first.
-const CACHE = "littlesolver-v1";
+const CACHE = "littlesolver-v2";
 const SHELL = ["/play", "/play/games", "/offline.html"];
 
 self.addEventListener("install", (e) => {
@@ -15,11 +15,16 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   // Pictures and built files never change under the same name: serve from cache first.
   if (url.pathname.startsWith("/exhibits/") || url.pathname.startsWith("/_next/static/")) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
+    // Only whole, successful responses are kept. If the network drops (or the page closes mid-load),
+    // answer with a plain failure instead of letting the worker throw.
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }
+      return res;
+    })).catch(() => new Response("", { status: 504, statusText: "Offline" })));
     return;
   }
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); } return res; })
       .catch(() => caches.match(req).then((hit) => hit || caches.match("/offline.html"))));
   }
 });
