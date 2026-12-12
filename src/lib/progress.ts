@@ -11,6 +11,12 @@ export type DayLog = {
   worldGood?: boolean;
   coreKind?: "shares" | "balance" | "rules";
   clues?: number;
+  played?: ("warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai")[]; // rooms finished today, in order
+  logicGood?: boolean;
+  spaceGood?: boolean;
+  memoryGood?: boolean;
+  attentionGood?: boolean;
+  complete?: boolean; // all of today's rooms are done
   explained: number; // exhibits where the child gave a reason
   idea?: string;
 };

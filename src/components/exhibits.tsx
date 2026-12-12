@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useMemo, useState } from "react";
-import { applyRule, draw, JOB_MISS, JOB_OK, OWNERS, readRequest, rng, THINGS, type AiPuzzle, type AskPuzzle, type BalancePuzzle, type Card, type CardKey, type Lane, type Owner, type PlanPuzzle, type RulePuzzle, type SharesPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
-import { Explain, Guide, NAMES, Placard, SolLine } from "./parts";
+import { useEffect, useMemo, useState } from "react";
+import { applyRule, clueText, draw, rotateCells, type AttentionPuzzle, type Cell, type CratePuzzle, type MemoryPuzzle, type PetsPuzzle, JOB_MISS, JOB_OK, OWNERS, readRequest, rng, THINGS, type AskPuzzle, type BalancePuzzle, type Card, type CardKey, type Lane, type Owner, type PlanPuzzle, type RulePuzzle, type SharesPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
+import { Explain, Guide, NAMES, NextRoom, Placard, SolLine } from "./parts";
 
 const img = (n: string) => `/exhibits/${n}.webp`;
 export type Result = { clues: number; good: boolean; idea?: string; guess?: number; off?: number };
@@ -90,7 +90,7 @@ export function Warmup({ p, date, onDone }: { p: WarmPuzzle; date: string; onDon
             </div>
             <Explain exhibit="warm" situation={`The child guessed ${guess}; the real count is ${p.count}.`}
               prompt={`${close ? "Really close. Sharp guess." : `Off by ${off}.`} How did you decide?`} placeholder="I counted one part, then..."
-              onSaved={() => {}} done={<button className="go" onClick={() => onDone({ guess, off, good: close, clues })}>Next gallery</button>} />
+              onSaved={() => {}} done={<NextRoom onClick={() => onDone({ guess, off, good: close, clues })} />} />
           </>
         )}
       </div>
@@ -153,7 +153,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${Math.min(p.friends, 8)},minmax(0,1fr))` }}>{plates.map((n, i) => <div className="flap" key={i}><b>{n}</b><span>{names[i]}</span></div>)}</div>
             <Explain exhibit="core" situation={`All cut; each of ${p.friends} friends has ${plates[0]} slices and ${left} slices are left.`}
               prompt={`Everyone has ${plates[0]}, and ${left} ${left === 1 ? "is" : "are"} left. What should they do?`} placeholder="They could..."
-              onSaved={setIdea} done={<button className="go" onClick={() => onDone({ clues, good: true, idea })}>Next gallery</button>} />
+              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -208,7 +208,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
           <>
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${ways.length},minmax(0,1fr))` }}>{ways.map((w) => <div className="flap" key={w}><b style={{ fontSize: 18 }}>{w}</b><span>a level way</span></div>)}</div>
             <Explain exhibit="core" situation={`The child balanced ${p.target} as ${ways.join(" and ")}.`} prompt="How did you know which weights to try?" placeholder="I started with..."
-              onSaved={setIdea} done={<button className="go" onClick={() => onDone({ clues, good: true, idea })}>Next gallery</button>} />
+              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -228,23 +228,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
   );
 }
 
-/* ---------- Gallery 3: lab wing ---------- */
-export function LabPick({ world, ai, onPick }: { world: WorldPuzzle; ai: AiPuzzle; onPick: (w: "world" | "ai") => void }) {
-  const aiObj = ai.kind === "plan" ? "robot" : "speech-balloon";
-  return (
-    <>
-      <div className="stage terr">
-        <Placard no="Gallery 3" title="Pick a door" line="No points in here. Just finding out." />
-        <div className="doors enter" style={{ marginBottom: 18 }}>
-          <button className="door" onClick={() => onPick("world")}><div className="arch"><img src={img(world.object)} alt="" /><span className="tag2">World wing</span></div><b>{world.door}</b><span>{world.doorLine}</span></button>
-          <button className="door" onClick={() => onPick("ai")}><div className="arch"><img src={img(aiObj)} alt="" /><span className="tag2">AI wing</span></div><b>{ai.kind === "plan" ? "Who should do it?" : "Ask it well"}</b><span>{ai.kind === "plan" ? "Me, AI, a tool or a grown-up?" : "Can you get AI to draw it?"}</span></button>
-        </div>
-      </div>
-      <div className="deck"><SolLine text="Pick the one you're curious about. Tomorrow both doors change." quiet /></div>
-    </>
-  );
-}
-
+/* ---------- World: prediction races ---------- */
 function LaneIcon({ icon }: { icon: string }) {
   if (icon === "salt") return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="12" y="10" width="16" height="26" rx="4" fill="var(--salt)" stroke="var(--ink)" strokeWidth="2.5" /><rect x="12" y="4" width="16" height="8" fill="var(--muted)" /></svg>;
   if (icon === "shade") return <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M4 22 A16 16 0 0 1 36 22 Z" fill="var(--shade)" /><path d="M20 22 V38" stroke="var(--ink)" strokeWidth="2.5" /></svg>;
@@ -283,7 +267,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
         {ranked && t >= end ? (
           <Explain exhibit="world" situation={`Race over: ${winner.label} finished first and ${last.label} last.`}
             prompt={`${order[0] === winner.id ? "Your first pick won." : `"${winner.label}" won.`} ${p.question}`} placeholder="I think..."
-            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: order[0] === winner.id })}>Leave the lab</button>} />
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: order[0] === winner.id })} />} />
         ) : ranked ? <button className="go ghost" onClick={() => { setOrder([]); setT(0); }}>Change my order</button>
           : <Guide exhibit="world" onClue={() => setClues((c) => c + 1)} situation={`The child has ranked ${order.length} of ${n}.`} idle="Make your prediction first." />}
       </div>
@@ -346,7 +330,7 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
               <span className="fine grow">{left > 0 ? `${left} ${left === 1 ? "number" : "numbers"} left to try${p.min > 0 ? `, from ${p.min} up` : ""}` : "No more tries. Time to use the rule."}</span>
               <button className="go ghost" disabled={fed.length < 3 && left > 0} onClick={() => setPhase("test")}>I know the rule</button>
             </div>
-            <Guide exhibit="core" onClue={() => setClues((c) => c + 1)} situation={`The child has fed in ${fed.map((e) => `${e.x} (out ${e.y})`).join(", ")}.`} idle="Feed it a few numbers first. Press me if you get stuck." />
+            <Guide exhibit="logic" onClue={() => setClues((c) => c + 1)} situation={`The child has fed in ${fed.map((e) => `${e.x} (out ${e.y})`).join(", ")}.`} idle="Feed it a few numbers first. Press me if you get stuck." />
           </>
         ) : phase === "test" ? (
           <>
@@ -370,10 +354,10 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${p.tests.length},minmax(0,1fr))` }}>
               {p.tests.map((t) => <div className="flap" key={t}><b>{f(t)}</b><span>{t} in</span></div>)}
             </div>
-            <Explain exhibit="core" situation={`The child predicted every output; the rule is: ${p.rule}.`} prompt="All three right. What is the secret rule, in your words?" placeholder="It takes the number and..."
+            <Explain exhibit="logic" situation={`The child predicted every output; the rule is: ${p.rule}.`} prompt="All three right. What is the secret rule, in your words?" placeholder="It takes the number and..."
               onSaved={setIdea} done={<>
                 <SolLine text={`The rule was: ${p.rule}. You found it from examples, which is how an AI learns too.`} />
-                <button className="go" onClick={() => onDone({ clues, good: checks === 1, idea })}>Next gallery</button>
+                <NextRoom onClick={() => onDone({ clues, good: checks === 1, idea })} />
               </>} />
           </>
         )}
@@ -433,7 +417,7 @@ export function PlanBoard({ p, onDone }: { p: PlanPuzzle; onDone: (r: Result) =>
         {allOk ? (
           <Explain exhibit="ai" situation={`The child planned "${p.title}" and every job went well after ${runs} ${runs === 1 ? "run" : "runs"}.`}
             prompt="Every job went well. Which job did you keep for yourself, and why?" placeholder="I kept... because..."
-            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: runs === 1 })}>Leave the lab</button>} />
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: runs === 1 })} />} />
         ) : (
           <>
             <div className="ctl">
@@ -527,7 +511,7 @@ export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onD
             prompt={`It matched on try ${tries.length}. What did you add that made it work?`} placeholder="I said how many and..."
             onSaved={() => {}} done={<>
               <SolLine text="AI fills every gap with a guess. The more clearly you ask, the less it guesses." />
-              <button className="go" onClick={() => onDone({ clues, good: tries.length <= 2 })}>Leave the lab</button>
+              <NextRoom onClick={() => onDone({ clues, good: tries.length <= 2 })} />
             </>} />
         ) : (
           <>
@@ -541,6 +525,245 @@ export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onD
               </div>
             </div>
             {!last && <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)} situation="No request written yet." idle="Look closely at the postcard, then describe it." />}
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Logic: who has which pet ---------- */
+export function PetsGrid({ p, onDone }: { p: PetsPuzzle; onDone: (r: Result) => void }) {
+  const n = p.kids.length;
+  const [marks, setMarks] = useState<string[][]>(() => p.kids.map(() => p.pets.map(() => "")));
+  const [used, setUsed] = useState<number[]>([]);
+  const [wrongRows, setWrongRows] = useState<number[]>([]);
+  const [checks, setChecks] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const [clues, setClues] = useState(0);
+  const ready = marks.every((row) => row.filter((m) => m === "yes").length === 1);
+  function tap(k: number, j: number) {
+    if (solved) return;
+    setMarks(marks.map((row, a) => row.map((m, b) => (a === k && b === j ? (m === "" ? "no" : m === "no" ? "yes" : "") : m))));
+    setWrongRows(wrongRows.filter((w) => w !== k));
+  }
+  function check() {
+    const bad = p.kids.map((_, k) => (p.pets[marks[k].indexOf("yes")] === p.answer[k] ? -1 : k)).filter((k) => k >= 0);
+    setWrongRows(bad);
+    setChecks((c) => c + 1);
+    if (!bad.length) setSolved(true);
+  }
+  return (
+    <>
+      <div className="stage terr top scroll">
+        <Placard title="Who has which pet?" line={solved ? "Every pet is with the right owner." : "Each child has one pet. Use the clues. Tap a box once for ✗, twice for ✓."} />
+        <ol className="clues enter">
+          {p.clues.map((c, i) => <li key={i}><button className={used.includes(i) ? "used" : ""} onClick={() => setUsed(used.includes(i) ? used.filter((u) => u !== i) : [...used, i])}>{clueText(p, c)}</button></li>)}
+        </ol>
+        <div className="plinth">
+          <div className="lgrid" style={{ gridTemplateColumns: `minmax(56px,auto) repeat(${n},minmax(0,1fr))` }} role="grid" aria-label="Logic grid">
+            <span />
+            {p.pets.map((pet) => <span key={pet} className="lhead"><img src={img(pet)} alt="" /><small>{pet}</small></span>)}
+            {p.kids.map((kid, k) => (
+              <div key={kid} className={`lrow ${wrongRows.includes(k) ? "off" : ""}`} style={{ display: "contents" }}>
+                <b className="lkid">{kid}</b>
+                {p.pets.map((pet, j) => (
+                  <button key={pet} className={`lcell ${marks[k][j]}`} onClick={() => tap(k, j)} aria-label={`${kid} and the ${pet}: ${marks[k][j] === "yes" ? "yes" : marks[k][j] === "no" ? "no" : "not marked"}`}>
+                    {marks[k][j] === "yes" ? "✓" : marks[k][j] === "no" ? "✗" : ""}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="deck">
+        {solved ? (
+          <Explain exhibit="logic" situation="The child solved the pet logic grid." prompt="Solved. Which clue did you use first, and why that one?" placeholder="I started with..."
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: checks === 1 })} />} />
+        ) : (
+          <>
+            {wrongRows.length > 0 && <SolLine text={`${wrongRows.map((k) => p.kids[k]).join(" and ")} ${wrongRows.length === 1 ? "doesn't" : "don't"} fit every clue yet. Read the clues about ${wrongRows.length === 1 ? "them" : "those two"} again.`} />}
+            <button className="go" disabled={!ready} onClick={check}>{ready ? "Check my answer" : "Give each child one ✓"}</button>
+            <Guide exhibit="logic" onClue={() => setClues((c) => c + 1)} situation={`A ${n} by ${n} pet logic grid, ${marks.flat().filter(Boolean).length} boxes marked.`} idle="Cross off what the clues rule out first." />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Space: pack the crate ---------- */
+const PIECE_COLORS = ["var(--g-core-deep)", "var(--action)", "var(--good)", "var(--brass-deep)", "oklch(60% 0.15 330)", "var(--teal)", "oklch(62% 0.14 280)", "var(--sauce)"];
+function Shape({ cells, color, unit = 22 }: { cells: Cell[]; color: string; unit?: number }) {
+  const w = Math.max(...cells.map((c) => c[0])) + 1, h = Math.max(...cells.map((c) => c[1])) + 1;
+  return (
+    <svg width={w * unit} height={h * unit} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      {cells.map(([x, y]) => <rect key={`${x}-${y}`} x={x + 0.05} y={y + 0.05} width=".9" height=".9" rx=".15" fill={color} />)}
+    </svg>
+  );
+}
+export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) => void }) {
+  const [shapes, setShapes] = useState<Record<number, Cell[]>>(() => Object.fromEntries(p.pieces.map((pc) => [pc.id, pc.cells])));
+  const [placed, setPlaced] = useState<Record<number, Cell[]>>({}); // piece id -> board cells
+  const [sel, setSel] = useState<number | null>(p.pieces[0].id);
+  const [bumps, setBumps] = useState(0);
+  const [clues, setClues] = useState(0);
+  const owner = (x: number, y: number) => Object.entries(placed).find(([, cs]) => cs.some((c) => c[0] === x && c[1] === y))?.[0];
+  const done = Object.keys(placed).length === p.pieces.length;
+  const colorOf = (id: number) => PIECE_COLORS[id % PIECE_COLORS.length];
+  function tapCell(x: number, y: number) {
+    const o = owner(x, y);
+    if (o !== undefined) { const c = { ...placed }; delete c[+o]; setPlaced(c); setSel(+o); return; }
+    if (sel === null) return;
+    const cs = shapes[sel];
+    const [ax, ay] = cs[0];
+    const target = cs.map(([cx, cy]) => [cx - ax + x, cy - ay + y] as Cell);
+    const fitsIn = target.every(([tx, ty]) => tx >= 0 && ty >= 0 && tx < p.w && ty < p.h && owner(tx, ty) === undefined);
+    if (!fitsIn) { setBumps((b) => b + 1); return; }
+    const next = { ...placed, [sel]: target };
+    setPlaced(next);
+    setSel(p.pieces.find((pc) => next[pc.id] === undefined)?.id ?? null);
+  }
+  const left = p.pieces.filter((pc) => !placed[pc.id]);
+  return (
+    <>
+      <div className="stage terr">
+        <Placard title="Pack the crate" line={done ? "Packed tight. Not a single gap." : `Fit every piece in the crate with no gaps. Pick a piece, then tap where its first square goes.${p.rotate ? " You can turn pieces." : ""}`} />
+        <div className="plinth enter">
+          <div className="crate" style={{ gridTemplateColumns: `repeat(${p.w},minmax(0,1fr))`, aspectRatio: `${p.w}/${p.h}` }}>
+            {Array.from({ length: p.w * p.h }, (_, i) => {
+              const x = i % p.w, y = Math.floor(i / p.w), o = owner(x, y);
+              return <button key={i} className={`slot2 ${o !== undefined ? "full" : ""}`} style={o !== undefined ? { background: colorOf(+o) } : undefined} onClick={() => tapCell(x, y)} aria-label={o !== undefined ? `Filled. Tap to take this piece out` : `Empty square, row ${y + 1} column ${x + 1}`} />;
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="deck">
+        {done ? (
+          <Explain exhibit="space" situation={`The child packed a ${p.w} by ${p.h} crate.`} prompt="Packed. Which piece was hardest to place, and how did you find its spot?" placeholder="The hardest one was..."
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: bumps <= 2 })} />} />
+        ) : (
+          <>
+            <div className="tray2" role="radiogroup" aria-label="Pieces left">
+              {left.map((pc) => (
+                <button key={pc.id} role="radio" aria-checked={sel === pc.id} className={sel === pc.id ? "on" : ""} onClick={() => setSel(pc.id)} aria-label={`Piece of ${pc.cells.length} squares`}>
+                  <Shape cells={shapes[pc.id]} color={colorOf(pc.id)} />
+                </button>
+              ))}
+            </div>
+            {p.rotate && sel !== null && <button className="go ghost" onClick={() => setShapes({ ...shapes, [sel]: rotateCells(shapes[sel]) })}>Turn this piece</button>}
+            {bumps > 0 && <SolLine text="That spot is too small or off the edge. The first square of the piece goes where you tap." />}
+            <Guide exhibit="space" onClue={() => setClues((c) => c + 1)} situation={`${Object.keys(placed).length} of ${p.pieces.length} pieces placed.`} idle="Try the oddest-shaped piece first." />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Memory: remember the path ---------- */
+export function RememberPath({ p, onDone }: { p: MemoryPuzzle; onDone: (r: Result) => void }) {
+  const [round, setRound] = useState(0);
+  const [phase, setPhase] = useState<"ready" | "show" | "input" | "result">("ready");
+  const [lit, setLit] = useState(-1);
+  const [taps, setTaps] = useState<number[]>([]);
+  const [score, setScore] = useState<boolean[]>([]);
+  const [clues, setClues] = useState(0);
+  const seq = p.rounds[round];
+  const finished = score.length === p.rounds.length;
+  useEffect(() => {
+    if (phase !== "show") return;
+    let i = 0;
+    const tick = setInterval(() => {
+      if (i < seq.length) { setLit(seq[i]); i++; }
+      else { clearInterval(tick); setLit(-1); setPhase("input"); }
+    }, 750);
+    return () => clearInterval(tick);
+  }, [phase, seq]);
+  function tap(t: number) {
+    if (phase !== "input") return;
+    const next = [...taps, t];
+    setTaps(next);
+    const wrong = next.some((v, i) => v !== seq[i]);
+    if (wrong || next.length === seq.length) { setScore([...score, !wrong]); setPhase("result"); }
+  }
+  return (
+    <>
+      <div className="stage terr">
+        <Placard title="Remember the path" line={finished ? "All three paths done." : phase === "show" ? "Watch the path..." : phase === "input" ? "Now tap the same path, in order." : `Path ${round + 1} of ${p.rounds.length}: ${seq.length} steps. Watch it, then tap it back.`} />
+        <div className="plinth enter">
+          <div className="pgrid" style={{ gridTemplateColumns: `repeat(${p.size},minmax(0,1fr))` }}>
+            {Array.from({ length: p.size * p.size }, (_, t) => {
+              const tapped = taps.indexOf(t);
+              const bad = phase === "result" && tapped >= 0 && seq[tapped] !== t;
+              return <button key={t} className={`ptile ${lit === t ? "lit" : ""} ${tapped >= 0 ? "tapped" : ""} ${bad ? "bad" : ""}`} onClick={() => tap(t)} aria-label={`Tile ${t + 1}`}>{tapped >= 0 ? tapped + 1 : ""}</button>;
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="deck">
+        <div className="flaps" style={{ gridTemplateColumns: `repeat(${p.rounds.length},minmax(0,1fr))` }}>
+          {p.rounds.map((r, i) => <div className="flap" key={i}><b>{score[i] === undefined ? "–" : score[i] ? "✓" : "✗"}</b><span>{r.length} steps</span></div>)}
+        </div>
+        {finished ? (
+          <Explain exhibit="memory" situation={`The child repeated ${score.filter(Boolean).length} of ${p.rounds.length} paths.`} prompt={`You got ${score.filter(Boolean).length} of ${p.rounds.length}. What trick helped you remember?`} placeholder="I remembered it by..."
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: score.filter(Boolean).length >= 2 })} />} />
+        ) : phase === "ready" ? (
+          <button className="go" onClick={() => { setTaps([]); setPhase("show"); }}>Show me path {round + 1}</button>
+        ) : phase === "result" ? (
+          <>
+            <SolLine text={score[score.length - 1] ? "Exactly right." : `Not quite. The path was ${seq.length} steps; you were right for ${taps.findIndex((v, i) => v !== seq[i])} of them.`} />
+            <button className="go" onClick={() => { setRound(round + 1); setTaps([]); setPhase("ready"); }}>Next path</button>
+          </>
+        ) : (
+          <Guide exhibit="memory" onClue={() => setClues((c) => c + 1)} situation={`Path ${round + 1}, ${seq.length} steps.`} idle={phase === "show" ? "Watch closely." : "Tap the tiles in the same order."} />
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Attention: find them all ---------- */
+export function FindThemAll({ p, onDone }: { p: AttentionPuzzle; onDone: (r: Result) => void }) {
+  const [found, setFound] = useState<number[]>([]);
+  const [misses, setMisses] = useState<number[]>([]);
+  const [shy, setShy] = useState(false);
+  const [checks, setChecks] = useState(0);
+  const [clues, setClues] = useState(0);
+  const all = found.length === p.targets && shy === false && checks > 0;
+  function tap(i: number) {
+    if (all || found.includes(i)) return;
+    if (p.items[i].target) setFound([...found, i]);
+    else if (!misses.includes(i)) setMisses([...misses, i]);
+  }
+  return (
+    <>
+      <div className="stage terr">
+        <Placard title="Find them all" line={all ? "You found every one." : p.ask} />
+        <div className="plinth enter">
+          <div className="field">
+            {p.items.map((it, i) => (
+              <button key={i} className={`critter ${found.includes(i) ? "got" : ""} ${misses.includes(i) ? "nope" : ""}`} style={{ left: `${it.x * 100}%`, top: `${it.y * 100}%` }} onClick={() => tap(i)} aria-label={`${it.img}${it.flip ? " facing right" : " facing left"}`}>
+                <img src={img(it.img)} alt="" style={{ transform: `rotate(${it.rot}deg) scaleX(${it.flip ? -1 : 1})` }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="deck">
+        {all ? (
+          <Explain exhibit="attention" situation={`The child found all ${p.targets} with ${misses.length} wrong taps.`} prompt="All found. How did you make sure you didn't miss any?" placeholder="I looked..."
+            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: misses.length === 0 && checks === 1 })} />} />
+        ) : (
+          <>
+            <div className="ctl">
+              <div className="readout"><b>{found.length}</b><span>found{misses.length ? `, ${misses.length} not quite` : ""}</span></div>
+              <button className="push" disabled={found.length === 0} onClick={() => { setChecks((c) => c + 1); setShy(found.length < p.targets); }}>I found them all</button>
+            </div>
+            {shy && <SolLine text="Some are still hiding. Try searching row by row." />}
+            {!shy && misses.length > 0 && <SolLine text={`The orange ones don't match. Read it again: ${p.ask.toLowerCase()}`} />}
+            {!shy && misses.length === 0 && <Guide exhibit="attention" onClue={() => setClues((c) => c + 1)} situation={`${found.length} found so far.`} idle="Search slowly. Check each one." />}
           </>
         )}
       </div>

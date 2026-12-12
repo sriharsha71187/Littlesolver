@@ -44,7 +44,7 @@ export function Hero() {
       <div className="s-wrap s-hero-in">
         <div className="s-hero-copy">
           <h1>A puzzle museum that changes every day</h1>
-          <p>Fifteen minutes of estimating, sharing, cracking rules, and learning when to use AI.</p>
+          <p>Fifteen minutes of estimating, logic, shapes, memory, and learning when to use AI.</p>
           <div className="s-ctas">
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
             <Link href="/how-it-works" className="s-link">How a visit works</Link>
@@ -68,22 +68,26 @@ export function Hero() {
 }
 
 const GALLERIES = [
-  { n: 1, min: 3, name: "Warm-up", what: "Estimate a jar, a tray, a crowd. Lock in a guess, then see how close you got.", img: "magnifier" },
-  { n: 2, min: 6, name: "Core puzzle", what: "Share pizzas fairly, level a scale, find more than one way. Real numbers, real leftovers.", img: "balance-scale" },
-  { n: 3, min: 4, name: "Lab wing", what: "Pick a door. Run a melting, drying or sprouting race, or teach and test an AI.", img: "test-tube" },
-  { n: 4, min: 2, name: "Exit", what: "Stamp the passport, open the gift shop, take home a question for dinner.", img: "gift" },
+  { n: 1, min: 4, name: "Estimating", what: "Guess a jar or a busy tray. Lock in a guess, then see how close you got.", img: "magnifier" },
+  { n: 2, min: 6, name: "Numbers", what: "Share pizzas fairly or level a scale. Real numbers, real leftovers.", img: "balance-scale" },
+  { n: 5, min: 5, name: "Logic and patterns", what: "Crack a number machine's secret rule, or work out who has which pet from clues.", img: "gear" },
+  { n: 6, min: 5, name: "Shapes and space", what: "Turn and fit pieces into a crate with no gaps.", img: "basket" },
+  { n: 7, min: 4, name: "Memory", what: "Watch a path light up, then tap it back from memory.", img: "brain" },
+  { n: 8, min: 3, name: "Focus", what: "Find every animal facing the right way in a busy picture.", img: "fish" },
+  { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
+  { n: 4, min: 5, name: "AI skills", what: "Decide who should do each job, or get a picture AI to draw exactly what you mean.", img: "robot" },
 ];
 
 export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <h2>Four galleries, fifteen minutes, then the museum closes</h2>
-        <p className="s-lede">A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
+        <h2>Eight kinds of room, three a day, then the museum closes</h2>
+        <p className="s-lede">Each day opens three of these rooms in a random order, about 15 minutes in all, and never the same rooms two days running. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
-          {GALLERIES.map((g) => (
+          {GALLERIES.map((g, i) => (
             <article key={g.n} className={`s-room r${g.n}`}>
-              <b>{g.n}</b>
+              <b>{i + 1}</b>
               <h3>{g.name}<span>{g.min} min</span></h3>
               <p>{g.what}</p>
               <img src={`/exhibits/${g.img}.webp`} alt="" />
@@ -191,7 +195,9 @@ export function Parents({ full = false }: { full?: boolean }) {
               <h3 className="s-h3">What your child practises</h3>
               <ul className="s-list">
                 <li><b>Estimating</b> and checking how close a guess was</li>
-                <li><b>Number sense</b>: fair sharing, remainders, balancing, finding a rule from examples</li>
+                <li><b>Number sense</b>: fair sharing, remainders, balancing</li>
+                <li><b>Logic and space</b>: finding a rule from examples, reasoning from clues, fitting shapes</li>
+                <li><b>Memory and focus</b>: holding a path in mind, searching carefully</li>
                 <li><b>How the world works</b>: predicting, testing and explaining heat, water and growth</li>
                 <li><b>AI skills</b>: deciding when AI should help, asking it clearly, and how AI learns from examples</li>
                 <li><b>Explaining</b>: saying why, in their own words, after every exhibit</li>
@@ -216,7 +222,7 @@ export function Pricing() {
         <div className="s-prices">
           <article className="on">
             <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
-            <ul><li>A new floor every day</li><li>All four galleries and both lab wings</li><li>Sol, the clue-only coach</li><li>The visitor log</li></ul>
+            <ul><li>A new floor every day</li><li>All eight kinds of room and every game</li><li>Sol, the clue-only coach</li><li>The visitor log</li></ul>
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
           </article>
           <article>

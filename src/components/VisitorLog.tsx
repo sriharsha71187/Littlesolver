@@ -32,9 +32,11 @@ export default function VisitorLog() {
   const jars = week.filter((d) => d.warmOff !== undefined);
   const close = jars.filter((d) => (d.warmOff ?? 99) <= 9).length;
   const noClue = week.filter((d) => d.sharesNoClue).length;
-  const ai = week.filter((d) => d.lab === "ai");
-  const worldDays = week.filter((d) => d.lab === "world" || d.lab === "melt");
+  const ai = week.filter((d) => d.lab === "ai" || d.aiKind);
+  const worldDays = week.filter((d) => d.lab === "world" || d.lab === "melt" || d.worldGood !== undefined);
   const explained = week.filter((d) => d.explained > 0).length;
+  const puzzles = week.filter((d) => d.logicGood !== undefined || d.spaceGood !== undefined).length;
+  const mind = week.filter((d) => d.memoryGood !== undefined || d.attentionGood !== undefined).length;
   const lastIdea = [...week].reverse().find((d) => d.idea)?.idea;
   const label = new Date(days[0] + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" });
 
@@ -58,7 +60,9 @@ export default function VisitorLog() {
         ) : (
           <div className="lines">
             <div><b>Estimating<span>Jar guesses within 10</span></b><em>{close} of {jars.length}</em></div>
-            <div><b>Number and rule puzzles<span>Solved without asking Sol for a clue</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
+            <div><b>Number puzzles<span>Solved without asking Sol for a clue</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
+            <div><b>Logic and space<span>Solved a logic grid, rule machine or packing puzzle</span></b><em>{puzzles} {puzzles === 1 ? "time" : "times"}</em></div>
+            <div><b>Memory and focus<span>Held a path in mind or searched a busy picture</span></b><em>{mind} {mind === 1 ? "time" : "times"}</em></div>
             <div><b>How the world works<span>Ran a prediction race</span></b><em>{worldDays.length} {worldDays.length === 1 ? "time" : "times"}</em></div>
             <div><b>AI skills<span>Chose who should do each job, or asked an AI clearly</span></b><em>{ai.length} {ai.length === 1 ? "time" : "times"}</em></div>
             <div><b>Explaining<span>Gave a reason in their own words</span></b><em>{explained} of {week.length}</em></div>

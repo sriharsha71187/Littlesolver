@@ -1,7 +1,7 @@
 // Sol, the audio-guide coach. Hint-only: it never decides correctness and never gives the answer.
 // Correctness lives in each exhibit's answer key. Hints, follow-ups and the banned-answer list
 // come from today's puzzle (src/lib/daily.ts), so they change with the puzzle.
-import { buildDay, startLevels, type GalleryId, type Levels } from "./daily";
+import { buildDay, type GalleryId, type Levels } from "./daily";
 
 export type ExhibitId = GalleryId | "lab";
 
@@ -23,7 +23,7 @@ export function coachMaterial(req: Pick<SolRequest, "exhibit" | "date" | "level"
     return { hints: [LAB_HINT], followup: LAB_FOLLOW, forbid: [] as string[], brief: "" };
   }
   const l = Math.min(5, Math.max(1, Math.round(req.level ?? 3)));
-  const levels: Levels = { ...startLevels(9), estimate: l, number: l, world: l, ai: l };
+  const levels: Levels = { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: l };
   return buildDay(req.date, levels)[req.exhibit];
 }
 

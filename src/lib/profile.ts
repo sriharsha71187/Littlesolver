@@ -38,8 +38,8 @@ export function clearProfile() {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-// A visit counts once the lab wing is done (the last gallery before the exit).
-export const finished = (d: DayLog) => Boolean(d.lab);
+// A visit counts once every room of the day is done. Older logs marked this with the lab wing.
+export const finished = (d: DayLog) => Boolean(d.complete || d.lab);
 
 export type Desk = {
   visits: number; streak: number; doneToday: boolean; startedToday: boolean;

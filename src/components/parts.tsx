@@ -5,9 +5,13 @@ import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
 // Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
-export const PuzzleCtx = createContext<{ date: string; level: number }>({ date: "", level: 3 });
-export const SEGMENTS = ["warm", "shares", "lab", "exit"] as const;
-export type Segment = (typeof SEGMENTS)[number];
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean }>({ date: "", level: 3, room: 1, last: false });
+
+// The button that ends an exhibit: on to the next room, or to the exit after the last one.
+export function NextRoom({ onClick }: { onClick: () => void }) {
+  const { last } = useContext(PuzzleCtx);
+  return <button className="go" onClick={onClick}>{last ? "To the exit" : "Next room"}</button>;
+}
 
 export function Speaker() {
   return (
@@ -26,24 +30,24 @@ export function Handset() {
   );
 }
 
-export function Band({ step, done, mins, onBack, backLabel = "Plan" }: {
-  step: Segment; done: Partial<Record<Segment, boolean>>; mins: number; onBack: () => void; backLabel?: string;
-}) {
+export function Band({ steps, at, onBack }: { steps: { id: string; mins: number; done: boolean }[]; at: number; onBack: () => void }) {
   return (
     <div className="band sign">
-      <button className="back" onClick={onBack} aria-label={backLabel === "Plan" ? "Back to the floor plan" : "Back to the lab wing"}>{backLabel}</button>
+      <button className="back" onClick={onBack} aria-label="Back to the floor plan">Plan</button>
       <div>
-        <div className="track" aria-hidden="true">
-          {SEGMENTS.map((k) => <i key={k} className={done[k] ? "d" : k === step ? "on" : ""} />)}
+        <div className="track" aria-hidden="true" style={{ gridTemplateColumns: steps.map((s) => `${s.mins}fr`).join(" ") }}>
+          {steps.map((s, i) => <i key={s.id} className={s.done ? "d" : i === at ? "on" : ""} />)}
         </div>
-        <small>Gallery {SEGMENTS.indexOf(step) + 1} of 4</small>
+        <small>Room {at + 1} of {steps.length}</small>
       </div>
-      <div className="mins">{mins}<small>min left</small></div>
+      <div className="mins">{steps.filter((s) => !s.done).reduce((m, s) => m + s.mins, 0)}<small>min left</small></div>
     </div>
   );
 }
 
-export function Placard({ no, title, line }: { no: string; title: string; line: string }) {
+export function Placard({ title, line }: { no?: string; title: string; line: string }) {
+  const { room } = useContext(PuzzleCtx);
+  const no = `Exhibit ${room}`;
   return (
     <div className="placard">
       <span className="no">{no}</span>
