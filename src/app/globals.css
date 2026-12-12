@@ -1011,3 +1011,6 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .policy h3{font:600 22px/1.2 var(--head);margin:32px 0 8px}
 .policy p,.policy li{font:500 17px/1.6 var(--body);color:var(--ink-2)}
 .policy ul{padding-left:20px;margin:8px 0}
+/* Short phones (iPhone SE and similar): the doors give way so the button always stays on screen. */
+.arches{min-height:0;overflow:hidden}
+@media (max-height:700px){.marquee{padding-top:24px}.marquee h1{font-size:42px}.marquee p{font-size:16px;margin-top:6px}.arches{padding-top:16px}}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noOverflow, watch } from "./helpers";
+import { deckOnScreen, noOverflow, watch } from "./helpers";
 
 for (const path of ["/", "/how-it-works", "/parents", "/pricing", "/privacy"]) {
   test(`website ${path} loads cleanly`, async ({ page }) => {
@@ -24,6 +24,7 @@ test("PWA manifest, icons and service worker are served", async ({ request }) =>
 test("first visit welcome leads to the front desk", async ({ page }) => {
   const errs = watch(page);
   await page.goto("/play");
+  await deckOnScreen(page, "welcome doors");
   for (let i = 0; i < 12 && !(await page.locator("input").count()); i++) {
     const btn = page.locator("button.go:visible, button.push:visible").first();
     if (await btn.count()) await btn.click(); else break;
@@ -40,6 +41,7 @@ test("first visit welcome leads to the front desk", async ({ page }) => {
     await page.waitForTimeout(250);
   }
   await expect(page.getByText("Hi, Comet")).toBeVisible();
+  await deckOnScreen(page, "front desk");
   await noOverflow(page, "front desk");
   expect(errs).toEqual([]);
 });

@@ -6,7 +6,8 @@ export const PROFILE = { name: "Tester", badge: "rocket", since: "2026-12-01", a
 // Collects uncaught errors and console errors on a page.
 export function watch(page: Page) {
   const errs: string[] = [];
-  page.on("pageerror", (e) => errs.push(e.message));
+  // WebKit reports a cancelled service-worker fetch when a test switches pages quickly; not an app error.
+  page.on("pageerror", (e) => { if (!/sw\.js due to access control checks/.test(e.message)) errs.push(e.message); });
   page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)|downloadable font: download failed.*status=2152398850|sw\.js due to access control checks/.test(m.text())) errs.push(m.text()); });
   return errs;
 }
@@ -175,3 +176,11 @@ export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("button", { name: "Pack the basket" }).click();
   },
 };
+
+// The bottom control panel must fit on screen: the app itself doesn't scroll.
+export async function deckOnScreen(page: Page, where: string) {
+  const box = await page.locator(".deck").first().boundingBox();
+  if (!box) return;
+  const vh = page.viewportSize()!.height;
+  expect(box.y + box.height, `${where}: bottom controls are cut off`).toBeLessThanOrEqual(vh + 1);
+}

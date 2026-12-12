@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { GAMES } from "../src/lib/catalog";
-import { finishButton, monkey, reacted, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
+import { deckOnScreen, finishButton, monkey, reacted, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
 
 // Every game in free play: opens, fits the screen, can be played to its finish without errors.
 for (const g of GAMES) {
@@ -11,9 +11,7 @@ for (const g of GAMES) {
     await page.getByRole("button", { name: g.name, exact: true }).click();
     await expect(page.locator(".placard h2, .stage h2").first()).toBeVisible();
     await noOverflow(page, g.name);
-    const deck = await page.locator(".deck").first().boundingBox();
-    const vh = page.viewportSize()!.height;
-    expect(deck && deck.y < vh, `${g.name}: controls start below the screen`).toBeTruthy();
+    await deckOnScreen(page, g.name);
     if (SOLVERS[g.id]) await SOLVERS[g.id](page);
     else {
       await monkey(page, 200, g.id.length * 7);

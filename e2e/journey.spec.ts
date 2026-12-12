@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { GAME } from "../src/lib/catalog";
-import { finishButton, monkey, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
+import { deckOnScreen, finishButton, monkey, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
 
 // A whole day: front desk, all three rooms, exit passport, then streak, skills and the visitor log.
 for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
@@ -16,6 +16,7 @@ for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
     for (let room = 0; room < 3; room++) {
       await page.locator(".room.open").click();
       const name = await page.locator(".placard h2, .stage h2").first().innerText();
+      await deckOnScreen(page, name);
       const id = Object.values(GAME).find((g) => g.name === name)?.id;
       if (id && SOLVERS[id]) await SOLVERS[id](page); else for (let seed = 1; seed <= 4 && !(await finishButton(page).count()); seed++) await monkey(page, 200, room * 10 + seed);
       await expect(finishButton(page), `room ${room + 1} (${name}) couldn't be finished`).toBeVisible({ timeout: 3000 });
