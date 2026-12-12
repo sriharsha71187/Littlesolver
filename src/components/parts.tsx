@@ -5,12 +5,12 @@ import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
 // Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
-export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean }>({ date: "", level: 3, room: 1, last: false });
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean }>({ date: "", level: 3, room: 1, last: false });
 
 // The button that ends an exhibit: on to the next room, or to the exit after the last one.
 export function NextRoom({ onClick }: { onClick: () => void }) {
-  const { last } = useContext(PuzzleCtx);
-  return <button className="go" onClick={onClick}>{last ? "To the exit" : "Next room"}</button>;
+  const { last, free } = useContext(PuzzleCtx);
+  return <button className="go" onClick={onClick}>{free ? "Back to games" : last ? "To the exit" : "Next room"}</button>;
 }
 
 export function Speaker() {
@@ -46,8 +46,8 @@ export function Band({ steps, at, onBack }: { steps: { id: string; mins: number;
 }
 
 export function Placard({ title, line }: { no?: string; title: string; line: string }) {
-  const { room } = useContext(PuzzleCtx);
-  const no = `Exhibit ${room}`;
+  const { room, free } = useContext(PuzzleCtx);
+  const no = free ? "Free play" : `Exhibit ${room}`;
   return (
     <div className="placard">
       <span className="no">{no}</span>

@@ -325,6 +325,25 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .desk-links a,.desk-links button{color:var(--teal);background:none;border:0;padding:8px 0;font:600 15px/1.2 var(--body);text-decoration:none}
 .desk-links a:hover,.desk-links button:hover{text-decoration:underline}
 
+.arc-link{display:block;color:inherit;text-decoration:none;transition:transform 160ms var(--ease)}
+.arc-link:hover{transform:translateY(-2px)}
+.arc-link h3 span{color:var(--teal)}
+.arc-icons{display:flex;gap:8px}
+.arc-icons img{width:36px;height:36px}
+.arcade{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.arc-room{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 16px;border-top:6px solid var(--gal)}
+.arc-room h3{margin:0 0 10px;font:600 17px/1.15 var(--head)}
+.arc-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.arc-games button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:0;border-radius:16px;background:color-mix(in oklab,var(--gal) 55%,var(--card));color:var(--ink);font:600 15px/1.2 var(--body);text-align:left;cursor:pointer;transition:transform 140ms var(--ease),background 140ms var(--ease)}
+.arc-games button:hover{background:var(--gal);transform:translateY(-1px)}
+.arc-games button:active{transform:translateY(1px)}
+.arc-games img{width:34px;height:34px;flex:none}
+@media (min-width:900px){
+  .arcade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-content:start;padding:32px max(24px,calc((100% - 1200px)/2))}
+  .arcade>.fine{grid-column:1/-1;font-size:15px}
+  .arc-games{grid-template-columns:1fr}
+}
+
 .enter{animation:enter 260ms var(--ease) both}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.enter{animation:none}*{transition:none !important}}
