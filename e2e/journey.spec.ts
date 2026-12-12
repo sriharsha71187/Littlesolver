@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { GAME } from "../src/lib/catalog";
-import { deckOnScreen, finishButton, monkey, noOverflow, SOLVERS, watch, withProfile } from "./helpers";
+import { buildDay, GALLERY_STRAND, startLevels, type Levels } from "../src/lib/daily";
+import { isNewGame, makeGame } from "../src/lib/games";
+import { REAL_SOLVERS } from "./real-solvers";
+import { deckOnScreen, finishButton, monkey, noOverflow, PROFILE, SOLVERS, watch, withProfile } from "./helpers";
 
 // A whole day: front desk, all three rooms, exit passport, then streak, skills and the visitor log.
 for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
@@ -13,12 +16,15 @@ for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
     await page.getByRole("button", { name: "Enter" }).click();
     await expect(page.locator(".fp")).toBeVisible();
     await noOverflow(page, "floor plan");
+    const levels = { ...startLevels(PROFILE.age), ...PROFILE.levels } as Levels;
+    const day = buildDay(date, levels);
     for (let room = 0; room < 3; room++) {
       await page.locator(".room.open").click();
-      const name = await page.locator(".placard h2, .stage h2").first().innerText();
+      const g = day.order[room], id = day.picks[g];
+      const name = GAME[id]?.name ?? id;
       await deckOnScreen(page, name);
-      const id = Object.values(GAME).find((g) => g.name === name)?.id;
-      if (id && SOLVERS[id]) await SOLVERS[id](page); else for (let seed = 1; seed <= 4 && !(await finishButton(page).count()); seed++) await monkey(page, 200, room * 10 + seed);
+      if (REAL_SOLVERS[id] && isNewGame(id)) await REAL_SOLVERS[id](page, makeGame(id, `${date}:${id}`, levels[GALLERY_STRAND[g]]));
+      else if (SOLVERS[id]) await SOLVERS[id](page); else for (let seed = 1; seed <= 4 && !(await finishButton(page).count()); seed++) await monkey(page, 200, room * 10 + seed);
       await expect(finishButton(page), `room ${room + 1} (${name}) couldn't be finished`).toBeVisible({ timeout: 3000 });
       await finishButton(page).click();
     }

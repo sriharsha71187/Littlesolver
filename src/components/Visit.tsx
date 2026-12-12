@@ -22,6 +22,7 @@ function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
   if (g === "attention") return { attentionGood: r.good };
   if (g === "world") return { worldGood: r.good, idea: r.idea };
   if (g === "ai") return { aiKind: id, aiGood: r.good };
+  if (g === "money" || g === "data" || g === "fair" || g === "build" || g === "fake") return { [`${g}Good`]: r.good, idea: r.idea };
   return { idea: r.idea };
 }
 
@@ -36,6 +37,11 @@ const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) =
   attention: () => "found them all",
   world: (day) => `ran the ${day.world.title.replace("The ", "").toLowerCase()}`,
   ai: (day) => (day.ai.kind === "plan" ? "picked the right helpers" : "asked AI clearly"),
+  money: () => "made a money choice",
+  data: () => "read the data",
+  fair: () => "made it fair",
+  build: () => "built and tested",
+  fake: () => "checked before believing",
 };
 // Where each of today's three rooms sits on the floor plan.
 

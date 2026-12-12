@@ -6,11 +6,11 @@ import { esc, int, num, pick, rng, shuffle, type Coach } from "./rand";
 import { GAME, gameFor } from "./catalog";
 export { rng };
 
-export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
+export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake";
 export type Levels = Record<Strand, number>; // 1 (easiest) .. 5
-export type GalleryId = "solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai";
+export type GalleryId = "solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake";
 
-export const STRANDS: Strand[] = ["solve", "estimate", "number", "logic", "space", "memory", "attention", "world", "ai"];
+export const STRANDS: Strand[] = ["solve", "money", "estimate", "number", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "memory", "attention"];
 export const STRAND_NAMES: Record<Strand, string> = {
   solve: "Problem solving",
   estimate: "Estimating",
@@ -21,11 +21,16 @@ export const STRAND_NAMES: Record<Strand, string> = {
   attention: "Focus",
   world: "How the world works",
   ai: "AI skills",
+  money: "Money and choices",
+  data: "Data detective",
+  fair: "Fair or not?",
+  build: "Build and fix",
+  fake: "Real or fake?",
 };
 
 export function startLevels(age: number): Levels {
   const l = Math.min(5, Math.max(1, age - 6)); // 7 -> 1, 8 -> 2, 9 -> 3, 10 -> 4, 11 -> 5
-  return { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1) };
+  return { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: Math.max(1, l - 1), money: l, data: l, fair: l, build: l, fake: Math.max(1, l - 1) };
 }
 
 
@@ -547,9 +552,11 @@ const SOUVENIRS = [
 // other two rooms are drawn from the eight skill rooms, and the three come in a random order.
 // The skill rooms never repeat from yesterday, so two days in a row always look different. Each day
 // depends on the day before, so the chain is walked forward from a fixed start date (cached).
-export const ROOMS: GalleryId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
-const SKILL_ROOMS = ROOMS.filter((g) => g !== "solve");
-export const ROOM_MINUTES: Record<GalleryId, number> = { solve: 7, warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5 };
+export const ROOMS: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "memory", "attention"];
+// Memory and Focus stay in free play but no longer come up in the daily visit: the visit is about
+// real-world thinking, not brain training.
+const SKILL_ROOMS = ROOMS.filter((g) => g !== "solve" && g !== "memory" && g !== "attention");
+export const ROOM_MINUTES: Record<GalleryId, number> = { solve: 7, warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5, money: 5, data: 5, fair: 5, build: 5, fake: 5 };
 const LINEUP_START = dayNumber("2026-01-01");
 const skills = new Map<number, GalleryId[]>();
 function skillsFor(n: number): GalleryId[] {
@@ -569,7 +576,7 @@ export function lineUp(date: string): GalleryId[] {
   const n = dayNumber(date);
   return shuffle(rng(`order:${n}`), ["solve" as GalleryId, ...skillsFor(n)]);
 }
-export const GALLERY_STRAND: Record<GalleryId, Strand> = { solve: "solve", warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai" };
+export const GALLERY_STRAND: Record<GalleryId, Strand> = { solve: "solve", warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai", money: "money", data: "data", fair: "fair", build: "build", fake: "fake" };
 
 export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
   const info = GAME[day.picks[g]];
@@ -591,11 +598,14 @@ export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; l
 export type Day = {
   date: string; floor: number; floorName: string; order: GalleryId[]; picks: Record<GalleryId, string>;
   solve: Coach; warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
+  money: Coach; data: Coach; fair: Coach; build: Coach; fake: Coach;
   souvenir: (typeof SOUVENIRS)[number]; dinner: string;
 };
 
 // Problem solving games are all newer games, so their real clues come from makeGame (see sol.ts).
 const SOLVE_COACH: Coach = { brief: "A real-world problem with more than one step.", hints: ["What do you need to find out first?", "Write down what you know.", "Check your answer against every part of the problem."], followup: "What did you work out first?", forbid: [] };
+// The real-world rooms are all newer games too; makeGame builds their real clues.
+const ROOM_COACH = (brief: string): Coach => ({ brief, hints: ["Read the problem again slowly.", "What do you know for sure?", "Check your answer makes sense in real life."], followup: "How would you do this at home?", forbid: [] });
 
 export function dayNumber(date: string) {
   return Math.floor(Date.parse(date + "T12:00:00Z") / 86400000);
@@ -613,6 +623,8 @@ export function buildDay(date: string, levels: Levels, force: Partial<Record<Gal
     date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: lineUp(date), picks,
     solve: SOLVE_COACH, warm: warm(date, levels.estimate, picks.warm), core: c, logic: logic(date, levels.logic, picks.logic), space: crate(date, levels.space),
     memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world, picks.world), ai: ai(date, levels.ai, picks.ai),
+    money: ROOM_COACH("A real choice about money."), data: ROOM_COACH("Reading or making a chart."), fair: ROOM_COACH("Is a game or a share-out fair?"),
+    build: ROOM_COACH("Test a build, change one thing, test again."), fake: ROOM_COACH("Is this message or picture real?"),
     souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
   };
 }

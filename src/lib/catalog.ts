@@ -17,6 +17,14 @@ export const GAMES: GameInfo[] = [
     ["save", "Saving up", "coin", "How many weeks until you can buy it?"],
     ["party", "Party planner", "gift", "Tables and cups for everyone"],
     ["recipe", "Cook for more", "egg", "Scale the recipe"],
+    ["morning", "Ready on time", "alarm-clock", "Plan the morning backwards"],
+    ["pack", "Pack for the trip", "umbrella", "What to bring, what to leave"],
+  ], true),
+  // Money and choices: real prices, real trade-offs.
+  ...g("money", [
+    ["bestbuy", "Best buy", "basket", "Which pack is the better deal?"],
+    ["change", "Change please", "coin", "Count back the change"],
+    ["jars", "Spend, save, share", "gift", "Split your pocket money"],
   ], true),
   ...g("warm", [["jar", "Guess the jar", "magnifier", "Estimate it"], ["tray", "The busy tray", "seedling", "Estimate it"]]),
   ...g("warm", [
@@ -24,6 +32,32 @@ export const GAMES: GameInfo[] = [
     ["ribbon", "How long is the ribbon?", "paperclip", "Measure with your eyes"],
     ["flash", "Quick look", "glowing-star", "How many did you see?"],
     ["fill", "Fill the glass", "droplet", "Pour to just the right level"],
+    ["fermi", "How many would fit?", "ball", "Big guesses in small steps"],
+    ["howlong", "How long would it take?", "alarm-clock", "Break it into parts"],
+  ], true),
+  // Data detective: read charts, make them, and catch the misleading ones.
+  ...g("data", [
+    ["chart", "Read the chart", "books", "What does the chart say?"],
+    ["tally", "Make the chart", "crayon", "Count the votes, draw the bars"],
+    ["trick", "Is the graph fair?", "magnifier", "Spot the sneaky chart"],
+  ], true),
+  // Fair or not?: chance and fairness in everyday games and share-outs.
+  ...g("fair", [
+    ["spinner", "Make it fair", "dice", "Fix the spinner"],
+    ["bags", "Pick a bag", "basket", "Best chance of a red one"],
+    ["chores", "Share the chores", "tool", "Fair jobs for everyone"],
+  ], true),
+  // Build and fix: test, change one thing, test again.
+  ...g("build", [
+    ["plane", "Paper plane lab", "kite", "Change one thing at a time"],
+    ["bridge", "Bridge test", "tool", "Strong enough, cheap enough"],
+    ["torch", "Fix the torch", "bolt", "Find what's broken"],
+  ], true),
+  // Real or fake?: think before you believe or share.
+  ...g("fake", [
+    ["flags", "Warning signs", "magnifier", "Spot the tricks in a message"],
+    ["source", "Who would know?", "books", "Pick the best place to check"],
+    ["forward", "Before you share", "speech-balloon", "Stop, check, then decide"],
   ], true),
   ...g("core", [["shares", "Fair shares", "pizza", "Share it fairly"], ["balance", "Level the scale", "balance-scale", "Balance it"]]),
   ...g("core", [
@@ -73,6 +107,8 @@ export const GAMES: GameInfo[] = [
     ["chef", "Robot chef", "bread", "Give exact instructions"],
     ["isai", "Spot the AI", "light-bulb", "Which things use AI?"],
     ["share", "Safe to share?", "key", "What to tell a chatbot"],
+    ["prompt", "Build the prompt", "speech-balloon", "Say what you want clearly"],
+    ["breakdown", "Break it down", "puzzle", "Big job, small asks"],
   ], true),
 ];
 
@@ -143,4 +179,25 @@ export const STORY: Record<string, string> = {
   chef: "A robot helper follows instructions exactly, even silly ones. Write steps it can't get wrong.",
   isai: "Lots of things around you claim to be 'smart'. Which ones really use AI?",
   share: "Before you type into a chatbot, decide what's OK to share and what stays private.",
+  morning: "School starts soon and there's a lot to do first. Plan it so nobody is late.",
+  pack: "A weekend trip with one small bag. Bring what you'll really need.",
+  bestbuy: "At the shop, the bigger pack isn't always the cheaper one. Work out which is the better deal.",
+  change: "You're running the class bake sale till. Give every customer the right change.",
+  jars: "Pocket money day. Some to spend, some to save, some to share. Make a plan that reaches your goal.",
+  fermi: "Nobody can count it, but you can still make a smart guess, one step at a time.",
+  howlong: "Big jobs feel endless. Break one into parts and work out how long it would really take.",
+  chart: "The class did a survey. The chart has the answers if you read it carefully.",
+  tally: "You asked everyone a question. Turn the votes into a chart people can read at a glance.",
+  trick: "An advert shows a chart. Charts can tell the truth in a misleading way.",
+  spinner: "A game is only fun if it's fair. Fix the spinner so everyone has the same chance.",
+  bags: "Pick one sweet without looking. Which bag gives you the best chance?",
+  chores: "Jobs at home take different amounts of time. Share them so it's fair for everyone.",
+  plane: "Make the paper plane land on the target. Change one thing at a time to find out what works.",
+  bridge: "The toy cars need a bridge over the river. It must hold them without costing too much.",
+  torch: "The torch won't turn on. Test one part at a time to find what's wrong.",
+  flags: "A message says you've won a prize. Real or a trick? Look for the warning signs.",
+  source: "You heard something surprising. Who would really know if it's true?",
+  forward: "A friend sends you something shocking. Check before you pass it on.",
+  prompt: "You want help from an AI. The clearer you ask, the better the answer.",
+  breakdown: "AI helps most with one clear step at a time. Split a big job into small asks.",
 };

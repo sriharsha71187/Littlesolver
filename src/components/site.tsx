@@ -69,23 +69,26 @@ export function Hero() {
 }
 
 const GALLERIES = [
-  { n: 9, min: 7, name: "Problem solving", what: "Plan a picnic on a budget, catch the right bus, fence a rabbit pen. Real problems in a few steps.", img: "light-bulb" },
-  { n: 1, min: 4, name: "Estimating", what: "Guess a jar or a busy tray. Lock in a guess, then see how close you got.", img: "magnifier" },
+  { n: 9, min: 7, name: "Problem solving", what: "Plan a picnic on a budget, catch the bus, get ready on time, pack for a trip. Real problems in a few steps.", img: "light-bulb" },
+  { n: 10, min: 5, name: "Money and choices", what: "Find the better deal, give the right change, split pocket money between spend, save and share.", img: "coin" },
+  { n: 1, min: 4, name: "Estimating", what: "Guess a jar, then the big ones: how many balls fit in a bus? Break it into steps you can guess.", img: "magnifier" },
   { n: 2, min: 6, name: "Numbers", what: "Share pizzas fairly or level a scale. Real numbers, real leftovers.", img: "balance-scale" },
+  { n: 11, min: 5, name: "Data detective", what: "Read a class survey chart, build one from the votes, and catch a chart that's trying to fool you.", img: "books" },
   { n: 5, min: 5, name: "Logic and patterns", what: "Crack a number machine's secret rule, or work out who has which pet from clues.", img: "gear" },
+  { n: 12, min: 5, name: "Fair or not?", what: "Fix an unfair spinner, pick the bag with the best chance, share the chores evenly.", img: "dice" },
   { n: 6, min: 5, name: "Shapes and space", what: "Turn and fit pieces into a crate with no gaps.", img: "basket" },
-  { n: 7, min: 4, name: "Memory", what: "Watch a path light up, then tap it back from memory.", img: "brain" },
-  { n: 8, min: 3, name: "Focus", what: "Find every animal facing the right way in a busy picture.", img: "fish" },
+  { n: 13, min: 5, name: "Build and fix", what: "Test a paper plane, a bridge, a broken torch. Change one thing, test again.", img: "tool" },
   { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
-  { n: 4, min: 5, name: "AI skills", what: "Decide who should do each job, or get a picture AI to draw exactly what you mean.", img: "robot" },
+  { n: 14, min: 5, name: "Real or fake?", what: "Spot the warning signs in a message, pick who would really know, decide before you share.", img: "speech-balloon" },
+  { n: 4, min: 5, name: "AI skills", what: "Decide who should do each job, build a clear prompt, break a big job into small asks.", img: "robot" },
 ];
 
 export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <h2>Nine kinds of room, three a day, then the museum closes</h2>
-        <p className="s-lede">Each day opens with a problem-solving room, then two of the others in a random order, about 15 minutes in all, and never the same rooms two days running. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
+        <h2>Twelve kinds of room, three a day, then the museum closes</h2>
+        <p className="s-lede">Each day opens with a problem-solving room, then two of the others in a random order, about 15 minutes in all, and never the same rooms two days running. Memory and focus games are there in free play too. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
           {GALLERIES.map((g, i) => (
             <article key={g.n} className={`s-room r${g.n}`}>
@@ -224,7 +227,7 @@ export function Pricing() {
         <div className="s-prices">
           <article className="on">
             <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
-            <ul><li>A new floor every day</li><li>All eight kinds of room and every game</li><li>Hints that never give the answer</li><li>The visitor log</li></ul>
+            <ul><li>A new floor every day</li><li>Every kind of room and every game</li><li>Hints that never give the answer</li><li>The visitor log</li></ul>
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
           </article>
           <article>
@@ -256,15 +259,15 @@ export function Cta() {
 
 // Home page: just enough to understand it and start.
 const HOME_ROOMS: [string, string][] = [
-  ["light-bulb", "Problem solving"], ["magnifier", "Estimating"], ["balance-scale", "Numbers"], ["gear", "Logic"], ["basket", "Shapes"],
-  ["brain", "Memory"], ["fish", "Focus"], ["test-tube", "How things work"], ["robot", "Using AI"],
+  ["light-bulb", "Problem solving"], ["coin", "Money"], ["magnifier", "Estimating"], ["balance-scale", "Numbers"], ["books", "Data"], ["gear", "Logic"],
+  ["dice", "Fair or not?"], ["basket", "Shapes"], ["tool", "Build and fix"], ["test-tube", "How things work"], ["speech-balloon", "Real or fake?"], ["robot", "Using AI"],
 ];
 export function HomeRooms() {
   return (
     <section className="s-sec h-rooms">
       <div className="s-wrap">
         <h2>A new floor every day</h2>
-        <p className="s-lede">Three rooms a day from nine kinds, never the same mix twice in a row.</p>
+        <p className="s-lede">Three rooms a day from twelve kinds, never the same mix twice in a row.</p>
         <ul className="h-room-row">
           {HOME_ROOMS.map(([img, name]) => <li key={name}><img src={`/exhibits/${img}.webp`} alt="" /><span>{name}</span></li>)}
         </ul>
