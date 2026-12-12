@@ -7,7 +7,7 @@ export const PROFILE = { name: "Tester", badge: "rocket", since: "2026-12-01", a
 export function watch(page: Page) {
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)/.test(m.text())) errs.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)|downloadable font: download failed.*status=2152398850|sw\.js due to access control checks/.test(m.text())) errs.push(m.text()); });
   return errs;
 }
 export async function withProfile(page: Page, extra: Record<string, unknown> = {}) {

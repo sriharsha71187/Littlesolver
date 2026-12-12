@@ -194,13 +194,14 @@ export function EchoGame({ p, onDone }: { p: EchoP; onDone: Done }) {
 export function ChangesGame({ p, onDone }: { p: ChangesP; onDone: Done }) {
   const [found, setFound] = useState<number[]>([]);
   const [miss, setMiss] = useState(0);
+  const [lastMiss, setLastMiss] = useState(false);
   const [clues, setClues] = useState(0);
   const [over, setOver] = useState<null | boolean>(null);
   const all = found.length === p.diffs.length;
   const shelf = (items: string[], live: boolean) => (
     <div className="shelf2" style={{ gridTemplateColumns: `repeat(${p.cols},minmax(0,1fr))` }}>
       {items.map((o, k) => live
-        ? <button key={k} className={found.includes(k) ? "hit" : ""} onClick={() => { if (all || found.includes(k)) return; if (p.diffs.includes(k)) setFound([...found, k]); else setMiss(miss + 1); }}><img src={pic(o)} alt="" /></button>
+        ? <button key={k} className={found.includes(k) ? "hit" : ""} onClick={() => { if (all || found.includes(k)) return; if (p.diffs.includes(k)) { setFound([...found, k]); setLastMiss(false); } else { setMiss(miss + 1); setLastMiss(true); } }}><img src={pic(o)} alt="" /></button>
         : <span key={k} className={over !== null && p.diffs.includes(k) ? "hit" : ""}><img src={pic(o)} alt="" /></span>)}
     </div>
   );
@@ -211,7 +212,7 @@ export function ChangesGame({ p, onDone }: { p: ChangesP; onDone: Done }) {
       ) : (
         <>
           <div className="readout"><b>{found.length} / {p.diffs.length}</b><span>changes found</span></div>
-          {all ? <SolLine text="Every change found." /> : <Hint situation={`${found.length} of ${p.diffs.length} changes found.`} idle="Go row by row, left then right." onClue={() => setClues((c) => c + 1)} />}
+          {all ? <SolLine text="Every change found." /> : lastMiss ? <SolLine text="That one is the same on both shelves. Keep looking." /> : <Hint situation={`${found.length} of ${p.diffs.length} changes found.`} idle="Go row by row, left then right." onClue={() => setClues((c) => c + 1)} />}
           <div className="ctl">{all ? <button className="go grow" onClick={() => setOver(true)}>Done</button> : <button className="go ghost grow" onClick={() => { setFound(p.diffs); setOver(false); }}>Show me the rest</button>}</div>
         </>
       )}>
