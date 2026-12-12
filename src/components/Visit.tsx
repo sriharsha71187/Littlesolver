@@ -7,6 +7,21 @@ import { saveProfile, type Profile } from "@/lib/profile";
 import { loadLog, saveDay, today, visitNumber, type DayLog } from "@/lib/progress";
 import { AskItWell, Balance, FindThemAll, Jar, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
 import { Band, PuzzleCtx } from "./parts";
+import GameView from "./games";
+import { GAME } from "@/lib/catalog";
+import { isNewGame } from "@/lib/games";
+
+// What a newer game writes into the day's log, so the visitor log can report on each room.
+function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
+  if (g === "core") return { sharesNoClue: r.clues === 0, idea: r.idea };
+  if (g === "logic") return { logicGood: r.good, idea: r.idea };
+  if (g === "space") return { spaceGood: r.good };
+  if (g === "memory") return { memoryGood: r.good };
+  if (g === "attention") return { attentionGood: r.good };
+  if (g === "world") return { worldGood: r.good, idea: r.idea };
+  if (g === "ai") return { aiKind: id, aiGood: r.good };
+  return { idea: r.idea };
+}
 
 type Scene = "map" | GalleryId | "exit";
 const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) => string> = {
@@ -109,10 +124,15 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   const steps = order.map((g) => ({ id: g, mins: ROOM_MINUTES[g], done: played.includes(g) }));
 
   return (
-    <PuzzleCtx.Provider value={{ date, level: ctxLevel, room: at + 1, last: at === order.length - 1 }}>
+    <PuzzleCtx.Provider value={{ date, level: ctxLevel, room: at + 1, last: at === order.length - 1, game: scene === "exit" ? undefined : day.picks[scene], seed: scene === "exit" ? undefined : `${date}:${day.picks[scene]}` }}>
       <main className={`app g-${scene}`}>
         <div className="scene">
           {scene !== "exit" && <Band steps={steps} at={at} onBack={() => setScene("map")} />}
+          {scene !== "exit" && isNewGame(day.picks[scene]) && (() => {
+            const id = day.picks[scene];
+            return isNewGame(id) && <GameView id={id} seed={`${date}:${id}`} level={ctxLevel} onDone={(r) => finish(scene, r, patchFor(scene, id, r))} />;
+          })()}
+          {scene !== "exit" && !isNewGame(day.picks[scene]) && <>
           {scene === "warm" && <Warmup p={day.warm} date={date} onDone={(r) => finish("warm", r, { warmGuess: r.guess, warmOff: r.off })} />}
           {scene === "core" && day.core.kind === "shares" && <Shares p={day.core} onDone={(r) => finish("core", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "shares" })} />}
           {scene === "core" && day.core.kind === "balance" && <Balance p={day.core} onDone={(r) => finish("core", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "balance" })} />}
@@ -124,13 +144,14 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
           {scene === "world" && <Race p={day.world} onDone={(r) => finish("world", r, { worldGood: r.good })} />}
           {scene === "ai" && day.ai.kind === "plan" && <PlanBoard p={day.ai} onDone={(r) => finish("ai", r, { aiKind: "plan", aiGood: r.good })} />}
           {scene === "ai" && day.ai.kind === "ask" && <AskItWell p={day.ai} date={date} onDone={(r) => finish("ai", r, { aiKind: "ask", aiGood: r.good })} />}
+          </>}
           {scene === "exit" && (
             <>
               <div className="stage terr" style={{ justifyContent: "flex-start", paddingTop: 16 }}>
                 <div className="passport enter">
                   <h3>Passport, visit {visit}</h3>
                   <div className="stamps">
-                    {order.map((g) => <div className="stamp" key={g}><span>{roomInfo(day, g).name}<small>{STAMP[g](day, log)}</small></span></div>)}
+                    {order.map((g) => <div className="stamp" key={g}><span>{roomInfo(day, g).name}<small>{GAME[day.picks[g]]?.isNew ? "played it through" : STAMP[g](day, log)}</small></span></div>)}
                     <div className="stamp"><span>Floor {day.floor}<small>{day.floorName}</small></span></div>
                   </div>
                 </div>

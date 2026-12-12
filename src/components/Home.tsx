@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { GAMES } from "@/lib/catalog";
 import { useEffect, useState } from "react";
 import { buildDay, roomInfo, type Day } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
@@ -83,6 +84,14 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
             <p>{desk.explained > 0 ? `You have told Sol your reasons ${desk.explained} ${desk.explained === 1 ? "time" : "times"}.` : "Every visit ends at the gift shop."}</p>
           </section>
 
+          <Link href="/play/games" className="card arc-link">
+            <h3>Play any game <span>{GAMES.length} games</span></h3>
+            <div className="arc-icons" aria-hidden="true">
+              {["gear", "dog", "basket", "brain", "fish", "ice-cube", "robot"].map((i) => <img key={i} src={`/exhibits/${i}.webp`} alt="" />)}
+            </div>
+            <p>Practise any game you like, as often as you like. It won&apos;t change today&apos;s floor.</p>
+          </Link>
+
           <div className="desk-links">
             <Link href="/play/parent">For grown-ups: visitor log</Link>
             <Link href="/play/settings">Settings</Link>
@@ -98,7 +107,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           ) : (
             <div className="ctl">
               <button className="push" onClick={onEnter}>{desk.startedToday ? "Keep going" : "Enter"}</button>
-              <div className="readout"><span>{desk.startedToday ? "You started today's floor. Pick up where you left off." : "Today's floor is open. Four galleries, about 15 minutes."}</span></div>
+              <div className="readout"><span>{desk.startedToday ? "You started today's floor. Pick up where you left off." : "Today's floor is open. Three rooms, about 15 minutes."}</span></div>
             </div>
           )}
         </div>

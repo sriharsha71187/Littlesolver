@@ -2,6 +2,7 @@
 // Correctness lives in each exhibit's answer key. Hints, follow-ups and the banned-answer list
 // come from today's puzzle (src/lib/daily.ts), so they change with the puzzle.
 import { buildDay, type GalleryId, type Levels } from "./daily";
+import { isNewGame, makeGame } from "./games";
 
 export type ExhibitId = GalleryId | "lab";
 
@@ -13,18 +14,22 @@ export type SolRequest = {
   childText?: string; // what the child wrote, for follow-up questions
   date?: string; // YYYY-MM-DD of the puzzle
   level?: number; // the child's level in this exhibit's skill
+  game?: string; // which game is on screen (rooms rotate through several)
+  seed?: string; // the puzzle seed for the newer games
 };
 
 const LAB_HINT = "Pick the door you're curious about. Tomorrow you can try the other one.";
 const LAB_FOLLOW = "What made you pick that door?";
 
-export function coachMaterial(req: Pick<SolRequest, "exhibit" | "date" | "level">) {
+export function coachMaterial(req: Pick<SolRequest, "exhibit" | "date" | "level" | "game" | "seed">) {
+  const game = typeof req.game === "string" ? req.game.slice(0, 20) : undefined;
+  if (game && isNewGame(game) && typeof req.seed === "string") return makeGame(game, req.seed.slice(0, 60), req.level ?? 3);
   if (req.exhibit === "lab" || !req.date || !/^\d{4}-\d{2}-\d{2}$/.test(req.date)) {
     return { hints: [LAB_HINT], followup: LAB_FOLLOW, forbid: [] as string[], brief: "" };
   }
   const l = Math.min(5, Math.max(1, Math.round(req.level ?? 3)));
   const levels: Levels = { estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: l };
-  return buildDay(req.date, levels)[req.exhibit];
+  return buildDay(req.date, levels, game ? { [req.exhibit]: game } : {})[req.exhibit];
 }
 
 export function scripted(req: SolRequest): string {

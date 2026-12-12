@@ -6,7 +6,7 @@ export type DayLog = {
   sharesNoClue?: boolean;
   lab?: "melt" | "world" | "ai";
   aiCaught?: boolean; // retired game, kept so old logs still read
-  aiKind?: "plan" | "ask";
+  aiKind?: string; // which AI game was played
   aiGood?: boolean;
   worldGood?: boolean;
   coreKind?: "shares" | "balance" | "rules";
