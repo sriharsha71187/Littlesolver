@@ -1,0 +1,177 @@
+import { expect, type Page } from "@playwright/test";
+
+export const DONE = /^(Back to games|Next room|To the exit)$/;
+export const PROFILE = { name: "Tester", badge: "rocket", since: "2026-12-01", age: 9, levels: { solve: 3, estimate: 3, number: 3, logic: 3, space: 3, memory: 3, attention: 3, world: 3, ai: 2 } };
+
+// Collects uncaught errors and console errors on a page.
+export function watch(page: Page) {
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(sol|sync)/.test(m.text())) errs.push(m.text()); });
+  return errs;
+}
+export async function withProfile(page: Page, extra: Record<string, unknown> = {}) {
+  await page.goto("/play");
+  await page.evaluate(([p, e]) => {
+    localStorage.setItem("littlesolver.profile.v1", JSON.stringify(p));
+    for (const [k, v] of Object.entries(e as Record<string, unknown>)) localStorage.setItem(k, JSON.stringify(v));
+  }, [PROFILE, extra] as const);
+}
+export async function noOverflow(page: Page, where: string) {
+  const w = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(w, `${where}: page is ${w}px wider than the screen`).toBeLessThanOrEqual(1);
+}
+export const finishButton = (page: Page) => page.locator(".deck button.go").filter({ hasText: DONE });
+
+// Generic player: keeps interacting until the game shows its finish button. Returns steps, or -1.
+export const reacted = { value: false };
+export async function monkey(page: Page, max = 120, seed = 1): Promise<number> {
+  let s = seed;
+  const start = await page.locator("main").innerHTML();
+  reacted.value = false;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let i = 0; i < max; i++) {
+    if (await finishButton(page).count()) return i;
+    if (!reacted.value && (await page.locator("main").innerHTML()) !== start) reacted.value = true;
+    const ranges = page.locator("main input[type=range]:visible");
+    if (await ranges.count()) await ranges.first().fill(String(Math.floor(rnd() * 100))).catch(() => {});
+    const inputs = page.locator("main input:not([type=checkbox]):not([type=range]):visible");
+    for (let k = 0; k < (await inputs.count()); k++) {
+      const el = inputs.nth(k);
+      if (!(await el.inputValue().catch(() => "x"))) await el.fill(String(1 + Math.floor(rnd() * 12))).catch(() => {});
+    }
+    const go = page.locator(".deck button:not([disabled]):visible").filter({ hasNotText: /^(Hint|Another hint|Skip this one)$/ });
+    const n = await go.count();
+    const clickables = page.locator(".stage button:not([disabled]):visible, .stage [role=button]:visible, .stage .nline:visible, .stage .field:visible, .stage svg:visible");
+    const c = await clickables.count();
+    const r = rnd();
+    try {
+      if (c > 1 && r > 0.85) {
+        const a = await clickables.nth(Math.floor(rnd() * c)).boundingBox(), b = await clickables.nth(Math.floor(rnd() * c)).boundingBox();
+        if (a && b) { await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); }
+      } else if (c && (r < 0.55 || !n)) {
+        const el = clickables.nth(Math.floor(rnd() * c));
+        await el.scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {});
+        const box = await el.boundingBox();
+        if (box) await page.mouse.click(box.x + box.width * (0.1 + 0.8 * rnd()), box.y + box.height * (0.1 + 0.8 * rnd()));
+      } else if (n) await go.nth(Math.floor(rnd() * n)).click({ timeout: 1500 });
+    } catch { /* element moved; try again */ }
+    await page.waitForTimeout(r < 0.2 ? 450 : 100);
+  }
+  const skip = page.getByRole("button", { name: "Skip this one" });
+  if (await skip.count()) { await skip.first().click().catch(() => {}); if (await finishButton(page).count()) return max; }
+  return -1;
+}
+
+const line = (page: Page) => page.locator(".placard p").last().innerText();
+const nums = (t: string) => (t.match(/\d+(?::\d+)?/g) ?? []);
+async function press(page: Page, label: string, times: number) { for (let i = 0; i < times; i++) await page.getByRole("button", { name: `More ${label}`, exact: true }).click(); }
+
+// Deterministic solvers for the six problem-solving games, read straight from the screen.
+export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
+  // Robot route: shortest path by breadth-first search over the grid on screen.
+  async route(page) {
+    const cells = page.locator(".rcell");
+    const n = await cells.count(), size = Math.round(Math.sqrt(n));
+    const alts = await cells.evaluateAll((els) => els.map((e) => Array.from(e.querySelectorAll("img")).map((i) => i.getAttribute("alt")).join(",")));
+    const start = alts.findIndex((a) => a.includes("robot")), goal = alts.findIndex((a) => a.includes("star"));
+    const MOVE = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+    const prev = new Map<number, [number, number]>([[start, [-1, -1]]]);
+    const q = [start];
+    while (q.length) {
+      const at = q.shift()!;
+      if (at === goal) break;
+      for (let d = 0; d < 4; d++) {
+        const y = Math.floor(at / size) + MOVE[d][0], x = (at % size) + MOVE[d][1], to = y * size + x;
+        if (y < 0 || x < 0 || y >= size || x >= size || alts[to].includes("rock") || prev.has(to)) continue;
+        prev.set(to, [at, d]); q.push(to);
+      }
+    }
+    const dirs: number[] = [];
+    for (let c = goal; c !== start; c = prev.get(c)![0]) dirs.unshift(prev.get(c)![1]);
+    const relative = (await page.getByRole("button", { name: "Forward" }).count()) > 0;
+    let facing = 1;
+    for (const d of dirs) {
+      if (relative) {
+        const turn = (d - facing + 4) % 4;
+        if (turn === 1) await page.getByRole("button", { name: "Turn right" }).click();
+        if (turn === 3) await page.getByRole("button", { name: "Turn left" }).click();
+        if (turn === 2) { await page.getByRole("button", { name: "Turn right" }).click(); await page.getByRole("button", { name: "Turn right" }).click(); }
+        facing = d;
+        await page.getByRole("button", { name: "Forward" }).click();
+      } else await page.locator(".keys button").nth(d).click();
+    }
+    await page.getByRole("button", { name: "Run it" }).click();
+    await page.getByRole("button", { name: "Done" }).click({ timeout: 20000 });
+  },
+  async recipe(page) {
+    const head = await page.locator(".rc-h").innerText();
+    const [serves, cook] = nums(head).map(Number);
+    const rows = page.locator(".rc-row");
+    for (let k = 0; k < (await rows.count()); k++) {
+      const amt = Number(await rows.nth(k).locator("span").nth(1).innerText().then((t) => t.match(/\d+/)![0]));
+      await rows.nth(k).locator("input").fill(String((amt * cook) / serves));
+    }
+    await page.getByRole("button", { name: "Check the recipe" }).click();
+  },
+  async party(page) {
+    const [guests, seats] = nums(await line(page)).map(Number);
+    await press(page, "tables", Math.ceil(guests / seats) - 1);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    const t = await line(page);
+    const pack = Number(t.match(/packs of (\d+)/)![1]), per = Number(t.match(/needs (\d+)/)![1]);
+    await press(page, "packs", Math.ceil((guests * per) / pack) - 1);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+  },
+  async save(page) {
+    const t = await line(page);
+    const price = Number(t.match(/costs \$(\d+)/)![1]), have = Number(t.match(/have \$(\d+)/)![1]), per = Number(t.match(/get \$(\d+)/)![1]);
+    await press(page, "weeks", Math.ceil((price - have) / per) - 1);
+    await page.getByRole("button", { name: /^Check \d+ week/ }).click();
+    const per2 = Number((await line(page)).match(/save \$(\d+) a week/)![1]);
+    await press(page, "weeks", Math.ceil((price - have) / per2) - 1);
+    await page.getByRole("button", { name: /^Check \d+ week/ }).click();
+    await page.getByRole("button", { name: "Yes, worth it" }).click();
+  },
+  async bus(page) {
+    const t = await line(page);
+    const ride = Number(t.match(/takes (\d+) minutes/)![1]);
+    const [h, m] = t.match(/by (\d+):(\d+)/)!.slice(1).map(Number);
+    const deadline = h * 60 + m;
+    const times = await page.locator(".tt-grid button").allInnerTexts();
+    const mins = times.map((x) => { const [a, b] = x.split(":").map(Number); return a * 60 + b; });
+    const best = mins.filter((x) => x + ride <= deadline).pop()!;
+    await page.locator(".tt-grid button").nth(mins.indexOf(best)).click();
+    await page.getByRole("button", { name: "Take this bus" }).click();
+    const walk = Number((await line(page)).match(/takes (\d+) minutes to walk/)![1]);
+    await press(page, "leaving time", (30 - walk) / 5);
+    await page.getByRole("button", { name: /^Leave at/ }).click();
+  },
+  async fence(page) {
+    const t = await line(page);
+    const fence = Number(t.match(/have (\d+) m/)![1]), need = Number(t.match(/at least (\d+) squares/)![1]);
+    let best: [number, number] | null = null;
+    for (let w = 1; w < fence / 2 && !best; w++) for (let h = 1; w + h <= fence / 2; h++) if (w * h >= need) { best = [w, h]; break; }
+    await press(page, "width", best![0] - 1);
+    await press(page, "length", best![1] - 1);
+    await page.getByRole("button", { name: "Build the fence" }).click();
+  },
+  async picnic(page) {
+    const t = await line(page);
+    const kids = Number(t.match(/for (\d+) kids/)![1]);
+    const rows = page.locator(".shoplist li");
+    const items: { name: string; price: number; feeds: number; kind: string }[] = [];
+    for (let k = 0; k < (await rows.count()); k++) {
+      const name = await rows.nth(k).locator("b").innerText();
+      const meta = await rows.nth(k).locator("span").first().innerText();
+      const price = Number(meta.match(/\$(\d+)/)![1]), feeds = Number(meta.match(/feeds (\d+)/)![1]);
+      const kind = meta.includes("treat") ? "treat" : /Lemonade|Water/.test(name) ? "drink" : "food";
+      items.push({ name, price, feeds, kind });
+    }
+    for (const kind of ["food", "drink"]) {
+      const c = items.filter((i) => i.kind === kind).map((i) => ({ i, n: Math.ceil(kids / i.feeds) })).sort((a, b) => a.n * a.i.price - b.n * b.i.price)[0];
+      await press(page, c.i.name, c.n);
+    }
+    await page.getByRole("button", { name: "Pack the basket" }).click();
+  },
+};

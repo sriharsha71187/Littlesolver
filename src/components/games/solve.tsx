@@ -325,7 +325,7 @@ export function RecipeGame({ p, onDone }: { p: RecipeP; onDone: Done }) {
           <div className="ctl"><button className="go grow" disabled={vals.some((v) => v === "")} onClick={check}>Check the recipe</button></div>
         </>
       )}>
-      <div className="recipe">
+      <div className="rcp">
         <div className="rc-h"><span>Ingredient</span><span>For {p.serves}</span><span>For {p.cook}</span></div>
         {p.lines.map((x, k) => (
           <div className={`rc-row ${checked ? (checked[k] ? "ok" : "bad") : ""}`} key={x.name}>

@@ -914,7 +914,7 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .ptable i.sat{background:var(--gal-deep);box-shadow:none}
 .standing{font:500 14px/1.2 var(--body);color:var(--warn)}
 .standing b{font:700 22px/1 var(--head);display:block}
-.recipe{display:flex;flex-direction:column}
+.rcp{display:flex;flex-direction:column}
 .rc-h,.rc-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 4px}
 .rc-h{font:500 12px/1 var(--body);color:var(--muted);border-bottom:1px solid var(--rule)}
 .rc-row{border-bottom:1px solid var(--rule)}
