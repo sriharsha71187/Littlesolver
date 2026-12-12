@@ -1,4 +1,4 @@
-import { Adapts, AiLiteracy, Cta, Hero, HowItWorks, Parents, Pricing, Rules, SiteFooter, SiteNav } from "@/components/site";
+import { Hero, HomeParents, HomeRooms, SiteFooter, SiteNav } from "@/components/site";
 
 export default function Landing() {
   return (
@@ -6,13 +6,8 @@ export default function Landing() {
       <SiteNav />
       <main>
         <Hero />
-        <HowItWorks />
-        <Rules />
-        <AiLiteracy />
-        <Adapts />
-        <Parents />
-        <Pricing />
-        <Cta />
+        <HomeRooms />
+        <HomeParents />
       </main>
       <SiteFooter />
     </div>

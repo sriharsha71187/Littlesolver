@@ -45,12 +45,12 @@ export function Hero() {
       <div className="s-wrap s-hero-in">
         <div className="s-hero-copy">
           <h1>A puzzle museum that changes every day</h1>
-          <p>Fifteen minutes of estimating, logic, shapes, memory, and learning when to use AI.</p>
+          <p>Each visit starts with a real-world problem, then two puzzle rooms. About 15 minutes, then the museum closes until tomorrow.</p>
           <div className="s-ctas">
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
             <Link href="/how-it-works" className="s-link">How a visit works</Link>
           </div>
-          <p className="s-meta">Ages 7 to 11, pitched to each child. No account, free in early access.</p>
+          <p className="s-meta">Ages 7 to 11. No account. Free in early access.</p>
         </div>
         <div className="s-exhibit" aria-label="The first exhibit of today's visit, guessing how many marbles are in a jar">
           <div className="s-ex-wall">
@@ -69,6 +69,7 @@ export function Hero() {
 }
 
 const GALLERIES = [
+  { n: 9, min: 7, name: "Problem solving", what: "Plan a picnic on a budget, catch the right bus, fence a rabbit pen. Real problems in a few steps.", img: "light-bulb" },
   { n: 1, min: 4, name: "Estimating", what: "Guess a jar or a busy tray. Lock in a guess, then see how close you got.", img: "magnifier" },
   { n: 2, min: 6, name: "Numbers", what: "Share pizzas fairly or level a scale. Real numbers, real leftovers.", img: "balance-scale" },
   { n: 5, min: 5, name: "Logic and patterns", what: "Crack a number machine's secret rule, or work out who has which pet from clues.", img: "gear" },
@@ -83,8 +84,8 @@ export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <h2>Eight kinds of room, three a day, then the museum closes</h2>
-        <p className="s-lede">Each day opens three of these rooms in a random order, about 15 minutes in all, and never the same rooms two days running. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
+        <h2>Nine kinds of room, three a day, then the museum closes</h2>
+        <p className="s-lede">Each day opens with a problem-solving room, then two of the others in a random order, about 15 minutes in all, and never the same rooms two days running. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
           {GALLERIES.map((g, i) => (
             <article key={g.n} className={`s-room r${g.n}`}>
@@ -248,6 +249,41 @@ export function Cta() {
       <div className="s-wrap s-cta-in">
         <div><h2>Today&apos;s floor is open</h2><p>About fifteen minutes, no sign-up. Sit with them for the first visit.</p></div>
         <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
+      </div>
+    </section>
+  );
+}
+
+// Home page: just enough to understand it and start.
+const HOME_ROOMS: [string, string][] = [
+  ["light-bulb", "Problem solving"], ["magnifier", "Estimating"], ["balance-scale", "Numbers"], ["gear", "Logic"], ["basket", "Shapes"],
+  ["brain", "Memory"], ["fish", "Focus"], ["test-tube", "How things work"], ["robot", "Using AI"],
+];
+export function HomeRooms() {
+  return (
+    <section className="s-sec h-rooms">
+      <div className="s-wrap">
+        <h2>A new floor every day</h2>
+        <p className="s-lede">Three rooms a day from nine kinds, never the same mix twice in a row.</p>
+        <ul className="h-room-row">
+          {HOME_ROOMS.map(([img, name]) => <li key={name}><img src={`/exhibits/${img}.webp`} alt="" /><span>{name}</span></li>)}
+        </ul>
+        <Link href="/how-it-works" className="h-more">See every room</Link>
+      </div>
+    </section>
+  );
+}
+export function HomeParents() {
+  return (
+    <section className="s-sec alt h-parents">
+      <div className="s-wrap">
+        <h2>For grown-ups</h2>
+        <div className="h-points">
+          <div><h3>It ends</h3><p>About 15 minutes, then the museum closes. No endless feed.</p></div>
+          <div><h3>Hints, not answers</h3><p>Kids try first. A hint gives one small clue, never the answer.</p></div>
+          <div><h3>Private</h3><p>No account, no email, no ads. Progress stays on your device.</p></div>
+        </div>
+        <Link href="/parents" className="h-more">More for parents</Link>
       </div>
     </section>
   );

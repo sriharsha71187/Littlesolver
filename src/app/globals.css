@@ -1019,3 +1019,22 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 /* Short phones (iPhone SE and similar): the doors give way so the button always stays on screen. */
 .arches{min-height:0;overflow:hidden}
 @media (max-height:700px){.marquee{padding-top:24px}.marquee h1{font-size:42px}.marquee p{font-size:16px;margin-top:6px}.arches{padding-top:16px}}
+
+/* ---------- home page: few things, lots of room ---------- */
+.h-rooms .s-lede,.h-parents h2{margin-bottom:40px}
+.h-room-row{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:16px}
+.h-room-row li{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font:600 15px/1.25 var(--body);color:var(--ink-2)}
+.h-room-row img{width:64px;height:64px}
+.h-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin-bottom:40px}
+.h-points>div{border-top:2px solid var(--ink);padding-top:20px}
+.h-points h3{font:700 22px/1.2 var(--head);margin:0 0 8px}
+.h-points p{margin:0;font:500 17px/1.5 var(--body);color:var(--muted);max-width:30ch}
+@media (max-width:899px){
+  .h-room-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 12px}
+  .h-room-row img{width:52px;height:52px}
+  .h-points{grid-template-columns:1fr;gap:28px}
+}
+.h-more{display:inline-block;font:600 17px/1.4 var(--body);color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.h-more:hover{color:var(--ink)}
+.h-rooms,.h-parents{padding:72px 0}
+@media (max-width:520px){.s-ex-deck{grid-template-columns:1fr}.s-ex-deck .readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.s-ex-deck .s-slider{margin-top:0}}
