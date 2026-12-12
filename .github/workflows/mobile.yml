@@ -29,7 +29,7 @@ jobs:
       - name: Publish to the "apps" release (easy phone download)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds, rebuilt on every change to android-app/." --prerelease
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds, rebuilt on every change to android-app/." --prerelease || true
           gh release upload apps LittleSolver.apk --clobber
 
   ios:
@@ -45,7 +45,7 @@ jobs:
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-          cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../../LittleSolver-simulator.zip App.app
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../LittleSolver-simulator.zip App.app
       - name: Pack the Xcode project (open on a Mac to install on an iPhone)
         run: zip -qr LittleSolver-ios-xcode-project.zip ios -x "ios/App/build/*"
       - uses: actions/upload-artifact@v4
@@ -58,5 +58,5 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           sleep 20
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds." --prerelease
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds." --prerelease || true
           gh release upload apps LittleSolver-simulator.zip LittleSolver-ios-xcode-project.zip --clobber
