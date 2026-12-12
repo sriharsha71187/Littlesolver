@@ -1,4 +1,5 @@
 // Skill points, ranks, badges and per-area metrics. Built from a small local log of finished games.
+import { changed } from "./storage";
 // Local-only like the rest of progress (COPPA): nothing here leaves the device.
 import { STRANDS, type Strand } from "./daily";
 import { GAMES } from "./catalog";
@@ -20,6 +21,7 @@ export function recordResult(r: Omit<Result, "t">) {
     const all = loadResults();
     all.push({ ...r, t: today() });
     localStorage.setItem(KEY, JSON.stringify(all.slice(-800)));
+    changed();
   } catch {
     // storage may be unavailable; the game still works
   }

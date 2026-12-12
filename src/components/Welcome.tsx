@@ -51,7 +51,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
             <div className="placard wide">
               <span className="no">Visitor badge</span>
               <h2>Who is visiting?</h2>
-              <p>A nickname is enough. Your age sets where the puzzles start.</p>
+              <p>Make up a nickname, not your real name. Your age sets where the puzzles start.</p>
             </div>
             <label className="nick">
               <span>Nickname</span>

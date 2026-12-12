@@ -111,6 +111,7 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           <div className="desk-links">
             <Link href="/play/parent">For grown-ups: visitor log</Link>
             <Link href="/play/settings">Settings</Link>
+            <Link href="/play/sync">Sync devices</Link>
             <button onClick={onReset}>Not {profile.name}? New badge</button>
           </div>
         </div>

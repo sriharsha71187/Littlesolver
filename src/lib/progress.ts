@@ -1,4 +1,5 @@
 // Local-only progress. Nothing leaves the device (COPPA: collect as little as possible).
+import { changed } from "./storage";
 export type DayLog = {
   date: string; // YYYY-MM-DD, local time
   warmGuess?: number;
@@ -44,6 +45,7 @@ export function saveDay(day: DayLog) {
     const log = loadLog().filter((d) => d.date !== day.date);
     log.push(day);
     localStorage.setItem(KEY, JSON.stringify(log.slice(-120)));
+    changed();
   } catch {
     // storage may be unavailable; the visit still works
   }

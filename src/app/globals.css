@@ -988,3 +988,26 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 @media (min-width:900px){.skills{padding:40px max(24px,calc((100% - 860px)/2))}}
 .sk-area{border-top:0;background:color-mix(in oklab,var(--gal) 50%,var(--card))}
 .sk-area .sk-bar.small{background:color-mix(in oklab,var(--card) 70%,var(--paper-3))}
+
+/* ---------- grown-up account ---------- */
+.acct-form{display:flex;flex-direction:column;gap:8px}
+.acct-form label{font:600 14px/1.2 var(--body)}
+.acct-form input{min-height:54px;border:1.5px solid var(--rule);border-radius:var(--r-input);background:var(--card);padding:0 16px;font:500 18px/1 var(--body);color:var(--ink)}
+.acct-form input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.acct-form .go{margin-top:6px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font:500 13px/1 var(--body)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.acct .fine{margin:0}
+.famcode{display:flex;flex-wrap:wrap;gap:6px}
+.famcode span{font:700 22px/1 var(--head);background:var(--paper);border-radius:12px;padding:10px 12px;letter-spacing:.01em}
+.devs{list-style:none;margin:0;padding:0}
+.devs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.devs li:first-child{border-top:0}
+.devs b{display:block;font:600 15px/1.2 var(--body)}
+.devs small{font:500 13px/1.3 var(--body);color:var(--muted)}
+.devs .go{min-height:40px;padding:0 14px}
+.set h3 .fine{font-weight:500}
+.policy{max-width:760px}
+.policy h3{font:600 22px/1.2 var(--head);margin:32px 0 8px}
+.policy p,.policy li{font:500 17px/1.6 var(--body);color:var(--ink-2)}
+.policy ul{padding-left:20px;margin:8px 0}
