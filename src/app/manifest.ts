@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next";
+
+// Makes LittleSolver installable: "Add to home screen" on Android, and the base for the Play Store app.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: "/play",
+    name: "LittleSolver",
+    short_name: "LittleSolver",
+    description: "A 15-minute daily puzzle museum for kids aged 7 to 11.",
+    start_url: "/play",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#f7f3ea",
+    theme_color: "#f7f3ea",
+    categories: ["education", "kids", "games"],
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+}
