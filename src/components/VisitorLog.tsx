@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { buildDay, STRAND_NAMES, STRANDS, startLevels, type Levels } from "@/lib/daily";
 import { loadProfile } from "@/lib/profile";
 import { loadLog, today, type DayLog } from "@/lib/progress";
+import { areaStats, loadResults, trend, type AreaStats, type Result } from "@/lib/stats";
+import type { Strand } from "@/lib/daily";
 
 function weekDays(): string[] {
   const d = new Date();
@@ -17,26 +19,19 @@ function weekDays(): string[] {
 }
 
 export default function VisitorLog() {
-  const [data, setData] = useState<{ log: DayLog[]; days: string[]; t: string; levels: Levels; name: string; age: number } | null>(null);
+  const [data, setData] = useState<{ log: DayLog[]; days: string[]; t: string; levels: Levels; name: string; age: number; res: Result[] } | null>(null);
   // Dates and local storage are read after mount, never during prerender.
   useEffect(() => {
     const p = loadProfile();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setData({ log: loadLog(), days: weekDays(), t: today(), levels: p?.levels ?? startLevels(9), name: p?.name ?? "Your child", age: p?.age ?? 9 });
+    setData({ log: loadLog(), days: weekDays(), t: today(), levels: p?.levels ?? startLevels(9), name: p?.name ?? "Your child", age: p?.age ?? 9, res: loadResults() });
   }, []);
   if (!data) return <main className="app" style={{ background: "var(--enamel)" }} />;
-  const { log, days, t, levels, name, age } = data;
+  const { log, days, t, levels, name, age, res } = data;
+  const stats = areaStats(res);
   const dinner = buildDay(t, levels).dinner;
   const start = startLevels(age);
   const week = log.filter((d) => days.includes(d.date));
-  const jars = week.filter((d) => d.warmOff !== undefined);
-  const close = jars.filter((d) => (d.warmOff ?? 99) <= 9).length;
-  const noClue = week.filter((d) => d.sharesNoClue).length;
-  const ai = week.filter((d) => d.lab === "ai" || d.aiKind);
-  const worldDays = week.filter((d) => d.lab === "world" || d.lab === "melt" || d.worldGood !== undefined);
-  const explained = week.filter((d) => d.explained > 0).length;
-  const puzzles = week.filter((d) => d.logicGood !== undefined || d.spaceGood !== undefined).length;
-  const mind = week.filter((d) => d.memoryGood !== undefined || d.attentionGood !== undefined).length;
   const lastIdea = [...week].reverse().find((d) => d.idea)?.idea;
   const label = new Date(days[0] + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" });
 
@@ -55,19 +50,8 @@ export default function VisitorLog() {
             return <div key={d} className={v ? "v" : ""}><i>{"MTWTFSS"[i]}</i>{v ? "Visit" : d > t ? "Open" : "Rest"}</div>;
           })}
         </div>
-        {week.length === 0 ? (
-          <p style={{ margin: 0 }}>No visits yet this week. The museum opens again whenever your child is ready, and missed days never reset anything.</p>
-        ) : (
-          <div className="lines">
-            <div><b>Estimating<span>Jar guesses within 10</span></b><em>{close} of {jars.length}</em></div>
-            <div><b>Number puzzles<span>Solved without a hint</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
-            <div><b>Logic and space<span>Solved a logic grid, rule machine or packing puzzle</span></b><em>{puzzles} {puzzles === 1 ? "time" : "times"}</em></div>
-            <div><b>Memory and focus<span>Held a path in mind or searched a busy picture</span></b><em>{mind} {mind === 1 ? "time" : "times"}</em></div>
-            <div><b>How the world works<span>Ran a prediction race</span></b><em>{worldDays.length} {worldDays.length === 1 ? "time" : "times"}</em></div>
-            <div><b>AI skills<span>Chose who should do each job, or asked an AI clearly</span></b><em>{ai.length} {ai.length === 1 ? "time" : "times"}</em></div>
-            <div><b>Explaining<span>Gave a reason in their own words</span></b><em>{explained} of {week.length}</em></div>
-          </div>
-        )}
+        {week.length === 0 && <p style={{ margin: 0 }}>No visits yet this week. The museum opens again whenever your child is ready, and missed days never reset anything.</p>}
+        <Areas stats={stats} total={res.length} name={name} />
         <section className="set">
           <h3>Where the puzzles are pitched</h3>
           <p>Levels go from 1 to 5. Each one moves a step after a smooth or a tough day, so puzzles stay just hard enough. You can adjust them in <Link href="/play/settings">settings</Link>.</p>
@@ -86,5 +70,42 @@ export default function VisitorLog() {
         <p className="fine" style={{ margin: 0 }}>Everything here stays on this device. Visits never reset, and rest days are part of the plan.</p>
       </div>
     </main>
+  );
+}
+
+const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+function Areas({ stats, total, name }: { stats: Record<Strand, AreaStats>; total: number; name: string }) {
+  const rows = STRANDS.map((s) => stats[s]);
+  const played = rows.filter((r) => r.played);
+  const solved = rows.reduce((n, r) => n + r.solved, 0);
+  const free = rows.reduce((n, r) => n + r.hintFree, 0);
+  const strong = played.filter((r) => r.played >= 3).sort((a, b) => b.solved / b.played - a.solved / a.played)[0];
+  const practise = [...rows].sort((a, b) => a.played - b.played || a.solved / Math.max(1, a.played) - b.solved / Math.max(1, b.played))[0];
+  return (
+    <section className="set areas">
+      <h3>Thinking skills</h3>
+      {total === 0 ? <p>Results appear here after {name} finishes a game, in the daily visit or in free play.</p> : <>
+        <div className="kpis">
+          <div><b>{total}</b><span>games finished</span></div>
+          <div><b>{pct(solved, total)}%</b><span>solved</span></div>
+          <div><b>{pct(free, total)}%</b><span>solved with no hints</span></div>
+        </div>
+        <p>{strong ? `Strongest so far: ${STRAND_NAMES[strong.area]}. ` : ""}{practise ? `Worth more practice: ${STRAND_NAMES[practise.area]}${practise.played ? "" : " (not tried yet)"}.` : ""}</p>
+        <div className="abars" role="table" aria-label="Share of games solved in each thinking area">
+          <div className="abar-h" role="row"><span role="columnheader">Area</span><span role="columnheader">Solved</span><span role="columnheader">This week</span></div>
+          {rows.map((r) => {
+            const tr = trend(r);
+            return (
+              <div className="abar" role="row" key={r.area} title={`${STRAND_NAMES[r.area]}: ${r.solved} of ${r.played} solved, ${r.hintFree} with no hints, ${r.games} different games`}>
+                <span role="cell"><b>{STRAND_NAMES[r.area]}</b><small>{r.played ? `${r.solved} of ${r.played} · ${r.hintFree} no hints` : "Not tried yet"}</small></span>
+                <span role="cell" className="abar-track"><i style={{ width: `${pct(r.solved, r.played)}%` }} /><em>{r.played ? `${pct(r.solved, r.played)}%` : "–"}</em></span>
+                <span role="cell" className="abar-tr">{tr === null ? (r.recent ? `${r.recent} played` : "–") : tr > 0.1 ? "↑ Better" : tr < -0.1 ? "↓ Harder" : "Steady"}</span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="fine" style={{ margin: 0 }}>Solved means the answer was right. Puzzles get harder as your child improves, so a steady rate while the level rises is good progress.</p>
+      </>}
+    </section>
   );
 }

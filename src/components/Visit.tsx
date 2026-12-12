@@ -10,6 +10,7 @@ import { Band, PuzzleCtx } from "./parts";
 import GameView from "./games";
 import { GAME } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
+import { recordResult } from "@/lib/stats";
 
 // What a newer game writes into the day's log, so the visitor log can report on each room.
 function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
@@ -73,6 +74,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   const mins = order.filter((g) => !played.includes(g)).reduce((m, g) => m + ROOM_MINUTES[g], 0);
 
   function finish(g: GalleryId, r: Result, patch: Partial<DayLog>) {
+    recordResult({ game: day!.picks[g], area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]] });
     const nowPlayed = [...played, g];
     const updated: DayLog = { ...log, ...patch, date, played: nowPlayed, complete: order.every((x) => nowPlayed.includes(x)), explained: log.explained + 1, clues: (log.clues ?? 0) + r.clues };
     setLog(updated);
