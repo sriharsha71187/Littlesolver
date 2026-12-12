@@ -44,7 +44,7 @@ export function Hero() {
       <div className="s-wrap s-hero-in">
         <div className="s-hero-copy">
           <h1>A puzzle museum that changes every day</h1>
-          <p>Fifteen minutes of estimating, sharing, testing, and catching AI mistakes.</p>
+          <p>Fifteen minutes of estimating, sharing, cracking rules, and learning when to use AI.</p>
           <div className="s-ctas">
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
             <Link href="/how-it-works" className="s-link">How a visit works</Link>
@@ -94,7 +94,7 @@ export function HowItWorks({ full = false }: { full?: boolean }) {
           <div className="s-shots">
             <figure><img src="/site/warm.webp" alt="The warm-up: estimate how many things are in the jar" /><figcaption>Guess first. The slider locks before any counting.</figcaption></figure>
             <figure><img src="/site/core.webp" alt="The core puzzle at the museum" /><figcaption>Try it with your hands. Cut, deal, weigh, undo.</figcaption></figure>
-            <figure><img src="/site/ai.webp" alt="The AI wing: spot the sorter's mistake" /><figcaption>Catch the slip. Very sure is not the same as right.</figcaption></figure>
+            <figure><img src="/site/ai.webp" alt="The AI wing: decide who should do each job" /><figcaption>Me, AI, a tool or a grown-up? Run the plan and see.</figcaption></figure>
           </div>
         )}
       </div>
@@ -131,20 +131,23 @@ export function AiLiteracy() {
     <section className="s-sec dark sign">
       <div className="s-wrap s-two">
         <div>
-          <h2>Kids will grow up with AI, so here they learn to check it</h2>
-          <p className="s-lede light">The AI wing has a sorter that is very sure and sometimes wrong, and a chatbot that sounds smart and slips up. Kids find the mistake, fix it, and see how more examples change what a model does.</p>
+          <h2>Kids will grow up with AI, so here they learn when and how to use it</h2>
+          <p className="s-lede light">In the AI wing, kids plan real projects and decide which jobs to keep for themselves, which to give an AI, and which need a calculator or a grown-up. Then they practise asking a picture AI clearly, and see that anything they leave out, it guesses.</p>
           <ul className="s-list light">
-            <li>Spot the slip: confidence is not correctness</li>
-            <li>Teach the sorter: examples shape a model</li>
-            <li>Check the chatbot: verify before you trust</li>
+            <li>Who should do it: feelings, choices and learning stay yours</li>
+            <li>Ask it well: say what, where and how many, or AI guesses</li>
+            <li>The rule machine: find a rule from examples, the way AI learns</li>
           </ul>
         </div>
         <div className="s-ai-card">
-          <div className="bot"><img src="/exhibits/robot.webp" alt="" /><b>HelperBot</b><small>Always 100% sure</small></div>
-          <div className="bubble">A week has 7 days.</div>
-          <div className="bubble picked">A spider has 6 legs.</div>
-          <div className="bubble">Bees make honey.</div>
-          <p className="s-caption">One of these is wrong. Kids tap it and type the fix.</p>
+          <div className="job miss">
+            <p>Say what you love about Grandma</p>
+            <div className="owners" aria-hidden="true">
+              {[["brain", "Me"], ["robot", "AI helper"], ["adult", "A grown-up"], ["tool", "A plain tool"]].map(([i, n]) => <span key={n} className={n === "AI helper" ? "on" : ""}><img src={`/exhibits/${i}.webp`} alt="" />{n}</span>)}
+            </div>
+            <small className="res">It reads like a card for anyone. Only you know what you feel.</small>
+          </div>
+          <p className="s-caption">Give a job to the wrong helper and the plan shows what happens.</p>
         </div>
       </div>
     </section>
@@ -160,7 +163,7 @@ export function Adapts() {
           <p className="s-lede">Age sets the starting point. Each skill then moves on its own: smooth day, a step harder; tough day with lots of clues, a step easier. No scores, no ranks, nothing for kids to lose.</p>
         </div>
         <div className="s-levels">
-          {[["Estimating", 3, "Jar of 70 to 140"], ["Number sense", 4, "4 pizzas, 7 friends"], ["How the world works", 2, "3-lane races"], ["AI skills", 3, "Two slips to catch"]].map(([n, l, ex]) => (
+          {[["Estimating", 3, "Jar of 70 to 140"], ["Number sense", 4, "4 pizzas, 7 friends"], ["How the world works", 2, "3-lane races"], ["AI skills", 3, "5 jobs to plan"]].map(([n, l, ex]) => (
             <div key={n as string}><b>{n}</b><div className="meter">{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= (l as number) ? "on" : ""} />)}</div><span>{ex}</span></div>
           ))}
           <p className="s-caption">Example levels from the grown-ups&apos; log.</p>
@@ -188,9 +191,9 @@ export function Parents({ full = false }: { full?: boolean }) {
               <h3 className="s-h3">What your child practises</h3>
               <ul className="s-list">
                 <li><b>Estimating</b> and checking how close a guess was</li>
-                <li><b>Number sense</b>: fair sharing, remainders, balancing, more than one way</li>
+                <li><b>Number sense</b>: fair sharing, remainders, balancing, finding a rule from examples</li>
                 <li><b>How the world works</b>: predicting, testing and explaining heat, water and growth</li>
-                <li><b>AI skills</b>: spotting confident mistakes, teaching with examples, checking a chatbot</li>
+                <li><b>AI skills</b>: deciding when AI should help, asking it clearly, and how AI learns from examples</li>
                 <li><b>Explaining</b>: saying why, in their own words, after every exhibit</li>
               </ul>
               <h3 className="s-h3">Privacy, plainly</h3>

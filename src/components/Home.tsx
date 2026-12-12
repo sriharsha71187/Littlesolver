@@ -10,7 +10,7 @@ const SOUVENIRS = ["magnifier", "glowing-star", "compass", "light-bulb", "puzzle
 function galleries(day: Day) {
   return [
     { img: day.warm.kind === "jar" ? "jar" : "seedling", name: day.warm.title },
-    { img: day.core.kind === "shares" ? "pizza" : "balance-scale", name: day.core.kind === "shares" ? "Fair shares" : "Level the scale" },
+    { img: day.core.kind === "shares" ? "pizza" : day.core.kind === "rules" ? "gear" : "balance-scale", name: day.core.kind === "shares" ? "Fair shares" : day.core.kind === "rules" ? "The rule machine" : "Level the scale" },
     { img: day.world.object, name: "Lab wing" },
     { img: "gift", name: "Exit" },
   ];
