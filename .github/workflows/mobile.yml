@@ -6,6 +6,9 @@ on:
   push:
     paths: ["android-app/**", ".github/workflows/mobile.yml"]
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -23,6 +26,11 @@ jobs:
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk LittleSolver.apk
       - uses: actions/upload-artifact@v4
         with: { name: LittleSolver-android-apk, path: android-app/LittleSolver.apk }
+      - name: Publish to the "apps" release (easy phone download)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds, rebuilt on every change to android-app/." --prerelease
+          gh release upload apps LittleSolver.apk --clobber
 
   ios:
     runs-on: macos-latest
@@ -46,3 +54,9 @@ jobs:
           path: |
             android-app/LittleSolver-simulator.zip
             android-app/LittleSolver-ios-xcode-project.zip
+      - name: Publish to the "apps" release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sleep 20
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds." --prerelease
+          gh release upload apps LittleSolver-simulator.zip LittleSolver-ios-xcode-project.zip --clobber
