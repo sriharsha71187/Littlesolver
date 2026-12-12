@@ -46,6 +46,8 @@ for (const [name, open] of SCREENS) {
     for (const s of sizes(page)) {
       await page.setViewportSize({ width: s.width, height: s.height });
       await open(page);
+      // let pictures finish loading so moving to the next size doesn't cut requests off mid-way
+      await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(150);
       const at = `${name} (${s.name} ${s.width}x${s.height})`;
