@@ -58,9 +58,9 @@ export default function VisitorLog() {
         ) : (
           <div className="lines">
             <div><b>Estimating<span>Jar guesses within 10</span></b><em>{close} of {jars.length}</em></div>
-            <div><b>Number puzzles<span>Solved without asking Sol for a clue</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
+            <div><b>Number and rule puzzles<span>Solved without asking Sol for a clue</span></b><em>{noClue} {noClue === 1 ? "day" : "days"}</em></div>
             <div><b>How the world works<span>Ran a prediction race</span></b><em>{worldDays.length} {worldDays.length === 1 ? "time" : "times"}</em></div>
-            <div><b>AI skills<span>Caught an AI mistake and fixed it</span></b><em>{ai.length} {ai.length === 1 ? "time" : "times"}</em></div>
+            <div><b>AI skills<span>Chose who should do each job, or asked an AI clearly</span></b><em>{ai.length} {ai.length === 1 ? "time" : "times"}</em></div>
             <div><b>Explaining<span>Gave a reason in their own words</span></b><em>{explained} of {week.length}</em></div>
           </div>
         )}

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildDay, nextLevels, type Strand } from "@/lib/daily";
 import { saveProfile, type Profile } from "@/lib/profile";
 import { loadLog, saveDay, today, visitNumber, type DayLog } from "@/lib/progress";
-import { AiSorter, Balance, FactCheck, Jar, LabPick, Race, Shares, Warmup, type Result } from "./exhibits";
+import { AskItWell, Balance, Jar, LabPick, PlanBoard, Race, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
 import { Band, PuzzleCtx, type Segment } from "./parts";
 
 type Scene = "map" | "warm" | "core" | "lab" | "world" | "ai" | "exit";
@@ -54,7 +54,8 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   }
 
   const ctxLevel = scene === "warm" ? levels.estimate : scene === "core" ? levels.number : scene === "world" ? levels.world : levels.ai;
-  const coreImg = day.core.kind === "shares" ? (day.core.food === "pizza" ? "pizza" : "cookie") : "balance-scale";
+  const coreImg = day.core.kind === "shares" ? (day.core.food === "pizza" ? "pizza" : "cookie") : day.core.kind === "rules" ? "gear" : "balance-scale";
+  const coreName = day.core.kind === "shares" ? "Fair shares" : day.core.kind === "rules" ? "The rule machine" : "Level the scale";
 
   if (scene === "map") {
     const room = (k: Segment, style: React.CSSProperties, num: number, name: string, sub: string, obj: React.ReactNode) => {
@@ -78,7 +79,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
           <div className="terr" style={{ flex: 1, display: "flex" }}>
             <div className="fp enter">
               {room("warm", { left: 0, top: 0, width: "50%", height: "40%" }, 1, day.warm.title, "3 minutes", day.warm.kind === "jar" ? <Jar className="obj" count={40} seed={date} /> : <img src="/exhibits/seedling.webp" alt="" />)}
-              {room("shares", { left: "50%", top: 0, width: "50%", height: "40%" }, 2, day.core.kind === "shares" ? "Fair shares" : "Level the scale", "6 minutes", <img src={`/exhibits/${coreImg}.webp`} alt="" />)}
+              {room("shares", { left: "50%", top: 0, width: "50%", height: "40%" }, 2, coreName, "6 minutes", <img src={`/exhibits/${coreImg}.webp`} alt="" />)}
               {room("lab", { left: 0, top: "40%", width: "62%", height: "36%" }, 3, "Lab wing", "World or AI, you pick", <img src={`/exhibits/${day.world.object}.webp`} alt="" />)}
               {room("exit", { left: "62%", top: "40%", width: "38%", height: "36%" }, 4, "Exit", "Passport", <img src="/exhibits/gift.webp" alt="" />)}
               <div className="wv" style={{ left: "50%", top: 0, height: "28%" }} /><div className="wh" style={{ left: 0, top: "40%", width: "20%" }} />
@@ -106,10 +107,11 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
           {scene === "warm" && <Warmup p={day.warm} date={date} onDone={(r) => finish("warm", "estimate", r, { warmGuess: r.guess, warmOff: r.off })} />}
           {scene === "core" && day.core.kind === "shares" && <Shares p={day.core} onDone={(r) => finish("shares", "number", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "shares" })} />}
           {scene === "core" && day.core.kind === "balance" && <Balance p={day.core} onDone={(r) => finish("shares", "number", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "balance" })} />}
+          {scene === "core" && day.core.kind === "rules" && <RuleMachine p={day.core} onDone={(r) => finish("shares", "number", r, { sharesNoClue: r.clues === 0, idea: r.idea, coreKind: "rules" })} />}
           {scene === "lab" && <LabPick world={day.world} ai={day.ai} onPick={(w) => setScene(w)} />}
           {scene === "world" && <Race p={day.world} onDone={(r) => finish("lab", "world", r, { lab: "world", worldGood: r.good })} />}
-          {scene === "ai" && day.ai.kind === "sorter" && <AiSorter p={day.ai} onDone={(r) => finish("lab", "ai", r, { lab: "ai", aiCaught: r.good })} />}
-          {scene === "ai" && day.ai.kind === "facts" && <FactCheck p={day.ai} onDone={(r) => finish("lab", "ai", r, { lab: "ai", aiCaught: r.good })} />}
+          {scene === "ai" && day.ai.kind === "plan" && <PlanBoard p={day.ai} onDone={(r) => finish("lab", "ai", r, { lab: "ai", aiKind: "plan", aiGood: r.good })} />}
+          {scene === "ai" && day.ai.kind === "ask" && <AskItWell p={day.ai} date={date} onDone={(r) => finish("lab", "ai", r, { lab: "ai", aiKind: "ask", aiGood: r.good })} />}
           {scene === "exit" && (
             <>
               <div className="stage terr" style={{ justifyContent: "flex-start", paddingTop: 16 }}>
@@ -117,8 +119,8 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
                   <h3>Passport, visit {visit}</h3>
                   <div className="stamps">
                     <div className="stamp"><span>{day.warm.title}<small>guessed {log.warmGuess ?? "?"}</small></span></div>
-                    <div className="stamp"><span>{day.core.kind === "shares" ? "Fair shares" : "Level scale"}<small>{day.core.kind === "shares" ? "split it fairly" : "balanced it"}</small></span></div>
-                    <div className="stamp"><span>{log.lab === "ai" ? "AI wing" : "World wing"}<small>{log.lab === "ai" ? "caught a slip" : day.world.title.replace("The ", "")}</small></span></div>
+                    <div className="stamp"><span>{day.core.kind === "shares" ? "Fair shares" : day.core.kind === "rules" ? "Rule machine" : "Level scale"}<small>{day.core.kind === "shares" ? "split it fairly" : day.core.kind === "rules" ? "cracked the rule" : "balanced it"}</small></span></div>
+                    <div className="stamp"><span>{log.lab === "ai" ? "AI wing" : "World wing"}<small>{log.lab === "ai" ? (day.ai.kind === "plan" ? "picked the right helpers" : "asked AI clearly") : day.world.title.replace("The ", "")}</small></span></div>
                     <div className="stamp"><span>Floor {day.floor}<small>{day.floorName}</small></span></div>
                   </div>
                 </div>

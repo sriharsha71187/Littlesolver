@@ -5,9 +5,11 @@ export type DayLog = {
   warmOff?: number;
   sharesNoClue?: boolean;
   lab?: "melt" | "world" | "ai";
-  aiCaught?: boolean;
+  aiCaught?: boolean; // retired game, kept so old logs still read
+  aiKind?: "plan" | "ask";
+  aiGood?: boolean;
   worldGood?: boolean;
-  coreKind?: "shares" | "balance";
+  coreKind?: "shares" | "balance" | "rules";
   clues?: number;
   explained: number; // exhibits where the child gave a reason
   idea?: string;

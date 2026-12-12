@@ -80,11 +80,49 @@ function warm(date: string, level: number): WarmPuzzle {
 /* ---------- gallery 2: number sense ---------- */
 export type SharesPuzzle = Coach & { kind: "shares"; items: number; slices: number; friends: number; food: "pizza" | "pie"; each: number; left: number };
 export type BalancePuzzle = Coach & { kind: "balance"; target: number; weights: number[]; ways: number; leftBlocks: number[] };
-export type CorePuzzle = SharesPuzzle | BalancePuzzle;
+export type RulePuzzle = Coach & { kind: "rules"; m: number; b: number; rule: string; feeds: number; first: number; tests: number[]; min: number };
+export type CorePuzzle = SharesPuzzle | BalancePuzzle | RulePuzzle;
+
+// The rule machine: a secret "times m, then add b" rule. Find it from examples, then use it.
+const RULES: [number, number][][] = [
+  [[1, 2], [1, 3], [1, 4], [1, 5]],
+  [[1, 6], [1, 8], [1, 10], [2, 0]],
+  [[3, 0], [4, 0], [5, 0], [1, -2], [1, -3]],
+  [[2, 1], [2, 3], [3, -1], [10, 0]],
+  [[3, 2], [4, -1], [2, -3], [5, 1], [10, -1]],
+];
+export const applyRule = (m: number, b: number, x: number) => m * x + b;
+export function ruleWords(m: number, b: number) {
+  const parts: string[] = [];
+  if (m === 2) parts.push("double it");
+  else if (m !== 1) parts.push(`times ${m}`);
+  if (b > 0) parts.push(`add ${b}`);
+  if (b < 0) parts.push(`take away ${-b}`);
+  return parts.join(", then ");
+}
+
+function rules(date: string, level: number): RulePuzzle {
+  const r = rng(`${date}:rules:${level}`);
+  const [m, b] = pick(r, RULES[level - 1]);
+  const min = b < 0 ? Math.ceil(-b / m) : 0;
+  const first = int(r, Math.max(min, 1), Math.max(min, 1) + 2);
+  const pool = shuffle(r, Array.from({ length: 10 }, (_, i) => i + Math.max(min, 2)).filter((x) => x !== first));
+  const tests = [pool[0], pool[1], level >= 3 ? int(r, 15, level >= 5 ? 50 : 25) : pool[2]].sort((a, z) => a - z);
+  const outs = tests.map((t) => applyRule(m, b, t));
+  return {
+    kind: "rules", m, b, rule: ruleWords(m, b), feeds: [6, 6, 5, 5, 4][level - 1], first, tests, min,
+    hints: ["Feed it numbers in order: 1, then 2, then 3.", "When the number in goes up by 1, how much does the number out go up?", "Is the machine adding, multiplying, or doing both?"],
+    followup: "Good. Could you invent a rule that is hard to guess in three tries?",
+    forbid: [...outs.map(num), `\\btimes ${m}\\b`, ...(b ? [`\\b(add|plus|minus|take away|subtract) ${Math.abs(b)}\\b`] : []), ...(m === 2 ? ["\\bdoubl"] : [])],
+    brief: `A number machine with a secret rule (in times ${m}, then add ${b}). The child feeds numbers in, then predicts outputs for ${tests.join(", ")}.`,
+  };
+}
 
 function core(date: string, level: number): CorePuzzle {
   const r = rng(`${date}:core:${level}`);
-  const kind = rng(`${date}:core-kind`)() < 0.55 ? "shares" : "balance";
+  const v = rng(`${date}:core-kind`)();
+  if (v >= 0.66) return rules(date, level);
+  const kind = v < 0.36 ? "shares" : "balance";
   if (kind === "shares") {
     for (let tries = 0; tries < 50; tries++) {
       const slices = pick(r, level <= 2 ? [4, 6] : level <= 4 ? [6, 8] : [8, 10]);
@@ -173,62 +211,178 @@ function world(date: string, level: number): WorldPuzzle {
 }
 
 /* ---------- gallery 3b: AI wing ---------- */
-export type SorterItem = { img: string; truth: string; says: string; pct: number; tint?: boolean };
-export type SorterPuzzle = Coach & { kind: "sorter"; a: string; b: string; aImg: string; bImg: string; items: SorterItem[]; fixedPct: number; examples: [number, number] };
-export type Fact = { text: string; wrong: string; right: number; unit: string };
-export type FactPuzzle = Coach & { kind: "facts"; claims: { text: string; ok: boolean; right?: number; unit?: string }[] };
-export type AiPuzzle = SorterPuzzle | FactPuzzle;
+// The AI wing teaches when to use AI and how to ask it well. The AI here is simulated:
+// it behaves the same way every time, so the exhibit (not Sol) can check the child's work.
 
-const PAIRS = [
-  { a: "pizza", b: "cookie", aImg: "pizza", bImg: "cookie" },
-  { a: "coin", b: "cookie", aImg: "coin", bImg: "cookie" },
-  { a: "apple", b: "ball", aImg: "apple", bImg: "dice" },
-  { a: "sun", b: "star", aImg: "sun", bImg: "star" },
-] as const;
-const FACTS: { level: number; ok: string; wrong: string; right: number; unit: string }[] = [
-  { level: 1, ok: "A week has 7 days.", wrong: "A spider has 6 legs.", right: 8, unit: "legs" },
-  { level: 1, ok: "A triangle has 3 sides.", wrong: "A cat has 3 ears.", right: 2, unit: "ears" },
-  { level: 2, ok: "There are 12 months in a year.", wrong: "An hour has 100 minutes.", right: 60, unit: "minutes" },
-  { level: 2, ok: "Water freezes at 0 degrees Celsius.", wrong: "An octopus has 6 arms.", right: 8, unit: "arms" },
-  { level: 3, ok: "A day has 24 hours.", wrong: "A minute has 100 seconds.", right: 60, unit: "seconds" },
-  { level: 3, ok: "Insects have 6 legs.", wrong: "A hexagon has 8 sides.", right: 6, unit: "sides" },
-  { level: 4, ok: "Water boils at 100 degrees Celsius at sea level.", wrong: "A year has 300 days.", right: 365, unit: "days" },
-  { level: 4, ok: "There are 100 centimetres in a metre.", wrong: "A dozen eggs is 10 eggs.", right: 12, unit: "eggs" },
-  { level: 5, ok: "Light from the Sun takes about 8 minutes to reach Earth.", wrong: "A kilogram is 100 grams.", right: 1000, unit: "grams" },
-  { level: 5, ok: "Most adults have 32 teeth.", wrong: "A leap year has 364 days.", right: 366, unit: "days" },
+export type Owner = "me" | "ai" | "adult" | "tool";
+export const OWNERS: { id: Owner; name: string; sub: string; img: string }[] = [
+  { id: "me", name: "Me", sub: "my own brain", img: "brain" },
+  { id: "ai", name: "AI helper", sub: "a chat or picture AI", img: "robot" },
+  { id: "adult", name: "A grown-up", sub: "parent or teacher", img: "adult" },
+  { id: "tool", name: "A plain tool", sub: "calculator, map, app", img: "tool" },
 ];
-const TRUE_EXTRA = ["A square has 4 corners.", "Bees make honey.", "The Moon goes around the Earth.", "Plants need light to make food.", "Ice is frozen water.", "Sound travels through air."];
+
+type JobKind = "feel" | "own" | "choose" | "learn" | "ideas" | "explain" | "feedback" | "exact" | "fact" | "safe";
+// Who can do each kind of job well. The first is the best fit.
+export const JOB_OK: Record<JobKind, Owner[]> = {
+  feel: ["me"], own: ["me"], choose: ["me"], learn: ["me"],
+  ideas: ["ai", "me"], explain: ["ai", "tool", "adult"], feedback: ["ai", "adult"],
+  exact: ["tool", "me"], fact: ["tool"], safe: ["adult"],
+};
+// What happens when the job goes to a helper that doesn't fit. Shown, never scored as a red cross.
+export const JOB_MISS: Record<JobKind, Partial<Record<Owner, string>>> = {
+  feel: { ai: "It reads like a card for anyone. Only you know what you feel.", adult: "It's nice, but it's their words now, not yours.", tool: "A tool can't know what you feel." },
+  own: { ai: "It works, but now it's AI's idea, not yours.", adult: "Now it's their idea, not yours.", tool: "No tool can invent your idea." },
+  choose: { ai: "AI doesn't know you or your friends. Its pick is a guess.", adult: "They picked well, but this was your call.", tool: "No tool knows what you like." },
+  learn: { ai: "Done fast. But at the quiz, it's in AI's head, not yours.", adult: "Now they know it. You still don't.", tool: "A tool can look it up. You still have to learn it." },
+  ideas: { adult: "They helped, but that took a lot of their time. AI gives lots of ideas fast.", tool: "A calculator or a map has no ideas to give." },
+  explain: { me: "You're stuck because you don't know it yet. This is a good time to ask." },
+  feedback: { me: "It's hard to spot gaps in your own work. A second reader helps.", tool: "A spell checker finds typos, not whether it's good." },
+  exact: { ai: "AI is usually right with sums, but it can slip. A calculator never does.", adult: "They can, but a calculator is quicker and sure." },
+  fact: { me: "Nobody knows that from memory. Look it up.", ai: "AI might be out of date or guessing. An app has the real answer.", adult: "They'd look it up in an app anyway." },
+  safe: { me: "Money, private details and risky things need a grown-up's OK.", ai: "Never give AI or a website private details or money. Ask a grown-up.", tool: "Money, private details and risky things need a grown-up's OK." },
+};
+
+export type Job = { id: string; text: string; kind: JobKind; good: string };
+export type PlanPuzzle = Coach & { kind: "plan"; title: string; line: string; img: string; jobs: Job[] };
+
+// The first four jobs of each project always mix: one for me, one for AI, one for a tool, one for a grown-up.
+const PROJECTS: { title: string; line: string; img: string; jobs: Omit<Job, "id">[] }[] = [
+  {
+    title: "Grandma's birthday card", line: "Five jobs. Who should do each one?", img: "gift",
+    jobs: [
+      { text: "Say what you love about Grandma", kind: "feel", good: "Grandma reads it twice. It sounds just like you." },
+      { text: "Get 10 ideas for the front of the card", kind: "ideas", good: "Ten ideas in seconds. You only need one." },
+      { text: "Add up the stickers: 1.20 and 0.85", kind: "exact", good: "2.05. No doubt about it." },
+      { text: "Buy the card online", kind: "safe", good: "A grown-up pays safely." },
+      { text: "Pick the idea Grandma would like best", kind: "choose", good: "You know her best. Good pick." },
+      { text: "Explain what 'anniversary' means", kind: "explain", good: "Now you know the word, and can use it." },
+    ],
+  },
+  {
+    title: "The volcano model", line: "A school project. Who should do each job?", img: "test-tube",
+    jobs: [
+      { text: "Learn how a volcano erupts, for Friday's quiz", kind: "learn", good: "At the quiz you explain it in your own words." },
+      { text: "Explain the word 'magma' in simple words", kind: "explain", good: "Magma is melted rock underground. Got it." },
+      { text: "Measure 200 ml of vinegar", kind: "exact", good: "Exactly 200 ml. Fizz time." },
+      { text: "Use the hot glue gun", kind: "safe", good: "A grown-up handles the hot part. No burns." },
+      { text: "Get ideas for building the model", kind: "ideas", good: "Paper, clay or a bottle? Lots to pick from." },
+      { text: "Choose which model you will build", kind: "choose", good: "You picked the one you can really make." },
+    ],
+  },
+  {
+    title: "The class picnic", line: "You're the planner. Who should do each job?", img: "basket",
+    jobs: [
+      { text: "Pick games your friends will love", kind: "choose", good: "You know your friends. Everyone joins in." },
+      { text: "Think up 10 picnic games", kind: "ideas", good: "Ten games in seconds. Some are great, some are silly." },
+      { text: "Find out if it will rain on Saturday", kind: "fact", good: "The weather app says sunny. Picnic on." },
+      { text: "Share your home address in the class chat", kind: "safe", good: "A grown-up shares it the safe way, or not at all." },
+      { text: "Work out sandwiches: 12 kids, 2 each", kind: "exact", good: "24 sandwiches. Nobody goes hungry." },
+      { text: "Check your invitation for confusing bits", kind: "feedback", good: "You fix one confusing line before it goes out." },
+    ],
+  },
+  {
+    title: "A story for the school paper", line: "It's your story. Who should do each job?", img: "books",
+    jobs: [
+      { text: "Come up with your story's big idea", kind: "own", good: "It's your idea, and it shows." },
+      { text: "Get 5 name ideas for the dragon", kind: "ideas", good: "Ember, Pip, Smudge... you choose." },
+      { text: "Count the words: the limit is 300", kind: "exact", good: "287 words. Just under." },
+      { text: "Put a photo of your friend in it", kind: "safe", good: "A grown-up asks your friend's family first." },
+      { text: "Get feedback on your first draft", kind: "feedback", good: "You find two bits to make clearer." },
+      { text: "Write the ending", kind: "own", good: "An ending only you could have written." },
+    ],
+  },
+];
+
+export const JOB_COUNT = [4, 4, 5, 5, 6];
+
+function plan(date: string, level: number): PlanPuzzle {
+  const r = rng(`${date}:plan:${level}`);
+  const P = pick(rng(`${date}:ai-pair`), PROJECTS);
+  const n = JOB_COUNT[level - 1];
+  const jobs = shuffle(r, P.jobs.slice(0, n).map((j, i) => ({ ...j, id: `j${i}` })));
+  return {
+    kind: "plan", title: P.title, line: P.line.replace("Five", ["Four", "Four", "Five", "Five", "Six"][level - 1]), img: P.img, jobs,
+    hints: ["For each job, ask: do I need to learn this, or feel this, myself?", "Is it about exact numbers or today's facts? A plain tool is sure.", "Money, private details or anything risky? That needs a grown-up."],
+    followup: "Which job would you never give to an AI, and why?",
+    forbid: [],
+    brief: `A planning board for "${P.title}". The child gives each job to Me, AI helper, a grown-up or a plain tool, then runs the plan.`,
+  };
+}
+
+// Ask it well: get a picture AI to draw a target postcard. Anything left out of the request, it guesses.
+export type Card = { thing: string; count: number; size: "big" | "small"; place: string; time: "day" | "night" };
+export type CardKey = keyof Card;
+export const THINGS: { id: string; one: string; many: string; img: string }[] = [
+  { id: "rocket", one: "rocket", many: "rockets", img: "rocket" },
+  { id: "apple", one: "apple", many: "apples", img: "apple" },
+  { id: "star", one: "star", many: "stars", img: "star" },
+  { id: "cookie", one: "cookie", many: "cookies", img: "cookie" },
+  { id: "robot", one: "robot", many: "robots", img: "robot" },
+  { id: "pizza", one: "pizza", many: "pizzas", img: "pizza" },
+];
+export const PLACES = ["sea", "park", "desert", "snow"] as const;
+export const CARD_KEYS: CardKey[] = ["thing", "place", "count", "time", "size"];
+export type AskPuzzle = Coach & { kind: "ask"; target: Card; checks: CardKey[]; who: string };
+
+function ask(date: string, level: number): AskPuzzle {
+  const r = rng(`${date}:ask:${level}`);
+  const target: Card = {
+    thing: pick(r, THINGS).id, count: int(r, 2, level >= 4 ? 6 : 4), size: r() < 0.5 ? "big" : "small",
+    place: pick(r, PLACES), time: r() < 0.5 ? "day" : "night",
+  };
+  const checks = CARD_KEYS.slice(0, level + 1 > 5 ? 5 : level + 1);
+  return {
+    kind: "ask", target, checks, who: pick(r, ["Grandma", "your teacher", "your cousin", "a pen pal"]),
+    hints: ["Look at the postcard. What is in it, and where is it?", "Anything you leave out, the AI guesses. Which details did it guess?", "Add the missing words, like how many, day or night, big or small."],
+    followup: "Next time you ask an AI for something, what will you remember to say?",
+    forbid: [],
+    brief: `A picture AI must draw a postcard; the child writes the request. Details that matter: ${checks.join(", ")}.`,
+  };
+}
+
+const NUMS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+// Reads a child's request the way a simple picture AI might: it picks out the words it knows.
+export function readRequest(text: string): Partial<Card> {
+  const t = ` ${text.toLowerCase().replace(/[^a-z0-9 ]/g, " ")} `;
+  const out: Partial<Card> = {};
+  for (const th of THINGS) {
+    if (new RegExp(` (${th.many}|${th.one}s?)( |$)`).test(t) || (th.id === "cookie" && / biscuits? /.test(t))) { out.thing = th.id; break; }
+  }
+  const n = t.match(/ (\d{1,2}|one|two|three|four|five|six|seven|eight|nine) /);
+  if (n) out.count = /\d/.test(n[1]) ? Number(n[1]) : NUMS[n[1]];
+  else if (out.thing && / (a|an) [a-z ]{0,20}?(rocket|apple|star|cookie|robot|pizza|biscuit) /.test(t)) out.count = 1;
+  if (/ (sea|ocean|water|beach|waves?) /.test(t)) out.place = "sea";
+  else if (/ (park|grass|garden|field|trees?) /.test(t)) out.place = "park";
+  else if (/ (desert|sand|sandy|dunes?|cactus) /.test(t)) out.place = "desert";
+  else if (/ (snow|snowy|ice|icy|winter) /.test(t)) out.place = "snow";
+  if (/ (night|dark|evening|nighttime|midnight) /.test(t)) out.time = "night";
+  else if (/ (day|daytime|sunny|morning|afternoon|sun) /.test(t)) out.time = "day";
+  if (/ (big|large|huge|giant|enormous) /.test(t)) out.size = "big";
+  else if (/ (small|tiny|little|mini) /.test(t)) out.size = "small";
+  return out;
+}
+
+// What the simulated AI draws: what was asked, plus a guess for everything else.
+// Guesses for the details that matter never land on the target, so luck can't stand in for a clear request.
+export function draw(req: Partial<Card>, target: Card, seed: string): { card: Card; guessed: CardKey[] } {
+  const r = rng(seed);
+  const guessed = CARD_KEYS.filter((k) => req[k] === undefined);
+  const other = <T,>(xs: readonly T[], not: T) => pick(r, xs.filter((x) => x !== not));
+  const card: Card = {
+    thing: req.thing ?? other(THINGS.map((t) => t.id), target.thing),
+    count: Math.min(9, Math.max(1, req.count ?? other([1, 2, 3, 4, 5, 6], target.count))),
+    size: req.size ?? (target.size === "big" ? "small" : "big"),
+    place: req.place ?? other(PLACES, target.place),
+    time: req.time ?? (target.time === "day" ? "night" : "day"),
+  };
+  return { card, guessed };
+}
+
+export type AiPuzzle = PlanPuzzle | AskPuzzle;
 
 function ai(date: string, level: number): AiPuzzle {
-  const r = rng(`${date}:ai:${level}`);
-  if (rng(`${date}:ai-kind`)() < 0.5) {
-    const P = pick(rng(`${date}:ai-pair`), PAIRS);
-    const slips = level >= 3 ? 2 : 1;
-    const items: SorterItem[] = [
-      { img: P.aImg, truth: P.a, says: P.a, pct: int(r, 93, 99) },
-      { img: P.bImg, truth: P.b, says: P.b, pct: int(r, 86, 96) },
-      { img: P.bImg, truth: P.b, says: P.a, pct: int(r, 88, 95), tint: true },
-    ];
-    if (slips === 2) items.push({ img: P.aImg, truth: P.a, says: P.b, pct: int(r, 71, 84), tint: true });
-    return {
-      kind: "sorter", a: P.a, b: P.b, aImg: P.aImg, bImg: P.bImg, items: shuffle(r, items), fixedPct: int(r, 78, 90), examples: [int(r, 5, 8), int(r, 1, 3)],
-      hints: ["Read each label. Does it match the picture?", "Look closely at the ones that look a little different.", "Very sure does not always mean right."],
-      followup: "Why do you think more examples helped the sorter?",
-      forbid: [],
-      brief: `A sorter labels ${P.a}s and ${P.b}s with a confidence percent; ${slips} label${slips > 1 ? "s are" : " is"} wrong.`,
-    };
-  }
-  const pool = FACTS.filter((f) => Math.abs(f.level - level) <= 1);
-  const wrong = pick(r, pool);
-  const oks = shuffle(r, [...pool.filter((f) => f !== wrong).map((f) => f.ok), ...TRUE_EXTRA]).slice(0, 2);
-  const claims = shuffle(r, [...oks.map((t) => ({ text: t, ok: true })), { text: wrong.wrong, ok: false, right: wrong.right, unit: wrong.unit }]);
-  return {
-    kind: "facts", claims,
-    hints: ["Read each one slowly. Which one would you check?", "Picture the real thing and count in your head.", "A chatbot can sound sure and still be wrong."],
-    followup: "How could you check a fact like that if nobody was around?",
-    forbid: [num(wrong.right), esc(wrong.wrong.slice(0, 12))],
-    brief: "A chatbot made three claims; one is wrong. The child finds and fixes it.",
-  };
+  return rng(`${date}:ai-kind`)() < 0.5 ? plan(date, level) : ask(date, level);
 }
 
 /* ---------- the floor ---------- */
@@ -257,6 +411,7 @@ export function buildDay(date: string, levels: Levels): Day {
   const c = core(date, levels.number);
   const dinner = c.kind === "shares"
     ? `If ${c.friends} of us share ${c.items} ${c.food}s cut into ${c.slices}, what do we do with the extra slices?`
+    : c.kind === "rules" ? "Make up a secret number rule. Can anyone at the table guess it in three tries?"
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
     date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length],

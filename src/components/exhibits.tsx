@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useMemo, useState } from "react";
-import { rng, type AiPuzzle, type BalancePuzzle, type FactPuzzle, type Lane, type SharesPuzzle, type SorterPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
+import { applyRule, draw, JOB_MISS, JOB_OK, OWNERS, readRequest, rng, THINGS, type AiPuzzle, type AskPuzzle, type BalancePuzzle, type Card, type CardKey, type Lane, type Owner, type PlanPuzzle, type RulePuzzle, type SharesPuzzle, type WarmPuzzle, type WorldPuzzle } from "@/lib/daily";
 import { Explain, Guide, NAMES, Placard, SolLine } from "./parts";
 
 const img = (n: string) => `/exhibits/${n}.webp`;
@@ -230,14 +230,14 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
 
 /* ---------- Gallery 3: lab wing ---------- */
 export function LabPick({ world, ai, onPick }: { world: WorldPuzzle; ai: AiPuzzle; onPick: (w: "world" | "ai") => void }) {
-  const aiObj = ai.kind === "sorter" ? ai.bImg : "robot";
+  const aiObj = ai.kind === "plan" ? "robot" : "speech-balloon";
   return (
     <>
       <div className="stage terr">
         <Placard no="Gallery 3" title="Pick a door" line="No points in here. Just finding out." />
         <div className="doors enter" style={{ marginBottom: 18 }}>
           <button className="door" onClick={() => onPick("world")}><div className="arch"><img src={img(world.object)} alt="" /><span className="tag2">World wing</span></div><b>{world.door}</b><span>{world.doorLine}</span></button>
-          <button className="door" onClick={() => onPick("ai")}><div className="arch"><img src={img(aiObj)} alt="" /><span className="tag2">AI wing</span></div><b>{ai.kind === "sorter" ? "Teach the sorter" : "Check the chatbot"}</b><span>{ai.kind === "sorter" ? "It's very sure. Is it right?" : "It sounds smart. Is it right?"}</span></button>
+          <button className="door" onClick={() => onPick("ai")}><div className="arch"><img src={img(aiObj)} alt="" /><span className="tag2">AI wing</span></div><b>{ai.kind === "plan" ? "Who should do it?" : "Ask it well"}</b><span>{ai.kind === "plan" ? "Me, AI, a tool or a grown-up?" : "Can you get AI to draw it?"}</span></button>
         </div>
       </div>
       <div className="deck"><SolLine text="Pick the one you're curious about. Tomorrow both doors change." quiet /></div>
@@ -291,92 +291,258 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
   );
 }
 
-export function AiSorter({ p, onDone }: { p: SorterPuzzle; onDone: (r: Result) => void }) {
-  const slips = p.items.map((it, i) => (it.says !== it.truth ? i : -1)).filter((i) => i >= 0);
-  const [caught, setCaught] = useState<number[]>([]);
-  const [miss, setMiss] = useState(0);
-  const [fed, setFed] = useState(0);
-  const [trained, setTrained] = useState(false);
+/* ---------- Gallery 2: the rule machine ---------- */
+export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) => void }) {
+  const f = (x: number) => applyRule(p.m, p.b, x);
+  const [fed, setFed] = useState<{ x: number; y: number }[]>([{ x: p.first, y: f(p.first) }]);
+  const [input, setInput] = useState("");
+  const [spin, setSpin] = useState(0);
+  const [phase, setPhase] = useState<"explore" | "test" | "done">("explore");
+  const [answers, setAnswers] = useState<string[]>(p.tests.map(() => ""));
+  const [wrong, setWrong] = useState<number[]>([]);
+  const [checks, setChecks] = useState(0);
   const [clues, setClues] = useState(0);
-  const allCaught = caught.length === slips.length;
-  const cols = p.items.length;
+  const [idea, setIdea] = useState("");
+  const left = p.feeds - (fed.length - 1);
+  const last = fed[fed.length - 1];
+  const x = input === "" ? NaN : Math.floor(+input);
+  const canFeed = phase === "explore" && left > 0 && Number.isFinite(x) && x >= p.min && x <= 99;
+  function feed() {
+    if (!canFeed) return;
+    setFed([...fed.filter((e) => e.x !== x), { x, y: f(x) }]);
+    setSpin((s) => s + 1);
+    setInput("");
+  }
+  function check() {
+    const bad = p.tests.map((t, i) => (Number(answers[i]) === f(t) && answers[i] !== "" ? -1 : i)).filter((i) => i >= 0);
+    setWrong(bad);
+    setChecks((c) => c + 1);
+    if (bad.length === 0) setPhase("done");
+  }
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 3" title={trained ? "Test it again" : allCaught ? "Teach it" : "Spot the slip"}
-          line={trained ? "Your examples changed its answers." : allCaught ? "Give it more examples to learn from." : `The sorter is wrong ${slips.length === 1 ? "once" : "twice"}. Tap ${slips.length === 1 ? "it" : "them"}.`} />
-        <div className="plinth enter"><div className="belt"><div className="items" style={{ gridTemplateColumns: `repeat(${cols},minmax(0,1fr))` }}>
-          {p.items.map((it, i) => {
-            const isSlip = slips.includes(i);
-            const label = trained && isSlip ? it.truth : it.says;
-            const pct = trained && isSlip ? p.fixedPct : it.pct;
-            return (
-              <button key={i} className={`item ${caught.includes(i) && !trained ? "slip" : ""} ${trained && isSlip ? "fixed" : ""}`} aria-label={`Sorter says ${label}, ${pct} percent sure`}
-                onClick={() => { if (allCaught || trained) return; if (isSlip) { if (!caught.includes(i)) setCaught([...caught, i]); } else setMiss((m) => m + 1); }}>
-                <span className="tag3">{label}<small>{pct}%</small></span>
-                <img className={it.tint ? "red" : ""} src={img(it.img)} alt="" style={{ width: cols > 3 ? 62 : 78, height: cols > 3 ? 62 : 78 }} />
-              </button>
-            );
-          })}
-        </div></div></div>
+        <Placard no="Exhibit 2" title="The rule machine"
+          line={phase === "explore" ? "Feed it numbers. Work out its secret rule." : phase === "test" ? "Now you be the machine. What comes out?" : "You cracked it."} />
+        <div className="plinth enter">
+          <div className="machine" aria-live="polite">
+            <div className="slot"><small>In</small><b>{phase === "explore" ? last.x : "?"}</b></div>
+            <img key={spin} className="cog spin" src={img("gear")} alt="" />
+            <div className="slot out"><small>Out</small><b>{phase === "explore" ? last.y : "?"}</b></div>
+          </div>
+          <ol className="tape" aria-label="Numbers you fed in and what came out">
+            {fed.map((e) => <li key={e.x}><span>{e.x}</span><i aria-hidden="true">→</i><b>{e.y}</b></li>)}
+          </ol>
+        </div>
       </div>
       <div className="deck">
-        {trained ? (
-          <><SolLine text="Very sure, and still wrong. Sure is not the same as right." /><button className="go" onClick={() => onDone({ clues, good: miss === 0 })}>Leave the lab</button></>
-        ) : allCaught ? (
+        {phase === "explore" ? (
           <>
-            <div className="bins"><div className="bin"><b>{p.examples[0]}</b><span>{p.a} examples</span></div><div className="bin"><b>{p.examples[1] + fed}</b><span>{p.b} examples</span></div></div>
-            <div className="feed">{[0, 1, 2].map((i) => (
-              <button key={i} disabled={fed > i} onClick={() => setFed((f) => Math.min(3, f + 1))} aria-label={`Add a ${p.b} example`}>
-                <img src={img(p.bImg)} alt="" className={i === 1 ? "red" : ""} />
-              </button>
-            ))}</div>
-            <button className="go" disabled={fed < 3} onClick={() => setTrained(true)}>Retrain the sorter</button>
+            <div className="ctl">
+              <input className="numin" type="number" inputMode="numeric" min={p.min} max={99} value={input} placeholder="?" onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && feed()} aria-label="Number to feed the machine" />
+              <button className="push" disabled={!canFeed} onClick={feed}>Feed it</button>
+            </div>
+            <div className="row">
+              <span className="fine grow">{left > 0 ? `${left} ${left === 1 ? "number" : "numbers"} left to try${p.min > 0 ? `, from ${p.min} up` : ""}` : "No more tries. Time to use the rule."}</span>
+              <button className="go ghost" disabled={fed.length < 3 && left > 0} onClick={() => setPhase("test")}>I know the rule</button>
+            </div>
+            <Guide exhibit="core" onClue={() => setClues((c) => c + 1)} situation={`The child has fed in ${fed.map((e) => `${e.x} (out ${e.y})`).join(", ")}.`} idle="Feed it a few numbers first. Press me if you get stuck." />
           </>
-        ) : miss > 0 && caught.length === 0 ? <SolLine text="That one looks right. Look for a label that doesn't match." />
-          : <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)} situation={`The child has found ${caught.length} of ${slips.length} wrong labels.`} idle="Find it yourself first." />}
+        ) : phase === "test" ? (
+          <>
+            <div className="tests">
+              {p.tests.map((t, i) => (
+                <label key={t} className={wrong.includes(i) ? "off" : ""}>
+                  <span>{t}</span><i aria-hidden="true">→</i>
+                  <input className="numin" type="number" inputMode="numeric" value={answers[i]} placeholder="?" aria-label={`What comes out for ${t}`}
+                    onChange={(e) => { setAnswers(answers.map((a, j) => (j === i ? e.target.value : a))); setWrong(wrong.filter((w) => w !== i)); }} />
+                </label>
+              ))}
+            </div>
+            {wrong.length > 0 && <SolLine text={`${wrong.length === 1 ? "One is" : `${wrong.length} are`} not what the machine would say. ${left > 0 ? "Want to feed it more numbers?" : "Look at your list again."}`} />}
+            <div className="row">
+              {left > 0 && <button className="go ghost" onClick={() => setPhase("explore")}>Feed it more</button>}
+              <button className="go grow" disabled={answers.some((a) => a === "")} onClick={check}>Check my answers</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flaps" style={{ gridTemplateColumns: `repeat(${p.tests.length},minmax(0,1fr))` }}>
+              {p.tests.map((t) => <div className="flap" key={t}><b>{f(t)}</b><span>{t} in</span></div>)}
+            </div>
+            <Explain exhibit="core" situation={`The child predicted every output; the rule is: ${p.rule}.`} prompt="All three right. What is the secret rule, in your words?" placeholder="It takes the number and..."
+              onSaved={setIdea} done={<>
+                <SolLine text={`The rule was: ${p.rule}. You found it from examples, which is how an AI learns too.`} />
+                <button className="go" onClick={() => onDone({ clues, good: checks === 1, idea })}>Next gallery</button>
+              </>} />
+          </>
+        )}
       </div>
     </>
   );
 }
 
-export function FactCheck({ p, onDone }: { p: FactPuzzle; onDone: (r: Result) => void }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const [misses, setMisses] = useState(0);
-  const [fix, setFix] = useState(0);
-  const [fixed, setFixed] = useState(false);
+/* ---------- Gallery 3b: who should do it? ---------- */
+export function PlanBoard({ p, onDone }: { p: PlanPuzzle; onDone: (r: Result) => void }) {
+  const [owner, setOwner] = useState<Record<string, Owner | undefined>>({});
+  const [ran, setRan] = useState<Record<string, boolean>>({}); // job id -> went well, after a run
+  const [runs, setRuns] = useState(0);
   const [clues, setClues] = useState(0);
-  const wrong = p.claims.findIndex((c) => !c.ok);
-  const w = p.claims[wrong];
+  const given = p.jobs.filter((j) => owner[j.id]).length;
+  const ok = (id: string) => ran[id] === true;
+  const allOk = runs > 0 && p.jobs.every((j) => ok(j.id));
+  const misses = p.jobs.filter((j) => ran[j.id] === false);
+  const pending = p.jobs.some((j) => owner[j.id] && ran[j.id] === undefined);
+  function run() {
+    const next: Record<string, boolean> = {};
+    for (const j of p.jobs) next[j.id] = JOB_OK[j.kind].includes(owner[j.id] as Owner);
+    setRan(next);
+    setRuns((n) => n + 1);
+  }
+  function give(id: string, o: Owner) {
+    if (ok(id)) return;
+    setOwner({ ...owner, [id]: o });
+    setRan((r) => { const c = { ...r }; delete c[id]; return c; });
+  }
   return (
     <>
-      <div className="stage terr top">
-        <Placard no="Exhibit 3" title="Check the chatbot" line={fixed ? "You fixed it. Now it knows." : picked === wrong ? "What is the right number?" : "It sounds sure about everything. One is wrong. Tap it."} />
-        <div className="chat enter">
-          <div className="bot"><img src={img("robot")} alt="" /><b>HelperBot</b><small>Always 100% sure</small></div>
-          {p.claims.map((c, i) => (
-            <button key={i} className={`bubble ${i === picked ? "picked" : ""} ${fixed && i === wrong ? "fixed" : ""}`} onClick={() => { if (picked === wrong) return; if (i === wrong) setPicked(i); else setMisses((m) => m + 1); }}>
-              {fixed && i === wrong ? c.text.replace(/\d+/, String(w.right)) : c.text}
-            </button>
-          ))}
+      <div className="stage terr top scroll">
+        <Placard no="Exhibit 3" title={p.title} line={allOk ? "The whole plan worked." : runs ? "Move the jobs that went wrong, then run it again." : p.line} />
+        <ul className="jobs enter">
+          {p.jobs.map((j) => {
+            const o = owner[j.id];
+            const state = ran[j.id] === true ? "ok" : ran[j.id] === false ? "miss" : "";
+            return (
+              <li key={j.id} className={`job ${state}`}>
+                <p>{j.text}</p>
+                <div className="owners" role="group" aria-label={`Who should ${j.text.toLowerCase()}?`}>
+                  {OWNERS.map((w) => (
+                    <button key={w.id} aria-pressed={o === w.id} disabled={state === "ok" && o !== w.id} onClick={() => give(j.id, w.id)}>
+                      <img src={img(w.img)} alt="" /><span>{w.name}</span>
+                    </button>
+                  ))}
+                </div>
+                {state === "ok" && <small className="res">{j.good}</small>}
+                {state === "miss" && o && <small className="res">{JOB_MISS[j.kind][o] ?? "That didn't quite work. Who else could do it?"}</small>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="deck">
+        {allOk ? (
+          <Explain exhibit="ai" situation={`The child planned "${p.title}" and every job went well after ${runs} ${runs === 1 ? "run" : "runs"}.`}
+            prompt="Every job went well. Which job did you keep for yourself, and why?" placeholder="I kept... because..."
+            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: runs === 1 })}>Leave the lab</button>} />
+        ) : (
+          <>
+            <div className="ctl">
+              <div className="readout"><b>{given} of {p.jobs.length}</b><span>{runs && !pending ? `${misses.length} ${misses.length === 1 ? "job" : "jobs"} to move` : "jobs given out"}</span></div>
+              <button className="push" disabled={given < p.jobs.length || (runs > 0 && !pending)} onClick={run}>{runs ? "Run it again" : "Run the plan"}</button>
+            </div>
+            <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)}
+              situation={runs ? `After a run, ${misses.length} jobs went badly: ${misses.map((j) => j.text).join("; ")}.` : `The child has given out ${given} of ${p.jobs.length} jobs.`}
+              idle={runs ? "Move the orange jobs to a better helper, then run it again." : "Give every job a helper, then run the plan and see."} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Gallery 3b: ask it well ---------- */
+const KEY_NAMES: Record<CardKey, string> = { thing: "What", count: "How many", place: "Where", time: "Day or night", size: "Big or small" };
+const PLACE_GROUND: Record<string, [string, string]> = {
+  sea: ["oklch(62% 0.12 235)", "oklch(40% 0.09 245)"],
+  park: ["oklch(72% 0.14 145)", "oklch(46% 0.09 150)"],
+  desert: ["oklch(84% 0.1 80)", "oklch(58% 0.08 70)"],
+  snow: ["oklch(97% 0.01 240)", "oklch(82% 0.02 250)"],
+};
+function describe(c: Card, k: CardKey) {
+  const th = THINGS.find((t) => t.id === c.thing)!;
+  return k === "thing" ? th.many : k === "count" ? String(c.count) : k === "place" ? c.place : k === "time" ? c.time : c.size;
+}
+
+export function Postcard({ card, guessed = [], label }: { card: Card; guessed?: CardKey[]; label: string }) {
+  const th = THINGS.find((t) => t.id === card.thing)!;
+  const night = card.time === "night";
+  const [g1, g2] = PLACE_GROUND[card.place];
+  const s = card.size === "big" ? 42 : 26;
+  const n = card.count;
+  const perRow = Math.min(n, 5);
+  const gap = Math.min(s + 6, 180 / perRow);
+  return (
+    <figure className="pcard">
+      <svg viewBox="0 0 200 140" role="img" aria-label={`${label}: ${card.count} ${card.size} ${th.many} at the ${card.place}, ${night ? "at night" : "in the day"}`}>
+        <rect width="200" height="140" fill={night ? "oklch(30% 0.06 265)" : "oklch(88% 0.06 225)"} />
+        {night ? <><circle cx="168" cy="26" r="13" fill="oklch(95% 0.04 95)" /><circle cx="162" cy="22" r="12" fill="oklch(30% 0.06 265)" />{[[24, 20], [60, 34], [110, 16], [140, 44], [86, 52]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.6" fill="oklch(95% 0.03 95)" />)}</>
+          : <image href={img("sun")} x="152" y="8" width="36" height="36" />}
+        <path d={card.place === "sea" ? "M0 92 q12 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V140 H0Z" : card.place === "desert" ? "M0 96 q50 -22 100 0 t100 0 V140 H0Z" : "M0 94 H200 V140 H0Z"} fill={night ? g2 : g1} />
+        {Array.from({ length: n }, (_, i) => {
+          const row = Math.floor(i / perRow), col = i % perRow, inRow = Math.min(perRow, n - row * perRow);
+          const x = 100 - ((inRow - 1) * gap) / 2 + col * gap - s / 2;
+          const y = 112 - s - row * (s * 0.95) + (card.thing === "rocket" || card.thing === "star" ? -18 : 0);
+          return <image key={i} href={img(th.img)} x={x} y={y} width={s} height={s} />;
+        })}
+      </svg>
+      <figcaption>{label}</figcaption>
+      {guessed.length > 0 && <div className="guessed"><span>AI guessed: {guessed.map((k) => KEY_NAMES[k].toLowerCase()).join(", ")}</span></div>}
+    </figure>
+  );
+}
+
+const WORD_HELP = ["2", "3", "4", "5", "6", ...THINGS.map((t) => t.many), "by the sea", "in a park", "in the desert", "in the snow", "at night", "in the day", "big", "small"];
+
+export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onDone: (r: Result) => void }) {
+  const [text, setText] = useState("");
+  const [tries, setTries] = useState<{ card: Card; guessed: CardKey[] }[]>([]);
+  const [help, setHelp] = useState(false);
+  const [clues, setClues] = useState(0);
+  const last = tries[tries.length - 1];
+  const misses = last ? p.checks.filter((k) => last.card[k] !== p.target[k]) : p.checks;
+  const won = !!last && misses.length === 0;
+  const guessedMiss = last ? misses.filter((k) => last.guessed.includes(k)) : [];
+  function askAi() {
+    if (!text.trim()) return;
+    setTries([...tries, draw(readRequest(text), p.target, `${date}:draw:${tries.length}:${text}`)]);
+  }
+  return (
+    <>
+      <div className="stage terr top scroll">
+        <Placard no="Exhibit 3" title="Ask it well" line={won ? "The AI drew exactly what you wanted." : `Get the picture AI to draw this postcard for ${p.who}. Anything you leave out, it guesses.`} />
+        <div className="plinth enter">
+          <div className="cards">
+            <Postcard card={p.target} label="The postcard you want" />
+            {last ? <Postcard card={last.card} guessed={last.guessed} label={`What the AI drew, try ${tries.length}`} />
+              : <figure className="pcard empty"><div>Nothing yet.<br />Write your request below.</div><figcaption>What the AI drew</figcaption></figure>}
+          </div>
+          <ul className="checks" aria-label="Details that matter">
+            {p.checks.map((k) => <li key={k} className={!last ? "" : misses.includes(k) ? "miss" : "ok"}>{KEY_NAMES[k]}{last && <b>{misses.includes(k) ? "not yet" : "matches"}</b>}</li>)}
+          </ul>
         </div>
       </div>
       <div className="deck">
-        {fixed ? (
-          <Explain exhibit="ai" situation="The child found and fixed the chatbot's wrong fact." prompt="How did you know that one was wrong?" placeholder="I know because..."
-            onSaved={() => {}} done={<button className="go" onClick={() => onDone({ clues, good: misses === 0 })}>Leave the lab</button>} />
-        ) : picked === wrong ? (
+        {won ? (
+          <Explain exhibit="ai" situation={`The child got the picture AI to draw the postcard on try ${tries.length}.`}
+            prompt={`It matched on try ${tries.length}. What did you add that made it work?`} placeholder="I said how many and..."
+            onSaved={() => {}} done={<>
+              <SolLine text="AI fills every gap with a guess. The more clearly you ask, the less it guesses." />
+              <button className="go" onClick={() => onDone({ clues, good: tries.length <= 2 })}>Leave the lab</button>
+            </>} />
+        ) : (
           <>
-            <div className="ctl">
-              <input className="numin" type="number" inputMode="numeric" min={0} value={fix || ""} placeholder="?" onChange={(e) => setFix(Math.max(0, Math.floor(+e.target.value || 0)))} aria-label={`The right number of ${w.unit}`} />
-              <span className="unit">{w.unit}</span>
+            {last && <SolLine text={guessedMiss.length ? `You didn't say ${guessedMiss.map((k) => KEY_NAMES[k].toLowerCase()).join(" or ")}, so the AI guessed. Add it and ask again.` : `You asked for ${misses.map((k) => describe(last.card, k)).join(" and ")}. Look at the postcard again.`} />}
+            <div className="text short">
+              <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Your request to the picture AI" placeholder="Draw..." maxLength={160} />
+              {help && <div className="chips">{WORD_HELP.map((w) => <button key={w} onClick={() => setText((t) => `${t.trim()} ${w}`.trim())}>{w}</button>)}</div>}
+              <div className="row">
+                <button className="go ghost" onClick={() => setHelp(!help)} aria-expanded={help}>{help ? "Hide words" : "Word help"}</button>
+                <button className="go grow" disabled={!text.trim()} onClick={askAi}>{tries.length ? "Ask again" : "Ask the AI"}</button>
+              </div>
             </div>
-            {fix > 0 && fix !== w.right && <SolLine text={fix < (w.right ?? 0) ? "Hmm, check again. Is it more?" : "Hmm, check again. Is it fewer?"} />}
-            <button className="go" disabled={fix !== w.right} onClick={() => setFixed(true)}>Correct the chatbot</button>
-            <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)} situation="The child found the wrong claim and is choosing the right number." idle="Picture the real thing. Press me if you're stuck." />
+            {!last && <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)} situation="No request written yet." idle="Look closely at the postcard, then describe it." />}
           </>
-        ) : misses > 0 ? <SolLine text="That one is true. Which one would you double-check?" />
-          : <Guide exhibit="ai" onClue={() => setClues((c) => c + 1)} situation="Three chatbot claims on screen; one is wrong." idle="Read them all first." />}
+        )}
       </div>
     </>
   );
