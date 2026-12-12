@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AiSorter, Jar, LabPick, Melt, Shares, Warmup } from "./exhibits";
 import { Band, type Segment } from "./parts";
-import { saveDay, today, visitNumber, type DayLog } from "@/lib/progress";
+import { loadLog, saveDay, today, visitNumber, type DayLog } from "@/lib/progress";
 
 type Scene = "map" | "warm" | "shares" | "lab" | "melt" | "ai" | "exit";
 const MINUTES: Record<string, number> = { warm: 3, shares: 6, lab: 4 };
@@ -13,7 +13,7 @@ const SOUVENIRS = [
   { img: "glowing-star", name: "The star", line: "Another visit in your passport." },
 ];
 
-export default function Visit() {
+export default function Visit({ onHome }: { onHome: () => void }) {
   const [scene, setScene] = useState<Scene>("map");
   const [done, setDone] = useState<Partial<Record<Segment, boolean>>>({});
   const [visit, setVisit] = useState(1);
@@ -24,7 +24,15 @@ export default function Visit() {
     // Read local progress after mount so server and client render the same first frame.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisit(visitNumber());
-    setLog({ date: today(), explained: 0 });
+    // Resume today's floor where the child left it; a finished day starts a fresh walk-through.
+    const t = loadLog().find((d) => d.date === today());
+    if (t && !t.lab) {
+      setLog(t);
+      const d: Partial<Record<Segment, boolean>> = {};
+      if (t.warmGuess !== undefined) d.warm = true;
+      if (t.sharesNoClue !== undefined) d.shares = true;
+      setDone(d);
+    } else setLog({ date: today(), explained: 0 });
   }, []);
 
   const mins = 15 - Object.keys(done).reduce((m, k) => m + (MINUTES[k] ?? 0), 0);
@@ -55,7 +63,8 @@ export default function Visit() {
       <main className="app">
         <div className="scene">
           <div className="lobby-h sign">
-            <div><small>Visit {visit}</small><span className="fl">Floor 2</span><small>Everyday puzzles</small></div>
+            <button className="back" onClick={onHome} aria-label="Back to the front desk">Desk</button>
+            <div style={{ flex: 1 }}><small>Visit {visit}</small><span className="fl">Floor 2</span><small>Everyday puzzles</small></div>
             <small style={{ textAlign: "right" }}>{mins} minutes<br />4 galleries</small>
           </div>
           <div className="terr" style={{ flex: 1, display: "flex" }}>
@@ -113,7 +122,10 @@ export default function Visit() {
             </div>
             <div className="deck">
               <div className="closed"><b>The museum is closed until tomorrow.</b><span>0:00</span></div>
-              <Link className="go" href="/parent" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Show a grown-up</Link>
+              <div className="row">
+                <button className="go grow" onClick={onHome}>Back to the front desk</button>
+                <Link className="go ghost" href="/parent" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Show a grown-up</Link>
+              </div>
             </div>
           </>
         )}

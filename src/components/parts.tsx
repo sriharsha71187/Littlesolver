@@ -15,7 +15,7 @@ export function Speaker() {
   );
 }
 
-function Handset() {
+export function Handset() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <path d="M9 4c-3 1-5 4-4 8 2 7 8 13 15 15 4 1 7-1 8-4l-5-4-3 2c-3-1-6-4-7-7l2-3z" fill="var(--ink)" />

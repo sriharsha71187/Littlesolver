@@ -1,5 +1,5 @@
-import Visit from "@/components/Visit";
+import App from "@/components/App";
 
 export default function Home() {
-  return <Visit />;
+  return <App />;
 }
