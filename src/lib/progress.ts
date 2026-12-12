@@ -4,8 +4,11 @@ export type DayLog = {
   warmGuess?: number;
   warmOff?: number;
   sharesNoClue?: boolean;
-  lab?: "melt" | "ai";
+  lab?: "melt" | "world" | "ai";
   aiCaught?: boolean;
+  worldGood?: boolean;
+  coreKind?: "shares" | "balance";
+  clues?: number;
   explained: number; // exhibits where the child gave a reason
   idea?: string;
 };

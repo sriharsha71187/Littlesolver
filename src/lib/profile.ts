@@ -1,7 +1,8 @@
 // A nickname and a badge, kept on this device only. No accounts, no email (COPPA).
+import { startLevels, type Levels } from "./daily";
 import { loadLog, today, type DayLog } from "./progress";
 
-export type Profile = { name: string; badge: string; since: string };
+export type Profile = { name: string; badge: string; since: string; age: number; levels: Levels };
 const KEY = "littlesolver.profile.v1";
 
 export const BADGES = [
@@ -18,7 +19,10 @@ export const BADGES = [
 export function loadProfile(): Profile | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Profile) : null;
+    if (!raw) return null;
+    const p = JSON.parse(raw) as Partial<Profile>;
+    const age = p.age ?? 9;
+    return { name: p.name ?? "Visitor", badge: p.badge ?? "compass", since: p.since ?? today(), age, levels: { ...startLevels(age), ...p.levels } };
   } catch {
     return null;
   }

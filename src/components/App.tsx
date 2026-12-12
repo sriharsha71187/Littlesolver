@@ -16,6 +16,6 @@ export default function App() {
   }, []);
   if (!ready) return <main className="app" />;
   if (!profile) return <Welcome onDone={setProfile} />;
-  if (inVisit) return <Visit onHome={() => setInVisit(false)} />;
+  if (inVisit) return <Visit profile={profile} onProfile={setProfile} onHome={() => setInVisit(false)} />;
   return <Home profile={profile} onEnter={() => setInVisit(true)} onReset={() => { clearProfile(); setProfile(null); }} />;
 }

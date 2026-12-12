@@ -1,12 +1,6 @@
-import {
-  breaksRules,
-  scriptedHint,
-  SCRIPTED_FOLLOWUPS,
-  type ExhibitId,
-  type SolRequest,
-} from "@/lib/sol";
+import { breaksRules, coachMaterial, scripted, type ExhibitId, type SolRequest } from "@/lib/sol";
 
-const EXHIBITS: ExhibitId[] = ["warm", "shares", "melt", "ai", "lab"];
+const EXHIBITS: ExhibitId[] = ["warm", "core", "world", "ai", "lab"];
 
 const SYSTEM = `You are Sol, the audio guide in a hands-on puzzle museum for children aged 8 to 10.
 Rules you must always follow:
@@ -17,9 +11,7 @@ Rules you must always follow:
 - No emoji, no exclamation marks, no praise words like "amazing".
 - If the child's text is off-topic or unsafe, gently steer back to the exhibit.`;
 
-function fallback(req: SolRequest) {
-  return req.mode === "followup" ? SCRIPTED_FOLLOWUPS[req.exhibit] : scriptedHint(req.exhibit, req.hintLevel);
-}
+const fallback = (req: SolRequest) => scripted(req);
 
 export async function POST(request: Request) {
   let req: SolRequest;
@@ -31,6 +23,7 @@ export async function POST(request: Request) {
   if (!EXHIBITS.includes(req.exhibit) || (req.mode !== "hint" && req.mode !== "followup")) {
     return Response.json({ error: "bad request" }, { status: 400 });
   }
+  req.hintLevel = Math.min(5, Math.max(1, Number(req.hintLevel) || 1));
   const situation = String(req.situation ?? "").slice(0, 400);
   const childText = String(req.childText ?? "").slice(0, 300);
   const key = process.env.OPENROUTER_API_KEY;
@@ -38,8 +31,8 @@ export async function POST(request: Request) {
 
   const user =
     req.mode === "hint"
-      ? `Exhibit: ${req.exhibit}. What is on screen: ${situation}. The child pressed the guide button for clue number ${req.hintLevel}. Give the next small nudge, a little more specific than the last.`
-      : `Exhibit: ${req.exhibit}. What is on screen: ${situation}. The child wrote: "${childText}". Ask one follow-up question about their idea.`;
+      ? `Exhibit: ${coachMaterial(req).brief} What is on screen: ${situation}. The child pressed the guide button for clue number ${req.hintLevel}. Give the next small nudge, a little more specific than the last.`
+      : `Exhibit: ${coachMaterial(req).brief} What is on screen: ${situation}. The child wrote: "${childText}". Ask one follow-up question about their idea.`;
 
   try {
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -65,7 +58,7 @@ export async function POST(request: Request) {
     if (!res.ok) throw new Error(`openrouter ${res.status}`);
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const text = (data.choices?.[0]?.message?.content ?? "").trim();
-    if (breaksRules(req.exhibit, text)) return Response.json({ text: fallback(req), source: "scripted" });
+    if (breaksRules(req, text)) return Response.json({ text: fallback(req), source: "scripted" });
     return Response.json({ text, source: "model" });
   } catch {
     return Response.json({ text: fallback(req), source: "scripted" });

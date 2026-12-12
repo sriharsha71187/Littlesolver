@@ -2,15 +2,19 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { buildDay, type Day } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
+import { today } from "@/lib/progress";
 
-const SOUVENIRS = ["magnifier", "glowing-star"];
-const GALLERIES = [
-  { img: "jar", name: "Guess the jar" },
-  { img: "pizza", name: "Fair shares" },
-  { img: "ice-cube", name: "Lab wing" },
-  { img: "gift", name: "Exit" },
-];
+const SOUVENIRS = ["magnifier", "glowing-star", "compass", "light-bulb", "puzzle", "books"];
+function galleries(day: Day) {
+  return [
+    { img: day.warm.kind === "jar" ? "jar" : "seedling", name: day.warm.title },
+    { img: day.core.kind === "shares" ? "pizza" : "balance-scale", name: day.core.kind === "shares" ? "Fair shares" : "Level the scale" },
+    { img: day.world.object, name: "Lab wing" },
+    { img: "gift", name: "Exit" },
+  ];
+}
 
 function untilMidnight() {
   const n = new Date();
@@ -24,16 +28,18 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
   const [desk, setDesk] = useState<Desk | null>(null);
   const [date, setDate] = useState("");
   const [left, setLeft] = useState("");
+  const [day, setDay] = useState<Day | null>(null);
   useEffect(() => {
     // Dates and local progress are read after mount so the server render stays stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDesk(deskStats());
     setDate(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
     setLeft(untilMidnight());
-  }, []);
-  if (!desk) return <main className="app" />;
+    setDay(buildDay(today(), profile.levels));
+  }, [profile.levels]);
+  if (!desk || !day) return <main className="app" />;
 
-  const shelf = Array.from({ length: Math.max(6, desk.souvenirs + 1) }, (_, i) => (i < desk.souvenirs ? SOUVENIRS[(i + 1) % 2] : null)).slice(-6);
+  const shelf = Array.from({ length: Math.max(6, desk.souvenirs + 1) }, (_, i) => (i < desk.souvenirs ? SOUVENIRS[i % SOUVENIRS.length] : null)).slice(-6);
   return (
     <main className="app">
       <div className="scene">
@@ -46,9 +52,9 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           <section className={`ticket enter ${desk.doneToday ? "used" : ""}`} aria-label="Today's ticket">
             <div className="tk-main">
               <small>Admit one · {date}</small>
-              <h2>Floor 2<span>Everyday puzzles</span></h2>
+              <h2>Floor {day.floor}<span>{day.floorName}</span></h2>
               <ul>
-                {GALLERIES.map((g, i) => (
+                {galleries(day).map((g, i) => (
                   <li key={g.name}>
                     {g.img === "jar" ? <span className="mini-jar" aria-hidden="true" /> : <img src={`/exhibits/${g.img}.webp`} alt="" />}
                     <span>{i + 1}. {g.name}</span>
@@ -83,7 +89,8 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
           </section>
 
           <div className="desk-links">
-            <Link href="/parent">For grown-ups: visitor log</Link>
+            <Link href="/play/parent">For grown-ups: visitor log</Link>
+            <Link href="/play/settings">Settings</Link>
             <button onClick={onReset}>Not {profile.name}? New badge</button>
           </div>
         </div>

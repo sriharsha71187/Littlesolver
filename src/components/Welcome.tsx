@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
+import { startLevels } from "@/lib/daily";
 import { BADGES, saveProfile, type Profile } from "@/lib/profile";
 import { today } from "@/lib/progress";
 import { readAloud } from "@/lib/sol";
@@ -11,6 +12,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const [step, setStep] = useState<"doors" | "badge" | "sol">("doors");
   const [name, setName] = useState("");
   const [badge, setBadge] = useState<string>("");
+  const [age, setAge] = useState(0);
   const [heard, setHeard] = useState(false);
   const nick = name.trim();
 
@@ -50,12 +52,16 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
             <div className="placard wide">
               <span className="no">Visitor badge</span>
               <h2>Who is visiting?</h2>
-              <p>A nickname is enough. Then pick the object for your badge.</p>
+              <p>A nickname is enough. Your age sets where the puzzles start.</p>
             </div>
             <label className="nick">
               <span>Nickname</span>
               <input value={name} onChange={(e) => setName(e.target.value.slice(0, 16))} placeholder="e.g. Captain Ruby" autoComplete="off" />
             </label>
+            <div className="ages" role="radiogroup" aria-label="Age">
+              <span>How old are you?</span>
+              <div>{[7, 8, 9, 10, 11].map((a) => <button key={a} role="radio" aria-checked={age === a} className={age === a ? "on" : ""} onClick={() => setAge(a)}>{a === 11 ? "11+" : a}</button>)}</div>
+            </div>
             <div className="badges" role="radiogroup" aria-label="Badge object">
               {BADGES.map((b) => (
                 <button key={b.id} role="radio" aria-checked={badge === b.id} className={`bdg ${badge === b.id ? "on" : ""}`} onClick={() => setBadge(b.id)}>
@@ -70,7 +76,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
                 {badge ? <img src={`/exhibits/${badge}.webp`} alt="" /> : <i />}
                 <div><small>Visitor</small><b>{nick || "Your name"}</b></div>
               </div>
-              <button className="go" disabled={!nick || !badge} onClick={() => setStep("sol")}>Clip it on</button>
+              <button className="go" disabled={!nick || !badge || !age} onClick={() => setStep("sol")}>Clip it on</button>
             </div>
           </div>
         </div>
@@ -100,7 +106,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
             <button className={`handset ${heard ? "" : "ping"}`} onClick={() => { setHeard(true); readAloud(hello); }} aria-label="Pick up Sol's handset"><Handset /></button>
             <div className={`line ${heard ? "" : "quiet"}`} aria-live="polite"><b>Sol, your audio guide</b>{heard ? hello : "Pick up the handset to meet me."}</div>
           </div>
-          <button className="go" disabled={!heard} onClick={() => { const p = { name: nick, badge, since: today() }; saveProfile(p); onDone(p); }}>Get my ticket</button>
+          <button className="go" disabled={!heard} onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); onDone(p); }}>Get my ticket</button>
         </div>
       </div>
     </main>

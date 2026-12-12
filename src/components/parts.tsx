@@ -1,8 +1,11 @@
 "use client";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 
-export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai"];
+export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
+
+// Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
+export const PuzzleCtx = createContext<{ date: string; level: number }>({ date: "", level: 3 });
 export const SEGMENTS = ["warm", "shares", "lab", "exit"] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
@@ -59,6 +62,7 @@ export function SolLine({ text, quiet }: { text: string; quiet?: boolean }) {
 export function Guide({ exhibit, situation, idle, onClue }: {
   exhibit: ExhibitId; situation: string; idle: string; onClue?: () => void;
 }) {
+  const ctx = useContext(PuzzleCtx);
   const [level, setLevel] = useState(0);
   const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -68,7 +72,7 @@ export function Guide({ exhibit, situation, idle, onClue }: {
     setLevel(next);
     setBusy(true);
     onClue?.();
-    const t = await askSol({ exhibit, mode: "hint", hintLevel: next, situation });
+    const t = await askSol({ exhibit, mode: "hint", hintLevel: next, situation, ...ctx });
     setText(t);
     setBusy(false);
     readAloud(t);
@@ -85,6 +89,7 @@ export function Guide({ exhibit, situation, idle, onClue }: {
 export function Explain({ exhibit, situation, prompt, placeholder, done, onSaved }: {
   exhibit: ExhibitId; situation: string; prompt: string; placeholder: string; done: React.ReactNode; onSaved: (text: string) => void;
 }) {
+  const ctx = useContext(PuzzleCtx);
   const [value, setValue] = useState("");
   const [reply, setReply] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -92,7 +97,7 @@ export function Explain({ exhibit, situation, prompt, placeholder, done, onSaved
     if (!value.trim()) { setReply("Any idea counts. Try one, even a silly one."); return; }
     setBusy(true);
     onSaved(value.trim());
-    const t = await askSol({ exhibit, mode: "followup", hintLevel: 1, situation, childText: value.trim() });
+    const t = await askSol({ exhibit, mode: "followup", hintLevel: 1, situation, childText: value.trim(), ...ctx });
     setReply(t);
     setBusy(false);
     readAloud(t);
