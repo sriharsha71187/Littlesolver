@@ -196,7 +196,7 @@ export const STORY: Record<string, string> = {
   bridge: "The toy cars need a bridge over the river. It must hold them without costing too much.",
   torch: "The torch won't turn on. Test one part at a time to find what's wrong.",
   flags: "A message says you've won a prize. Real or a trick? Look for the warning signs.",
-  source: "You heard something surprising. Who would really know if it's true?",
+  source: "You need to check something. Who would really know?",
   forward: "A friend sends you something shocking. Check before you pass it on.",
   prompt: "You want help from an AI. The clearer you ask, the better the answer.",
   breakdown: "AI helps most with one clear step at a time. Split a big job into small asks.",

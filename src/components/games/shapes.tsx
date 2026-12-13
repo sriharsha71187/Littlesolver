@@ -331,6 +331,8 @@ function Stack({ w, d, heights }: { w: number; d: number; heights: number[] }) {
   const minX = -d * a - 4, maxX = w * a + 4, minY = -5 * c - 4, maxY = (w + d) * b + 4;
   return (
     <svg className="cubes" viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} role="img" aria-label="A stack of cubes">
+      {/* the floor, so you can see where every tower stands and which spots are empty */}
+      {Array.from({ length: w * d }, (_, k) => { const x = k % w, z = Math.floor(k / w); return <polygon key={`f${k}`} points={`${P(x, z, 0)} ${P(x + 1, z, 0)} ${P(x + 1, z + 1, 0)} ${P(x, z + 1, 0)}`} fill="var(--paper-3)" stroke="var(--rule)" strokeWidth="1" />; })}
       {cubes.map(([x, z, y], k) => (
         <g key={k} stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round">
           <polygon points={`${P(x, z, y + 1)} ${P(x + 1, z, y + 1)} ${P(x + 1, z + 1, y + 1)} ${P(x, z + 1, y + 1)}`} fill="oklch(90% 0.06 20)" />

@@ -202,13 +202,30 @@ function garden(r: R, l: number): GardenP {
 export type LightsP = Coach & { size: number; start: boolean[]; best: number };
 function lights(r: R, l: number): LightsP {
   const size = l <= 3 ? 3 : 4;
-  const presses = shuffle(r, Array.from({ length: size * size }, (_, i) => i)).slice(0, [2, 3, 3, 4, 5][l - 1]);
-  const start = Array.from({ length: size * size }, () => true);
-  for (const p of presses) for (const i of lightsHit(size, p)) start[i] = !start[i];
-  if (start.every(Boolean)) start[presses[0]] = !start[presses[0]];
-  return { size, start, best: presses.length, ...coach("Tapping a bulb flips it and the bulbs next to it (up, down, left, right). Turn every bulb on.",
+  // Built by pressing from all-on, so it can always be solved. Retry if the presses cancel out.
+  let start: boolean[] = [], best = 0;
+  for (;;) {
+    const presses = shuffle(r, Array.from({ length: size * size }, (_, i) => i)).slice(0, [2, 3, 4, 5, 6][l - 1]);
+    start = Array.from({ length: size * size }, () => true);
+    for (const p of presses) for (const i of lightsHit(size, p)) start[i] = !start[i];
+    best = start.every(Boolean) ? 0 : fewestPresses(size, start);
+    if (best >= [2, 3, 4, 4, 5][l - 1]) break;
+  }
+  return { size, start, best, ...coach("Tapping a bulb flips it and the bulbs next to it (up, down, left, right). Turn every bulb on.",
     ["Tapping the same bulb twice undoes it.", "Look for a bulb whose neighbours are all off too.", "Try fixing the top row first, then work down."],
     "What did you notice about how the bulbs flip?") };
+}
+export function fewestPresses(size: number, start: boolean[]) {
+  const n = size * size;
+  const masks = Array.from({ length: n }, (_, p) => lightsHit(size, p).reduce((m, i) => m | (1 << i), 0));
+  const off = start.reduce((m, on, i) => (on ? m : m | (1 << i)), 0);
+  let best = 99;
+  for (let set = 0; set < 1 << n; set++) {
+    let m = 0, k = 0;
+    for (let p = 0; p < n; p++) if (set & (1 << p)) { m ^= masks[p]; k++; }
+    if (m === off && k < best) best = k;
+  }
+  return best;
 }
 export function lightsHit(size: number, p: number) {
   const y = Math.floor(p / size), x = p % size;
@@ -343,14 +360,53 @@ function cubes(r: R, l: number): CubesP {
   const make = () => {
     const [w, d] = [[2, 2], [3, 2], [3, 3], [3, 3], [4, 3]][l - 1];
     const maxH = [2, 3, 3, 4, 4][l - 1];
-    const heights = Array.from({ length: w * d }, () => int(r, l <= 2 ? 1 : 0, maxH));
-    if (!heights.some((h) => h > 0)) heights[0] = 2;
-    return { w, d, heights };
+    for (let tries = 0; ; tries++) {
+      const heights = Array.from({ length: w * d }, () => int(r, l <= 2 ? 1 : 0, maxH));
+      if (!heights.some((h) => h > 0)) heights[0] = 2;
+      // Every tower's top must show, or a tower could hide behind another and the count can't be known.
+      if (towersVisible(w, d, heights) || tries > 200) return { w, d, heights };
+    }
   };
   const rounds = [make(), make()];
   return { rounds, ...coach("Count every cube in a stack, including the ones hidden underneath.",
     ["Every cube on top is sitting on cubes below it, all the way to the floor.", "Count each tower: how tall is it?", "Add the towers up, one row at a time."],
     "How did you count the cubes you couldn't see?", rounds.map((x) => x.heights.reduce((a, b) => a + b, 0))) };
+}
+
+// The stack is drawn in this projection (see Stack in shapes.tsx): x right-down, z left-down, y up.
+export const CUBE_A = 22, CUBE_B = 12, CUBE_C = 24;
+const cubeAt = (gx: number, gz: number, gy: number): [number, number] => [(gx - gz) * CUBE_A, (gx + gz) * CUBE_B - gy * CUBE_C];
+function inside(pt: [number, number], poly: [number, number][]) {
+  // convex polygon, either winding
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length];
+    const c = (x2 - x1) * (pt[1] - y1) - (y2 - y1) * (pt[0] - x1);
+    if (Math.abs(c) < 1e-9) continue;
+    if (sign === 0) sign = Math.sign(c);
+    else if (Math.sign(c) !== sign) return false;
+  }
+  return true;
+}
+export function towersVisible(w: number, d: number, heights: number[]) {
+  const cubes: [number, number, number][] = [];
+  for (let gz = 0; gz < d; gz++) for (let gx = 0; gx < w; gx++) for (let gy = 0; gy < heights[gz * w + gx]; gy++) cubes.push([gx, gz, gy]);
+  const key = (c: [number, number, number]) => (c[0] + c[1]) * 100 + c[2];
+  const hex = ([x, z, y]: [number, number, number]) => [cubeAt(x, z, y + 1), cubeAt(x + 1, z, y + 1), cubeAt(x + 1, z, y), cubeAt(x + 1, z + 1, y), cubeAt(x, z + 1, y), cubeAt(x, z + 1, y + 1)];
+  for (let gz = 0; gz < d; gz++) for (let gx = 0; gx < w; gx++) {
+    const h = heights[gz * w + gx];
+    if (!h) continue;
+    const top: [number, number, number] = [gx, gz, h - 1];
+    const later = cubes.filter((c) => key(c) > key(top)).map(hex);
+    let seen = 0, n = 0;
+    for (let u = 0.15; u < 0.9; u += 0.175) for (let v = 0.15; v < 0.9; v += 0.175) {
+      n++;
+      const pt = cubeAt(gx + u, gz + v, h);
+      if (!later.some((poly) => inside(pt, poly))) seen++;
+    }
+    if (seen / n < 0.25) return false; // at least a corner of the top must show
+  }
+  return true;
 }
 
 /* ===================== Memory ===================== */
@@ -593,7 +649,7 @@ export const CHEF_TASKS: { title: string; goal: string; steps: Step[]; extra: St
       { id: "spread", text: "Spread jam on one slice", needs: ["bread", "open"], oops: "The robot tried to spread jam it couldn't reach. Something wasn't ready yet." },
       { id: "top", text: "Put the other slice on top", needs: ["spread"], oops: "The robot stacked the bread before any jam was on it." },
     ],
-    extra: [{ id: "x1", text: "Clap twice", needs: [], oops: "" }, { id: "x2", text: "Close the jam jar", needs: ["open"], oops: "The robot tried to close a jar that was already closed." }],
+    extra: [{ id: "x1", text: "Clap twice", needs: [], oops: "" }, { id: "x2", text: "Put the jam jar in the oven", needs: [], oops: "" }],
   },
   {
     title: "Plant a seed", goal: "a planted seed",
