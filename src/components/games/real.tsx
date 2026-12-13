@@ -553,7 +553,7 @@ export function PlaneGame({ p, onDone }: { p: PlaneP; onDone: Done }) {
       )}>
       <div className="rl-runway" aria-label="Flight distances">
         {Array.from({ length: p.target + 3 }, (_, m) => <i key={m} className={m === p.target ? "target" : ""} style={{ left: `${(m / (p.target + 2)) * 100}%` }}>{m % 2 === 0 || m === p.target ? m : ""}</i>)}
-        {log.map((t, i) => <span key={i} className={`hit ${i === log.length - 1 ? "last" : ""}`} style={{ left: `${(Math.min(t.dist, p.target + 2) / (p.target + 2)) * 100}%` }}>{i + 1}</span>)}
+        {log.map((t, i) => ({ t, i })).filter(({ t, i }) => !log.slice(i + 1).some((u) => u.dist === t.dist)).map(({ t, i }) => <span key={i} className={`hit ${i === log.length - 1 ? "last" : ""}`} style={{ left: `${(Math.min(t.dist, p.target + 2) / (p.target + 2)) * 100}%` }} aria-label={`Flight ${i + 1}: ${t.dist} m`}>{i + 1}</span>)}
         <img src={pic("rocket")} alt="" className="rl-plane" />
       </div>
     </Room>
