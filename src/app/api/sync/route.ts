@@ -4,6 +4,7 @@
 import { createHash, randomInt } from "node:crypto";
 import { merge, type Snapshot } from "@/lib/merge";
 import { WORDS } from "@/lib/words";
+import { preflight, withCors } from "@/lib/cors";
 
 const URL_ = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -39,7 +40,7 @@ async function tooManyMisses(ip: string, add: boolean) {
 }
 const fail = (reason: string, status: number) => Response.json({ error: reason }, { status });
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   if (!URL_ || !TOKEN) return fail("off", 503);
   const text = await request.text();
   if (text.length > MAX_BYTES) return fail("too_big", 413);
@@ -98,3 +99,6 @@ export async function POST(request: Request) {
     return fail("store", 502);
   }
 }
+
+export const POST = withCors(handle);
+export const OPTIONS = preflight;
