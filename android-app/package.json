@@ -1,7 +1,7 @@
 {
   "name": "littlesolver-android",
   "private": true,
-  "description": "Android wrapper for LittleSolver: a Capacitor app that opens the live site full screen.",
+  "description": "LittleSolver for Android and iOS: the whole app is bundled inside (built by ../scripts/build-app.sh into ../out), so the games work offline. Only family sync and hints call the live site.",
   "scripts": {
     "prepare-android": "cap add android && capacitor-assets generate --android && cap sync android",
     "prepare-ios": "cap add ios && capacitor-assets generate --ios && cap sync ios"

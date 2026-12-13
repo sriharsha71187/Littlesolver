@@ -1,10 +1,15 @@
 name: Mobile apps
 
-# Builds the Android APK and the iOS app from android-app/ (a Capacitor shell that opens the live site).
+# Builds the Android and iOS apps from android-app/ (Capacitor). The whole web app is bundled inside
+# (scripts/build-app.sh -> out/), so the games work offline; only family sync and hints call the live site.
+# Android: a debug APK for sideloading and an UNSIGNED release .aab for Google Play. The .aab is signed
+# with the upload key outside GitHub (the key is never stored in the repo or in Actions).
 on:
   workflow_dispatch:
   push:
-    paths: ["android-app/**", ".github/workflows/mobile.yml"]
+    branches: [main]
+  pull_request:
+    paths: ["android-app/**", "scripts/build-app.sh", ".github/workflows/mobile.yml"]
 
 permissions:
   contents: write
@@ -12,7 +17,9 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: android-app } }
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,33 +27,54 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-      - run: npm run prepare-android
-      - name: Build APK
-        run: cd android && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk LittleSolver.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: LittleSolver-android-apk, path: android-app/LittleSolver.apk }
-      - name: Publish to the "apps" release (easy phone download)
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Bundle the web app
+        run: ./scripts/build-app.sh
+      - name: Make the Android project
+        working-directory: android-app
         run: |
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds, rebuilt on every change to android-app/." --prerelease || true
-          gh release upload apps LittleSolver.apk --clobber
+          npm ci
+          npm run prepare-android
+          sed -i "s/versionCode 1$/versionCode $VERSION_CODE/; s/versionName \"1.0\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
+          grep -E "versionCode|versionName|targetSdk" android/app/build.gradle android/variables.gradle
+      - name: Build the APK and the Play bundle
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug bundleRelease --no-daemon
+      - name: Collect
+        working-directory: android-app
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk LittleSolver.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab "LittleSolver-$VERSION_NAME-unsigned.aab"
+      - uses: actions/upload-artifact@v4
+        with: { name: LittleSolver-android, path: "android-app/LittleSolver*" }
+      - name: Publish to the "apps" release
+        if: github.event_name != 'pull_request'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        working-directory: android-app
+        run: |
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
+          for a in $(gh release view apps --json assets --jq '.assets[].name' | grep -E '\.aab$' || true); do gh release delete-asset apps "$a" -y; done
+          gh release upload apps LittleSolver.apk "LittleSolver-$VERSION_NAME-unsigned.aab" --clobber
 
   ios:
     runs-on: macos-latest
-    defaults: { run: { working-directory: android-app } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm run prepare-ios
+      - name: Bundle the web app
+        run: ./scripts/build-app.sh
+      - name: Make the iOS project
+        working-directory: android-app
+        run: npm ci && npm run prepare-ios
       - name: Build for the iOS Simulator (unsigned)
+        working-directory: android-app
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
           cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../LittleSolver-simulator.zip App.app
       - name: Pack the Xcode project (open on a Mac to install on an iPhone)
+        working-directory: android-app
         run: zip -qr LittleSolver-ios-xcode-project.zip ios -x "ios/App/build/*"
       - uses: actions/upload-artifact@v4
         with:
@@ -55,8 +83,10 @@ jobs:
             android-app/LittleSolver-simulator.zip
             android-app/LittleSolver-ios-xcode-project.zip
       - name: Publish to the "apps" release
+        if: github.event_name != 'pull_request'
         env: { GH_TOKEN: "${{ github.token }}" }
+        working-directory: android-app
         run: |
-          sleep 20
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK and iOS builds." --prerelease || true
+          sleep 30
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
           gh release upload apps LittleSolver-simulator.zip LittleSolver-ios-xcode-project.zip --clobber

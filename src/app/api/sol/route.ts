@@ -1,4 +1,5 @@
 import { breaksRules, coachMaterial, scripted, type ExhibitId, type SolRequest } from "@/lib/sol";
+import { preflight, withCors } from "@/lib/cors";
 
 const EXHIBITS: ExhibitId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai", "money", "data", "fair", "build", "fake", "lab"];
 
@@ -13,7 +14,7 @@ Rules you must always follow:
 
 const fallback = (req: SolRequest) => scripted(req);
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   let req: SolRequest;
   try {
     req = (await request.json()) as SolRequest;
@@ -64,3 +65,6 @@ export async function POST(request: Request) {
     return Response.json({ text: fallback(req), source: "scripted" });
   }
 }
+
+export const POST = withCors(handle);
+export const OPTIONS = preflight;

@@ -1,6 +1,7 @@
 // Family sync by code, browser side. Turned on from the grown-ups' Sync devices page.
 import { merge, same, type Snapshot } from "./merge";
 import { SYNC_KEYS } from "./storage";
+import { api } from "./api";
 
 const KEY = "littlesolver.sync.v1";
 export type SyncSettings = { code: string; device: string };
@@ -49,7 +50,7 @@ function writeLocal(s: Snapshot) {
 }
 
 async function call(action: string, extra: Record<string, unknown>) {
-  const res = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, device: deviceId(), name: deviceName(), ...extra }) });
+  const res = await fetch(api("/api/sync"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, device: deviceId(), name: deviceName(), ...extra }) });
   const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string; data?: Snapshot; devices?: DeviceRow[] };
   return { ok: res.ok, ...json };
 }

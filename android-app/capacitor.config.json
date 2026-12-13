@@ -1,13 +1,11 @@
 {
-  "appId": "app.littlesolver.museum",
+  "appId": "app.littlesolver",
   "appName": "LittleSolver",
-  "webDir": "www",
-  "server": {
-    "url": "https://littlesolver.vercel.app/play",
-    "cleartext": false,
-    "allowNavigation": ["littlesolver.vercel.app"]
-  },
+  "webDir": "../out",
   "android": {
+    "backgroundColor": "#f7f3ea"
+  },
+  "ios": {
     "backgroundColor": "#f7f3ea"
   }
 }

@@ -3,6 +3,7 @@
 // come from today's puzzle (src/lib/daily.ts), so they change with the puzzle.
 import { buildDay, type GalleryId, type Levels } from "./daily";
 import { isNewGame, makeGame } from "./games";
+import { api } from "./api";
 
 export type ExhibitId = GalleryId | "lab";
 
@@ -45,7 +46,7 @@ export function breaksRules(req: SolRequest, text: string): boolean {
 
 export async function askSol(req: SolRequest): Promise<string> {
   try {
-    const res = await fetch("/api/sol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
+    const res = await fetch(api("/api/sol"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
     if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as { text?: string };
     if (data.text) return data.text;
