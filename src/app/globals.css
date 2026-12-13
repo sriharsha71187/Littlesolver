@@ -396,7 +396,7 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .s-nav{position:sticky;top:0;z-index:10;background:color-mix(in oklab,var(--paper) 92%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--rule)}
 .s-nav-in{display:flex;align-items:center;gap:24px;min-height:68px}
 .s-logo{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--head);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
-.s-logo span{width:34px;height:34px;display:grid;place-items:center;background:var(--teal);color:var(--card);font:700 18px/1 var(--head);border-radius:10px}
+.s-logo img{display:block;height:34px;width:auto}
 .s-nav nav{display:flex;gap:4px;margin-left:auto}
 .s-nav .s-btn{white-space:nowrap}
 .s-nav nav a{color:var(--ink-2);text-decoration:none;font:600 15px/1 var(--body);padding:10px 14px;border-radius:12px}
