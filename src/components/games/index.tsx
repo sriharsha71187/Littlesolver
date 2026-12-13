@@ -8,6 +8,9 @@ import { CubesGame, GardenGame, HeavyGame, LightsGame, MirrorGame, RouteGame, Se
 import { ChangesGame, EchoGame, InkGame, MissingGame, PairsGame, PlacesGame, SwitchGame, TrailGame } from "./minds";
 import { BusGame, FenceGame, PartyGame, PicnicGame, RecipeGame, SaveGame } from "./solve";
 import { BagsGame, BestBuyGame, BreakGame, BridgeGame, ChangeGame, ChartGame, ChoresGame, FermiGame, FlagsGame, ForwardGame, JarsGame, MorningGame, PackGame, PlaneGame, PromptGame, SourceGame, SpinnerGame, TallyGame, TorchGame, TrickGame } from "./real";
+import { BillGame, ClubsGame, DinnerGame, JugsGame, LaundryGame, LemonadeGame, LostGame, MapGame, PaintGame, RidesGame, RiverGame, SeatsGame, TicketsGame, WaterGame } from "./solve2";
+import { FairDataGame, LabelsGame, LearnGame, NextWordGame, PixelsGame, PredictGame, RedFlagsGame, SlipGame, SuggestGame, SumsGame, SummaryGame, ToolGame, TreeGame } from "./ai2";
+import { ClockGame, DigitsGame, FoldGame, GearsGame, LiarsGame, MagicGame, MatchGame, NetGame, ShadeGame, StackGame, TraceGame, WeighGame } from "./challenge";
 import { ChainGame, ChefGame, FloatGame, IsAiGame, RampGame, ShadowGame, ShareGame, TeachGame } from "./world";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,6 +28,12 @@ const VIEWS: Record<NewGameId, React.ComponentType<{ p: any; onDone: Done }>> = 
   chart: ChartGame, tally: TallyGame, trick: TrickGame, spinner: SpinnerGame, bags: BagsGame, chores: ChoresGame,
   morning: MorningGame, pack: PackGame, plane: PlaneGame, bridge: BridgeGame, torch: TorchGame,
   flags: FlagsGame, source: SourceGame, forward: ForwardGame, prompt: PromptGame, breakdown: BreakGame,
+  lemonade: LemonadeGame, seats: SeatsGame, clubs: ClubsGame, jugs: JugsGame, river: RiverGame, water: WaterGame, paint: PaintGame,
+  rides: RidesGame, townmap: MapGame, bill: BillGame, dinner: DinnerGame, tickets: TicketsGame, lost: LostGame, laundry: LaundryGame,
+  slip: SlipGame, sums: SumsGame, labels: LabelsGame, fairdata: FairDataGame, nextword: NextWordGame, suggest: SuggestGame, predict: PredictGame,
+  tree: TreeGame, redflags: RedFlagsGame, summary: SummaryGame, tool: ToolGame, pixels: PixelsGame, learn: LearnGame,
+  magic: MagicGame, matches: MatchGame, cubenet: NetGame, weigh: WeighGame, liars: LiarsGame, clock: ClockGame,
+  trace: TraceGame, digits: DigitsGame, fold: FoldGame, stack: StackGame, gears: GearsGame, shade: ShadeGame,
 };
 
 export default function GameView({ id, seed, level, onDone }: { id: NewGameId; seed: string; level: number; onDone: Done }) {

@@ -22,7 +22,7 @@ function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
   if (g === "attention") return { attentionGood: r.good };
   if (g === "world") return { worldGood: r.good, idea: r.idea };
   if (g === "ai") return { aiKind: id, aiGood: r.good };
-  if (g === "money" || g === "data" || g === "fair" || g === "build" || g === "fake") return { [`${g}Good`]: r.good, idea: r.idea };
+  if (g === "money" || g === "data" || g === "fair" || g === "build" || g === "fake" || g === "challenge") return { [`${g}Good`]: r.good, idea: r.idea };
   return { idea: r.idea };
 }
 
@@ -42,6 +42,7 @@ const STAMP: Record<GalleryId, (day: ReturnType<typeof buildDay>, log: DayLog) =
   fair: () => "made it fair",
   build: () => "built and tested",
   fake: () => "checked before believing",
+  challenge: () => "cracked a challenge",
 };
 // Where each of today's three rooms sits on the floor plan.
 
@@ -54,7 +55,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   const [date, setDate] = useState("");
   // The floor is built from the levels at the start of the visit, so it does not shift mid-visit.
   const [levels] = useState(profile.levels);
-  const day = useMemo(() => (date ? buildDay(date, levels) : null), [date, levels]);
+  const day = useMemo(() => (date ? buildDay(date, levels, {}, profile.age >= 10) : null), [date, levels, profile.age]);
 
   useEffect(() => {
     // Read the date and local progress after mount so server and client render the same first frame.
@@ -69,9 +70,9 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
       setPlayed(done);
     } else setLog({ date: t, explained: 0 });
     // Start in the next open room: the front desk's button already said which one.
-    const first = buildDay(t, levels).order.find((g) => !done.includes(g));
+    const first = buildDay(t, levels, {}, profile.age >= 10).order.find((g) => !done.includes(g));
     if (first) setScene(first);
-  }, [levels]);
+  }, [levels, profile.age]);
 
   if (!day) return <main className="app" />;
   const order = day.order;

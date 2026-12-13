@@ -1,7 +1,7 @@
 import { breaksRules, coachMaterial, scripted, type ExhibitId, type SolRequest } from "@/lib/sol";
 import { preflight, withCors } from "@/lib/cors";
 
-const EXHIBITS: ExhibitId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai", "money", "data", "fair", "build", "fake", "lab"];
+const EXHIBITS: ExhibitId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai", "money", "data", "fair", "build", "fake", "challenge", "lab"];
 
 const SYSTEM = `You are Sol, the audio guide in a hands-on puzzle museum for children aged 8 to 10.
 Rules you must always follow:

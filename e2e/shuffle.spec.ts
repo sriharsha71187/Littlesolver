@@ -19,7 +19,7 @@ test("shuffle plays games back to back and counts the run", async ({ page }) => 
   await noOverflow(page, "shuffle header");
   const seen: string[] = [];
   let solved = 0;
-  while (solved < 3 && seen.length < 12) {
+  while (solved < 3 && seen.length < SOLVE.length) {
     const id = await onScreen(page);
     expect(id, "a game repeated straight away").not.toBe(seen.at(-1));
     seen.push(id);

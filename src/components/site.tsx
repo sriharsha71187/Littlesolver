@@ -24,7 +24,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><span aria-hidden="true">L</span>LittleSolver</b><p>A daily 15-minute puzzle museum for kids aged 7 to 11.</p></div>
+        <div><b className="s-logo"><span aria-hidden="true">L</span>LittleSolver</b><p>A daily 15-minute puzzle museum for kids aged 7 to 14.</p></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -50,7 +50,7 @@ export function Hero() {
             <Link href="/play" className="s-btn">Start today&apos;s visit</Link>
             <Link href="/how-it-works" className="s-link">How a visit works</Link>
           </div>
-          <p className="s-meta">Ages 7 to 11. No account. Free in early access.</p>
+          <p className="s-meta">Ages 7 to 14. Over 100 games. No account. Free in early access.</p>
         </div>
         <div className="s-exhibit" aria-label="The first exhibit of today's visit, guessing how many marbles are in a jar">
           <div className="s-ex-wall">
@@ -69,7 +69,7 @@ export function Hero() {
 }
 
 const GALLERIES = [
-  { n: 9, min: 7, name: "Problem solving", what: "Plan a picnic on a budget, catch the bus, get ready on time, pack for a trip. Real problems in a few steps.", img: "light-bulb" },
+  { n: 9, min: 7, name: "Problem solving", what: "Plan a picnic on a budget, run a lemonade stand, get the pets across a river, find a lost dog from clues, split the bill. Real problems in a few steps.", img: "light-bulb" },
   { n: 10, min: 5, name: "Money and choices", what: "Find the better deal, give the right change, split pocket money between spend, save and share.", img: "coin" },
   { n: 1, min: 4, name: "Estimating", what: "Guess a jar, then the big ones: how many balls fit in a bus? Break it into steps you can guess.", img: "magnifier" },
   { n: 2, min: 6, name: "Numbers", what: "Share pizzas fairly or level a scale. Real numbers, real leftovers.", img: "balance-scale" },
@@ -80,14 +80,15 @@ const GALLERIES = [
   { n: 13, min: 5, name: "Build and fix", what: "Test a paper plane, a bridge, a broken torch. Change one thing, test again.", img: "tool" },
   { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
   { n: 14, min: 5, name: "Real or fake?", what: "Spot the warning signs in a message, pick who would really know, decide before you share.", img: "speech-balloon" },
-  { n: 4, min: 5, name: "AI skills", what: "Decide who should do each job, build a clear prompt, break a big job into small asks.", img: "robot" },
+  { n: 15, min: 6, name: "Challenge", what: "Contest-style puzzles for ages 10 to 14: magic squares, matchstick sums, folding cubes, weighing coins, truth-tellers and fibbers.", img: "crown" },
+  { n: 4, min: 5, name: "AI skills", what: "Catch an AI's mistakes, fix bad training data, see how chat AI picks its next word, spot chatbot red flags, use AI to learn rather than copy.", img: "robot" },
 ];
 
 export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
     <section className="s-sec" id="how">
       <div className="s-wrap">
-        <h2>Twelve kinds of room, three a day, then the museum closes</h2>
+        <h2>Thirteen kinds of room, three a day, then the museum closes</h2>
         <p className="s-lede">Each day opens with a problem-solving room, then two of the others in a random order, about 15 minutes in all, and never the same rooms two days running. Memory and focus games are there in free play too. A visit has an end. Kids leave on a high instead of scrolling for more, and a new floor is waiting tomorrow.</p>
         <div className="s-plan">
           {GALLERIES.map((g, i) => (
@@ -260,14 +261,14 @@ export function Cta() {
 // Home page: just enough to understand it and start.
 const HOME_ROOMS: [string, string][] = [
   ["light-bulb", "Problem solving"], ["coin", "Money"], ["magnifier", "Estimating"], ["balance-scale", "Numbers"], ["books", "Data"], ["gear", "Logic"],
-  ["dice", "Fair or not?"], ["basket", "Shapes"], ["tool", "Build and fix"], ["test-tube", "How things work"], ["speech-balloon", "Real or fake?"], ["robot", "Using AI"],
+  ["dice", "Fair or not?"], ["basket", "Shapes"], ["tool", "Build and fix"], ["test-tube", "How things work"], ["speech-balloon", "Real or fake?"], ["robot", "Using AI"], ["crown", "Challenge"],
 ];
 export function HomeRooms() {
   return (
     <section className="s-sec h-rooms">
       <div className="s-wrap">
         <h2>A new floor every day</h2>
-        <p className="s-lede">Three rooms a day from twelve kinds, never the same mix twice in a row.</p>
+        <p className="s-lede">Three rooms a day from thirteen kinds, over 100 games in all, never the same mix twice in a row.</p>
         <ul className="h-room-row">
           {HOME_ROOMS.map(([img, name]) => <li key={name}><img src={`/exhibits/${img}.webp`} alt="" /><span>{name}</span></li>)}
         </ul>
