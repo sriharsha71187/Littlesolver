@@ -392,7 +392,7 @@ function stack(r: R, l: number): StackP {
 }
 
 /* ---------- Gears: which way does each gear turn? ---------- */
-export type GearsP = Coach & { gears: { x: number; y: number; r: number }[]; links: [number, number, "mesh" | "belt" | "cross"][]; jammed: boolean };
+export type GearsP = Coach & { gears: { x: number; y: number; r: number }[]; links: [number, number, "mesh" | "belt" | "cross"][]; jammed: boolean; canJam: boolean };
 export function gearSpins(p: Pick<GearsP, "gears" | "links">) {
   const spin: (number | null)[] = p.gears.map(() => null);
   spin[0] = 1;
@@ -411,22 +411,32 @@ export function gearSpins(p: Pick<GearsP, "gears" | "links">) {
 }
 function gears(r: R, l: number): GearsP {
   const n = [3, 4, 5, 6, 6][l - 1];
+  // Gears sit on a grid (3 x 2 at first, 4 x 2 once belts come in); neighbours mesh. A belt only joins
+  // two gears in the same row with empty spots between them, so it never runs over another gear.
+  const cols = l >= 3 ? 4 : 3;
+  const all: [number, number][] = [];
+  for (let y = 0; y < 2; y++) for (let x = 0; x < cols; x++) all.push([x, y]);
   for (;;) {
-    // gears on a 3 x 2 grid; neighbours mesh, a few far ones are joined by belts
-    const spots = shuffle(r, [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] as [number, number][]).slice(0, n);
-    const gs = spots.map(([x, y]) => ({ x, y, r: pick(r, [0.42, 0.46]) }));
+    const spots = shuffle(r, all).slice(0, n);
+    const gs = spots.map(([x, y]) => ({ x, y, r: 0.5 }));
     const links: GearsP["links"] = [];
+    const free: [number, number][] = [];
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const d = Math.abs(gs[i].x - gs[j].x) + Math.abs(gs[i].y - gs[j].y);
-      if (d === 1) links.push([i, j, "mesh"]);
-      else if (l >= 3 && d >= 2 && r() < 0.25) links.push([i, j, l >= 4 && r() < 0.5 ? "cross" : "belt"]);
+      const dx = Math.abs(gs[i].x - gs[j].x), dy = Math.abs(gs[i].y - gs[j].y);
+      if (dx + dy === 1) links.push([i, j, "mesh"]);
+      else if (dy === 0 && dx >= 2 && !gs.some((g) => g.y === gs[i].y && g.x > Math.min(gs[i].x, gs[j].x) && g.x < Math.max(gs[i].x, gs[j].x))) free.push([i, j]);
+    }
+    if (l >= 3) {
+      if (!free.length) continue;
+      const [i, j] = pick(r, free);
+      links.push([i, j, l >= 4 && r() < 0.6 ? "cross" : "belt"]);
     }
     const { spin, jam } = gearSpins({ gears: gs, links });
     if (spin.some((s) => s === null)) continue;
     if (jam && l < 5) continue;
-    if (l === 5 && !jam && r() < 0.4) continue;
-    return { gears: gs, links, jammed: jam, ...coach(`Gear 1 turns clockwise. Mark which way every other gear turns${l >= 3 ? ". Belts turn both wheels the same way; a crossed belt turns them opposite ways" : ""}${l === 5 ? ". If the gears would fight each other, say it's jammed" : ""}.`,
-      ["Two gears that touch turn opposite ways.", "Follow the chain one gear at a time from gear 1.", l === 5 ? "A loop of gears that touch can only turn if there's an even number of them." : "A straight belt keeps the same direction."],
+    if (l === 5 && !jam && r() < 0.5) continue;
+    return { gears: gs, links, jammed: jam, canJam: l === 5, ...coach(`Gear 1 turns clockwise. Mark which way every other gear turns${l >= 3 ? ". A belt turns both wheels the same way; a crossed belt turns them opposite ways" : ""}${l === 5 ? ". If two routes would push a gear opposite ways at once, nothing can turn: it's jammed" : ""}.`,
+      ["Two gears that touch turn opposite ways.", "Follow the chain one gear at a time from gear 1.", l === 5 ? "Check every gear that can be reached two ways. Do both ways agree?" : "A straight belt keeps the same direction; a crossed belt flips it."],
       "How did you work out the last gear?") };
   }
 }
@@ -449,7 +459,7 @@ function shade(r: R, l: number): ShadeP {
     // odd number of halves needs a triangle
     if (halves % 2 === 1 && tri === 0) continue;
     if (l >= 3 && halves % 2 === 0 && r() < 0.6) continue;
-    const text = l === 5 && r() < 0.5 ? `half of ${2 * num}/${den}` : `${num}/${den}`;
+    const text = `${num}/${den}`;
     return { w, h, split, num, den, text, ...coach(`Shade exactly ${text} of the whole shape. Some squares are cut into two triangles; each triangle is half a square.`,
       ["How many squares is the whole shape?", `Work out ${text} of that many squares.`, "Half a square? Use a triangle."],
       "How did you work out how many squares to shade?") };

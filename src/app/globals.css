@@ -1487,11 +1487,13 @@ ol.ms-notes li{display:list-item}
 .ms-magic .slot.full circle,.ms-magic .slot.full rect{fill:var(--brass);stroke-dasharray:none}
 .ms-magic .slot.given circle,.ms-magic .slot.given rect{fill:var(--paper-3);stroke:var(--ink-2);stroke-dasharray:none}
 .ms-magic text{font:700 9px/1 var(--head);fill:var(--ink);text-anchor:middle}
+.ms-magic text.sum{font:700 7.5px/1 var(--body);fill:var(--muted)}.ms-magic text.sum.ok{fill:var(--good)}.ms-magic text.sum.bad{fill:var(--warn)}
 .ms-matches{width:100%;max-width:520px;display:block;margin:0 auto}
 .ms-matches .stick{stroke:oklch(62% 0.12 60);stroke-width:5;stroke-linecap:round;cursor:pointer}
 .ms-matches .stick:hover{stroke:var(--sauce)}
 .ms-matches .gap{stroke:var(--gal-deep);stroke-width:4;stroke-dasharray:3 3;stroke-linecap:round;cursor:pointer;opacity:.6}
 .ms-matches .eq line{stroke:var(--ink-2);stroke-width:4;stroke-linecap:round}
+.ms-matches .slot{stroke:var(--rule);stroke-width:3;stroke-linecap:round;opacity:.55}
 .ms-net{width:100%;max-width:300px;display:block;margin:0 auto}
 .ms-net .face{cursor:pointer}
 .ms-net rect{fill:var(--card);stroke:var(--ink-2);stroke-width:2}
@@ -1540,22 +1542,33 @@ ol.ms-notes li{display:list-item}
 .ms-sum button.full{background:var(--brass);box-shadow:inset 0 0 0 2px var(--brass-deep)}
 .ms-sum .rule{height:3px;background:var(--ink-2);border-radius:2px}
 .ms-folds{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:12px}
-.ms-folds figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:110px}
+.ms-folds figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:120px}
 .ms-folds figcaption{font:600 11px/1.2 var(--body);color:var(--muted);text-align:center}
-.ms-paper{width:84px;height:84px}
+.ms-paper{width:96px;height:96px}
 .ms-paper .ghost{fill:none;stroke:var(--rule);stroke-dasharray:3 3}
 .ms-paper .sheet{fill:var(--salt);stroke:var(--ink-2);stroke-width:1.5}
+.ms-paper .flap{fill:oklch(93% .03 300);stroke:var(--gal-deep);stroke-width:1.2;stroke-dasharray:4 3}
+.ms-paper .crease{stroke:var(--gal-deep);stroke-width:1.5;stroke-dasharray:5 3}
+.ms-paper .arrow{fill:none;stroke:var(--action-deep);stroke-width:2.5}
+.ms-paper .tip{fill:var(--action-deep)}
 .ms-paper circle{fill:var(--ink)}
 .ms-grid{display:grid;gap:3px;max-width:300px;margin:0 auto;background:var(--ink-2);padding:3px;border-radius:6px}
 .ms-grid button{aspect-ratio:1;border:0;background:var(--salt);border-radius:2px;min-width:0}
 .ms-grid button.on{background:radial-gradient(circle,var(--ink) 34%,var(--salt) 36%)}
-.ms-stack{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:16px}
+.ms-stack{display:flex;flex-direction:column;align-items:center;gap:18px}
 .ms-view{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .ms-view>div{display:flex;align-items:flex-end;gap:2px;border-bottom:3px solid var(--ink-2);padding:0 4px}
 .ms-view span{display:flex;flex-direction:column-reverse;gap:2px}
 .ms-view i{width:24px;height:24px;background:var(--gal-deep);border-radius:3px}
-.ms-view figcaption{font:600 12px/1 var(--body);color:var(--muted)}
-.ms-top{display:grid;gap:3px;width:min(220px,60vw)}
+.ms-view figcaption{font:600 12px/1.2 var(--body);color:var(--ink-2);text-align:center;max-width:130px}
+.ms-view .ends{display:flex;justify-content:space-between;align-self:stretch;margin:0;font:500 10px/1 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ms-views{display:flex;justify-content:center;align-items:flex-end;gap:24px;flex-wrap:wrap;width:100%}
+.ms-plan{display:grid;grid-template-columns:auto auto;grid-template-areas:'grid side' 'front .' 'note note';gap:6px 8px;align-items:center;justify-items:center}
+.ms-plan .ms-top{grid-area:grid}
+.ms-plan .side{grid-area:side;writing-mode:vertical-rl;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gal-deep)}
+.ms-plan .front{grid-area:front;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gal-deep)}
+.ms-plan small{grid-area:note;font:500 11px/1.3 var(--body);color:var(--muted);text-align:center;max-width:240px}
+.ms-top{display:grid;gap:3px;width:min(180px,48vw)}
 .ms-top button{aspect-ratio:1;border:0;border-radius:6px;font:700 20px/1 var(--head);color:var(--card);background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--rule)}
 .ms-top button.h1{background:oklch(72% 0.08 300)}.ms-top button.h2{background:oklch(58% 0.12 300)}.ms-top button.h3{background:oklch(45% 0.13 300)}
 .ms-top small{grid-column:1/-1;font:500 11px/1.2 var(--body);color:var(--muted);text-align:center}
@@ -1567,7 +1580,8 @@ ol.ms-notes li{display:list-item}
 .ms-gears .gear.first circle:not(.teeth){fill:var(--gal)}
 .ms-gears .n{font:700 13px/1 var(--head);fill:var(--muted);text-anchor:middle}
 .ms-gears .dir{font:700 26px/1 var(--head);fill:var(--ink);text-anchor:middle}
-.ms-gears .belt line{stroke:var(--sauce);stroke-width:3}
+.ms-gears .gbelt line{stroke:var(--sauce);stroke-width:4;stroke-linecap:round}
+.ms-gears .gbelt circle{fill:none;stroke:var(--sauce);stroke-width:4}
 .ms-shade{width:100%;max-width:340px;display:block;margin:0 auto}
 .ms-shade rect,.ms-shade path{fill:var(--card);stroke:var(--ink-2);stroke-width:1.5;cursor:pointer}
 .ms-shade .on{fill:var(--gal-deep)}

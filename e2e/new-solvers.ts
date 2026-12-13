@@ -8,6 +8,12 @@ import {
   type FairP, type LabelsP, type LearnP, type NextP, type PixelsP, type PredictP, type RedP, type SlipP, type SuggestP, type SumsP, type SummaryP, type ToolP, type TreeP,
 } from "../src/lib/ai2";
 
+import {
+  digitsOk, gearSpins, magicOk, matchTrue, unfoldHoles, weighOutcome, oddDots, stackBounds,
+  type DigitsP, type FoldP, type GearsP, type Glyph, type LiarsP, type MagicP, type MatchP, type NetP, type ClockP, type ShadeP, type StackP, type TraceP, type WeighP,
+} from "../src/lib/challenge";
+import { rng } from "../src/lib/rand";
+
 // Screen solvers for the Problem solving and AI games added to reach 100+, given the puzzle the page
 // shows (rebuilt from the same seed). Each solves cleanly, the way a careful child would.
 const btn = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
@@ -226,5 +232,114 @@ export const NEW_SOLVERS: Record<string, (page: Page, p: any) => Promise<void>> 
       await btn(page, "Next").click();
     }
     await btn(page, "Done").click();
+  },
+
+  async magic(page, p: MagicP) {
+    const empty = p.given.map((g, i) => (g === null ? i : -1)).filter((i) => i >= 0);
+    const order = perms(p.tiles.map((_, i) => i)).find((o) => { const v = [...p.given]; empty.forEach((s, k) => (v[s] = p.tiles[o[k]])); return magicOk(p, v); })!;
+    for (let k = 0; k < empty.length; k++) {
+      await page.locator(".ms-tiles button").filter({ hasText: new RegExp(`^${p.tiles[order[k]]}$`) }).click();
+      await page.locator(`.ms-magic [aria-label^="Circle ${empty[k] + 1}:"]`).click();
+    }
+    await btn(page, "Check").click();
+  },
+  async matches(page, p: MatchP) {
+    const slots = (g: Glyph) => (g.kind === "op" ? "hv" : "abcdefg");
+    for (let i = 0; i < p.glyphs.length; i++) for (const s of p.glyphs[i].on) for (let j = 0; j < p.glyphs.length; j++) for (const t of slots(p.glyphs[j])) {
+      if ((i === j && s === t) || p.glyphs[j].on.includes(t)) continue;
+      const next = p.glyphs.map((x) => ({ ...x }));
+      next[i].on = next[i].on.replace(s, ""); next[j].on = [...(next[j].on + t)].sort().join("");
+      if (!matchTrue(next, p.eqAt)) continue;
+      const glyph = (k: number) => page.locator(".ms-matches > g:not(.eq)").nth(k).locator("line");
+      await glyph(i).nth(slots(p.glyphs[i]).indexOf(s)).click({ force: true });
+      await glyph(j).nth(slots(p.glyphs[j]).indexOf(t)).click({ force: true });
+      return;
+    }
+  },
+  async cubenet(page, p: NetP) {
+    const face = (i: number) => page.locator(".ms-net .face").nth(i);
+    if (p.mode === "opposite") { await face(p.opp[p.star]).click(); return; }
+    const done = new Set<number>();
+    for (let i = 0; i < p.cells.length; i++) if (!done.has(i)) { done.add(i); done.add(p.opp[i]); await face(i).click(); await face(p.opp[i]).click(); }
+    await btn(page, "Fold it").click();
+  },
+  async weigh(page, p: WeighP) {
+    const r = rng(`weigh:${p.coins}:${p.weighs}`);
+    let cands = Array.from({ length: p.coins }, (_, i) => i);
+    const side = Array(p.coins).fill(0);
+    for (let w = 0; w < p.weighs && cands.length > 1; w++) {
+      const k = Math.ceil(cands.length / 3), L = cands.slice(0, k), R = cands.slice(k, 2 * k);
+      for (let i = 0; i < p.coins; i++) { const want = L.includes(i) ? 1 : R.includes(i) ? 2 : 0; for (let n = (want - side[i] + 3) % 3; n > 0; n--) await btn(page, new RegExp(`^Coin ${i + 1}(,|$)`)).click(); side[i] = want; }
+      await btn(page, "Weigh").click();
+      cands = weighOutcome(cands, L, R, r).keep;
+    }
+    await btn(page, "I know which one").click();
+    await btn(page, new RegExp(`^Coin ${cands[0] + 1}(,|$)`)).click();
+  },
+  async liars(page, p: LiarsP) {
+    for (let i = 0; i < p.names.length; i++) for (let n = p.truth[i] ? 1 : 2; n > 0; n--) await page.locator(".ms-island li button").nth(i).click();
+    await btn(page, "Check").click();
+  },
+  async clock(page, p: ClockP) {
+    for (let n = Math.floor(p.answer / 60); n > 0; n--) await btn(page, "+ 1 hour").click();
+    for (let n = (p.answer % 60) / 5; n > 0; n--) await btn(page, "+ 5 min").click();
+    await btn(page, "Set").click();
+  },
+  async trace(page, p: TraceP) {
+    // Hierholzer: an Euler path from an odd dot (or any used dot)
+    const adj = new Map<number, number[]>();
+    p.edges.forEach(([a, b], k) => { adj.set(a, [...(adj.get(a) ?? []), k]); adj.set(b, [...(adj.get(b) ?? []), k]); });
+    const used = new Set<number>(), st = [oddDots(p)[0] ?? p.edges[0][0]], path: number[] = [];
+    while (st.length) {
+      const u = st[st.length - 1], k = (adj.get(u) ?? []).find((e) => !used.has(e));
+      if (k === undefined) { path.push(st.pop()!); continue; }
+      used.add(k); st.push(p.edges[k][0] === u ? p.edges[k][1] : p.edges[k][0]);
+    }
+    for (const d of path) await page.locator(`.ms-trace [aria-label="Dot ${d + 1}"]`).click();
+  },
+  async digits(page, p: DigitsP) {
+    const fill = perms(p.tiles.map((_, i) => i)).map((o) => o.map((i) => p.tiles[i])).find((f) => digitsOk(p, f))!;
+    for (let k = 0; k < fill.length; k++) {
+      await page.locator(".ms-tiles button").filter({ hasText: new RegExp(`^${fill[k]}$`) }).first().click();
+      await page.locator(`.ms-sum [aria-label^="Box ${k + 1}:"]`).click();
+    }
+    await btn(page, "Check").click();
+  },
+  async fold(page, p: FoldP) {
+    for (const [x, y] of unfoldHoles(p.size, p.folds, p.punched)) await btn(page, `Square ${y * p.size + x + 1}`).click();
+    await btn(page, "Open it out").click();
+  },
+  async stack(page, p: StackP) {
+    const n = p.n, h = Array(n * n).fill(0);
+    if (p.goal === "fewest") {
+      const cols = p.front.map((_, c) => c), rows = p.side.map((_, r) => r);
+      const usedC = new Set<number>(), usedR = new Set<number>();
+      for (const c of cols) { const r = rows.find((x) => !usedR.has(x) && p.side[x] === p.front[c]); if (r !== undefined) { h[r * n + c] = p.front[c]; usedC.add(c); usedR.add(r); } }
+      const topR = p.side.indexOf(Math.max(...p.side)), topC = p.front.indexOf(Math.max(...p.front));
+      for (const c of cols) if (!usedC.has(c)) h[topR * n + c] = Math.max(h[topR * n + c], p.front[c]);
+      for (const r of rows) if (!usedR.has(r)) h[r * n + topC] = Math.max(h[r * n + topC], p.side[r]);
+      if (h.reduce((a, b) => a + b, 0) !== stackBounds(p.front, p.side).fewest) throw new Error("fewest build");
+    } else for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) h[r * n + c] = Math.min(p.side[r], p.front[c]);
+    for (let i = 0; i < n * n; i++) for (let k = 0; k < h[i]; k++) await page.locator(`.ms-top [aria-label^="Row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}:"]`).click();
+    await btn(page, "Check the views").click();
+  },
+  async gears(page, p: GearsP) {
+    if (p.jammed) { await btn(page, "It's jammed!").click(); return; }
+    const { spin } = gearSpins(p);
+    for (let i = 1; i < p.gears.length; i++) for (let k = spin[i] === 1 ? 1 : 2; k > 0; k--) await page.locator(".ms-gears .gear").nth(i).click();
+    await btn(page, "Turn the handle").click();
+  },
+  async shade(page, p: ShadeP) {
+    let want = (2 * p.w * p.h * p.num) / p.den;
+    // tap inside each triangle (its box's centre sits on the diagonal, shared with the other half)
+    const tri = async (i: number, h: "a" | "b") => { const el = btn(page, `Triangle ${i + 1}${h}`), b = (await el.boundingBox())!; await el.click({ force: true, position: h === "a" ? { x: b.width * 0.25, y: b.height * 0.25 } : { x: b.width * 0.75, y: b.height * 0.75 } }); };
+    const cells = Array.from({ length: p.w * p.h }, (_, i) => i);
+    if (want % 2) { const t = cells.find((i) => p.split[i])!; await tri(t, "a"); want -= 1; cells.splice(cells.indexOf(t), 1); }
+    for (const i of cells) {
+      if (want <= 0) break;
+      if (p.split[i]) { await tri(i, "a"); await tri(i, "b"); } else await btn(page, `Square ${i + 1}`).click({ force: true });
+      want -= 2;
+    }
+    await btn(page, "Check").click();
   },
 };

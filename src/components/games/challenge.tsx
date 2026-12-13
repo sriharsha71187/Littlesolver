@@ -45,7 +45,7 @@ export function MagicGame({ p, onDone }: { p: MagicP; onDone: Done }) {
           <div className="ctl"><button className="go grow" onClick={check} disabled={v.some((x) => x === null)}>Check</button></div>
         </>
       )}>
-      <svg className="ms-magic" viewBox="-4 -4 108 108" aria-label="Number shape">
+      <svg className="ms-magic" viewBox="-16 -8 132 124" aria-label="Number shape">
         {p.kind !== "sq9" && p.lines.map((ln, k) => <line key={k} x1={p.slots[ln[0]][0]} y1={p.slots[ln[0]][1]} x2={p.slots[ln[ln.length - 1]][0]} y2={p.slots[ln[ln.length - 1]][1]} />)}
         {p.slots.map(([x, y], i) => (
           <g key={i} role="button" tabIndex={0} aria-label={`Circle ${i + 1}: ${v[i] ?? "empty"}`} className={`slot ${p.given[i] !== null ? "given" : ""} ${v[i] !== null ? "full" : ""}`} onClick={() => slot(i)} onKeyDown={(e) => key(e, () => slot(i))}>
@@ -53,8 +53,15 @@ export function MagicGame({ p, onDone }: { p: MagicP; onDone: Done }) {
             <text x={x} y={y} dy="0.35em">{v[i] ?? ""}</text>
           </g>
         ))}
+        {p.lines.map((ln, k) => {
+          const sum = lineSum(ln);
+          let lx: number, ly: number;
+          if (p.kind === "sq9") [lx, ly] = [[109, 18], [109, 50], [109, 82], [18, 109], [50, 109], [82, 109], [109, 109], [-9, 109]][k] as [number, number];
+          else { const a = p.slots[ln[0]], b = p.slots[ln[ln.length - 1]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = mx - 50, dy = my - 64, d = Math.hypot(dx, dy) || 1; [lx, ly] = [mx + (dx / d) * 21, my + (dy / d) * 21]; }
+          return <text key={`s${k}`} x={lx} y={ly} dy="0.35em" className={`sum ${sum === null ? "" : sum === p.target ? "ok" : "bad"}`}>{sum === null ? "?" : sum}</text>;
+        })}
       </svg>
-      <Facts items={p.lines.map((ln, k) => [p.kind === "sq9" ? ["Row 1", "Row 2", "Row 3", "Col 1", "Col 2", "Col 3", "Diag ↘", "Diag ↙"][k] : `Side ${k + 1}`, String(lineSum(ln) ?? "–")] as [string, string])} />
+      <small className="ms-cap">The small numbers are each {p.kind === "sq9" ? "line's" : "side's"} total so far. Every one should be {p.target}.</small>
     </Room>
   );
 }
@@ -80,7 +87,7 @@ export function MatchGame({ p, onDone }: { p: MatchP; onDone: Done }) {
   const W = 40;
   const x0 = (i: number) => 6 + i * W + (i >= p.eqAt ? 34 : 0);
   return (
-    <Room top title="Matchstick maths" line="This sum is wrong. Move exactly one matchstick to make it true. Tap a stick to pick it up, then tap a gap to put it down."
+    <Room top title="Matchstick maths" line="This sum is wrong. Move exactly one matchstick to make it true. Tap a stick to pick it up, then tap one of the dashed spaces to put it down. The faint lines show where sticks can go."
       deck={c.ok ? (
         <Finish summary={`${text(g)}. True!`} situation="Fixed a matchstick sum with one move." prompt="How did you decide which stick to move?" good={c.tries <= 3 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -97,7 +104,7 @@ export function MatchGame({ p, onDone }: { p: MatchP; onDone: Done }) {
             {[...(gl.kind === "op" ? "hv" : "abcdefg")].map((s) => {
               const [x1, y1, x2, y2] = SEG[s];
               const lit = gl.on.includes(s);
-              if (!lit && !hold) return null;
+              if (!lit && !hold) return <line key={s} x1={x1} y1={y1} x2={x2} y2={y2} className="slot" aria-hidden />;
               return <line key={s} x1={x1} y1={y1} x2={x2} y2={y2} className={lit ? "stick" : "gap"} role="button" tabIndex={0} aria-label={lit ? "matchstick" : "gap"}
                 onClick={() => (lit ? lift(i, s) : place(i, s))} onKeyDown={(e) => key(e, () => (lit ? lift(i, s) : place(i, s)))} />;
             })}
@@ -277,7 +284,7 @@ export function ClockGame({ p, onDone }: { p: ClockP; onDone: Done }) {
   const set = (n: number) => { setT(((n % 720) + 720) % 720); c.setSay(""); };
   function check() { c.tried(); if (t === p.answer) return c.setOk(true); c.setSay("Not that time. Check the minute hand first, then the hour hand."); }
   return (
-    <Room top title="Clock puzzle" line={`${p.text} Tap the dial to set the minutes, and use the buttons to move the hour.`}
+    <Room top title="Clock puzzle" line={`${p.text} Set your clock with the buttons, or tap its dial to move the long minute hand there.`}
       deck={c.ok ? (
         <Finish summary="Right on time." situation="Solved a clock puzzle." prompt="What trick did you use?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -288,8 +295,8 @@ export function ClockGame({ p, onDone }: { p: ClockP; onDone: Done }) {
         </>
       )}>
       <div className="ms-clocks">
-        <figure><Face t={p.shown} mirror={mirrored} label={mirrored ? "Clock seen in a mirror" : "The clock"} /><figcaption>{mirrored ? "In the mirror" : "Now"}</figcaption></figure>
-        <figure><Face t={t} label="Your clock" onSet={(m) => set(t - (t % 60) + m)} /><figcaption>Your clock</figcaption></figure>
+        <figure><Face t={p.shown} mirror={mirrored} label={mirrored ? "Clock seen in a mirror" : "The clock"} /><figcaption>{mirrored ? "Seen in the mirror" : p.kind === "add" ? "When the bus left" : "When the cake came out"}</figcaption></figure>
+        <figure><Face t={t} label="Your clock" onSet={(m) => set(t - (t % 60) + m)} /><figcaption>Your answer: <b>{Math.floor(t / 60) || 12}:{String(t % 60).padStart(2, "0")}</b></figcaption></figure>
       </div>
     </Room>
   );
@@ -377,13 +384,20 @@ export function DigitsGame({ p, onDone }: { p: DigitsP; onDone: Done }) {
 }
 
 /* ---------- Fold and punch ---------- */
-function Paper({ w, h, holes, size, label }: { w: number; h: number; holes: [number, number][]; size: number; label: string }) {
+// One step of the folding, drawn on the full-size sheet: the part that stays, the flap that moves
+// over it (with an arrow), and the fold line. The last picture shows the punched holes.
+function Paper({ from, to, fold, holes, size, label }: { from: [number, number]; to: [number, number]; fold?: "v" | "h"; holes: [number, number][]; size: number; label: string }) {
   const S = 120 / size;
+  const [fw, fh] = from, [tw, th] = to;
   return (
-    <svg className="ms-paper" viewBox={`-2 -2 ${120 + 4} ${120 + 4}`} aria-label={label}>
+    <svg className="ms-paper" viewBox="-6 -6 132 132" aria-label={label}>
       <rect x="0" y="0" width="120" height="120" className="ghost" />
-      <rect x="0" y="0" width={w * S} height={h * S} className="sheet" />
-      {holes.map(([x, y]) => <circle key={`${x},${y}`} cx={x * S + S / 2} cy={y * S + S / 2} r={S * 0.28} />)}
+      {fold && <rect x={fold === "v" ? tw * S : 0} y={fold === "h" ? th * S : 0} width={fold === "v" ? (fw - tw) * S : fw * S} height={fold === "h" ? (fh - th) * S : fh * S} className="flap" />}
+      <rect x="0" y="0" width={tw * S} height={th * S} className="sheet" />
+      {fold === "v" && <><line x1={tw * S} y1={-4} x2={tw * S} y2={fh * S + 4} className="crease" /><path d={`M${(tw + (fw - tw) / 2) * S} ${fh * S * 0.5} Q${tw * S} ${fh * S * 0.5 - 22} ${(tw / 2) * S} ${fh * S * 0.5}`} className="arrow" markerEnd="url(#fold-tip)" /></>}
+      {fold === "h" && <><line x1={-4} y1={th * S} x2={fw * S + 4} y2={th * S} className="crease" /><path d={`M${fw * S * 0.5} ${(th + (fh - th) / 2) * S} Q${fw * S * 0.5 + 22} ${th * S} ${fw * S * 0.5} ${(th / 2) * S}`} className="arrow" markerEnd="url(#fold-tip)" /></>}
+      {holes.map(([x, y]) => <circle key={`${x},${y}`} cx={x * S + S / 2} cy={y * S + S / 2} r={Math.max(3, S * 0.28)} />)}
+      <defs><marker id="fold-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" className="tip" /></marker></defs>
     </svg>
   );
 }
@@ -402,7 +416,7 @@ export function FoldGame({ p, onDone }: { p: FoldP; onDone: Done }) {
   }
   const [lw, lh] = dims[dims.length - 1];
   return (
-    <Room top title="Fold and punch" line="A square of paper is folded, then holes are punched through every layer. Tap the squares where the holes will be when it's opened out."
+    <Room top title="Fold and punch" line="Follow the pictures: the paper is folded, then holes are punched through all the layers. Tap the squares on the big sheet where the holes will be once it's opened out flat."
       deck={c.ok ? (
         <Finish summary={`${plural(holes.length, "hole")} when opened.`} situation="Unfolded a punched paper in my head." prompt="How did you work out where the copies went?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -412,8 +426,8 @@ export function FoldGame({ p, onDone }: { p: FoldP; onDone: Done }) {
         </>
       )}>
       <div className="ms-folds">
-        {p.folds.map((f, i) => <figure key={i}><Paper w={dims[i + 1][0]} h={dims[i + 1][1]} holes={[]} size={p.size} label={`After fold ${i + 1}`} /><figcaption>{i + 1}. {f === "v" ? "Fold right half over left" : "Fold bottom half up"}</figcaption></figure>)}
-        <figure><Paper w={lw} h={lh} holes={p.punched} size={p.size} label="Punched" /><figcaption>{p.folds.length + 1}. Punch</figcaption></figure>
+        {p.folds.map((f, i) => <figure key={i}><Paper from={dims[i]} to={dims[i + 1]} fold={f} holes={[]} size={p.size} label={`Fold ${i + 1}`} /><figcaption>{i + 1}. {f === "v" ? "Fold the right half over to the left" : "Fold the bottom half up"}</figcaption></figure>)}
+        <figure><Paper from={[lw, lh]} to={[lw, lh]} holes={p.punched} size={p.size} label="Punched" /><figcaption>{p.folds.length + 1}. Punch {plural(p.punched.length, "hole")} through every layer</figcaption></figure>
       </div>
       <div className="ms-grid" style={{ gridTemplateColumns: `repeat(${p.size}, 1fr)` }}>
         {Array.from({ length: p.size * p.size }, (_, i) => { const k = `${i % p.size},${Math.floor(i / p.size)}`; return <button key={k} className={marks.has(k) ? "on" : ""} aria-pressed={marks.has(k)} aria-label={`Square ${i + 1}`} onClick={() => { const s = new Set(marks); if (s.has(k)) s.delete(k); else s.add(k); setMarks(s); c.setSay(""); }} />; })}
@@ -423,8 +437,14 @@ export function FoldGame({ p, onDone }: { p: FoldP; onDone: Done }) {
 }
 
 /* ---------- Build from views ---------- */
-function View({ hs, label }: { hs: number[]; label: string }) {
-  return <figure className="ms-view"><div>{hs.map((x, i) => <span key={i}>{Array.from({ length: x }, (_, k) => <i key={k} />)}</span>)}</div><figcaption>{label}</figcaption></figure>;
+function View({ hs, label, ends }: { hs: number[]; label: string; ends: [string, string] }) {
+  return (
+    <figure className="ms-view">
+      <div>{hs.map((x, i) => <span key={i}>{Array.from({ length: x }, (_, k) => <i key={k} />)}</span>)}</div>
+      <p className="ends"><span>{ends[0]}</span><span>{ends[1]}</span></p>
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
 }
 export function StackGame({ p, onDone }: { p: StackP; onDone: Done }) {
   const c = useCheck();
@@ -441,7 +461,7 @@ export function StackGame({ p, onDone }: { p: StackP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Build from views" line={`Tap a square to stack another cube on it (up to 3, then it clears). Make the front and side views match${p.goal === "fewest" ? " using as few cubes as possible" : p.goal === "most" ? " using as many cubes as possible" : ""}.`}
+    <Room top title="Build from views" line={`Build towers so the view from the front and the view from the right side look like the pictures. Tap a square to add a cube (up to 3, then it empties)${p.goal === "fewest" ? " using as few cubes as possible" : p.goal === "most" ? " using as many cubes as possible" : ""}.`}
       deck={c.ok ? (
         <Finish summary={`Both views match with ${total} cubes.`} situation="Built a cube stack from front and side views." prompt="How did you check both views at once?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -452,11 +472,18 @@ export function StackGame({ p, onDone }: { p: StackP; onDone: Done }) {
         </>
       )}>
       <div className="ms-stack">
-        <View hs={p.front} label="From the front" />
-        <View hs={p.side} label="From the right side" />
-        <div className="ms-top" style={{ gridTemplateColumns: `repeat(${p.n}, 1fr)` }} aria-label="Seen from above">
-          {h.map((x, i) => <button key={i} className={`h${x}`} onClick={() => { setH(h.map((y, j) => (j === i ? (y + 1) % 4 : y))); c.setSay(""); }} aria-label={`Row ${Math.floor(i / p.n) + 1}, column ${(i % p.n) + 1}: ${x} cubes`}>{x || ""}</button>)}
-          <small>Seen from above. Front is at the bottom.</small>
+        <div className="ms-views">
+          <View hs={p.front} label="Looking from the front" ends={["left", "right"]} />
+          {/* standing on the right and looking left, the front row is on your left */}
+          <View hs={[...p.side].reverse()} label="Looking from the right side" ends={["front", "back"]} />
+        </div>
+        <div className="ms-plan">
+          <div className="ms-top" style={{ gridTemplateColumns: `repeat(${p.n}, 1fr)` }} aria-label="Your build, seen from above">
+            {h.map((x, i) => <button key={i} className={`h${x}`} onClick={() => { setH(h.map((y, j) => (j === i ? (y + 1) % 4 : y))); c.setSay(""); }} aria-label={`Row ${Math.floor(i / p.n) + 1}, column ${(i % p.n) + 1}: ${x} cubes`}>{x || ""}</button>)}
+          </div>
+          <b className="side">Right side</b>
+          <b className="front">Front</b>
+          <small>Your build, seen from above. Each number is how tall that tower is.</small>
         </div>
       </div>
     </Room>
@@ -479,19 +506,24 @@ export function GearsGame({ p, onDone }: { p: GearsP; onDone: Done }) {
   }
   const S = 100, X = (x: number) => 60 + x * S, Y = (y: number) => 60 + y * S;
   return (
-    <Room top title="Which way?" line={`Gear 1 turns clockwise ↻. Tap each other gear to mark which way it turns.${p.links.some((l) => l[2] !== "mesh") ? " A belt turns both wheels the same way; a crossed belt turns them opposite ways." : ""}`}
+    <Room top title="Which way?" line={`Gear 1 turns clockwise ↻. Tap each other gear to mark which way it turns (tap again to flip it).${p.links.some((l) => l[2] !== "mesh") ? " A belt turns both wheels the same way; a crossed belt turns them opposite ways." : ""}${p.canJam ? " If two routes would push a gear opposite ways, press It's jammed." : ""}`}
       deck={c.ok ? (
-        <Finish summary={p.jammed ? "Jammed! A loop with an odd number of touching gears can't turn." : "Every gear marked right."} situation="Worked out which way gears turn." prompt="How did you work out the last gear?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
+        <Finish summary={p.jammed ? "Jammed! One gear would be pushed both ways at once, so nothing can turn." : "Every gear marked right."} situation="Worked out which way gears turn." prompt="How did you work out the last gear?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
         <>
           {c.say ? <SolLine text={c.say} /> : <Hint situation={`Gears ${p.gears.length}, links ${p.links.map(([a, b, k]) => `${a + 1}-${b + 1} ${k}`).join(", ")}.`} idle="Gears that touch turn opposite ways." onClue={c.clue} />}
-          <div className="ctl two"><button className="go ghost" onClick={() => check(true)}>It&apos;s jammed!</button><button className="go grow" onClick={() => check(false)}>Turn the handle</button></div>
+          <div className={p.canJam ? "ctl two" : "ctl"}>{p.canJam && <button className="go ghost" onClick={() => check(true)}>It&apos;s jammed!</button>}<button className="go grow" onClick={() => check(false)}>Turn the handle</button></div>
         </>
       )}>
-      <svg className="ms-gears" viewBox="0 0 320 220" aria-label="Gears">
-        {p.links.filter((l) => l[2] !== "mesh").map(([a, b, k]) => { const A = p.gears[a], B = p.gears[b]; return k === "belt" ? <g key={`${a}-${b}`} className="belt"><line x1={X(A.x)} y1={Y(A.y) - 26} x2={X(B.x)} y2={Y(B.y) - 26} /><line x1={X(A.x)} y1={Y(A.y) + 26} x2={X(B.x)} y2={Y(B.y) + 26} /></g> : <g key={`${a}-${b}`} className="belt"><line x1={X(A.x)} y1={Y(A.y) - 26} x2={X(B.x)} y2={Y(B.y) + 26} /><line x1={X(A.x)} y1={Y(A.y) + 26} x2={X(B.x)} y2={Y(B.y) - 26} /></g>; })}
+      <svg className="ms-gears" viewBox={`0 0 ${X(Math.max(...p.gears.map((g) => g.x))) + 60} 220`} aria-label="Gears">
+        {p.links.filter((l) => l[2] !== "mesh").map(([a, b, k]) => {
+          const A = p.gears[a], B = p.gears[b], y = Y(A.y), R = 30;
+          return k === "belt"
+            ? <g key={`${a}-${b}`} className="gbelt"><line x1={X(A.x)} y1={y - R} x2={X(B.x)} y2={y - R} /><line x1={X(A.x)} y1={y + R} x2={X(B.x)} y2={y + R} /></g>
+            : <g key={`${a}-${b}`} className="gbelt"><line x1={X(A.x)} y1={y - R} x2={X(B.x)} y2={y + R} /><line x1={X(A.x)} y1={y + R} x2={X(B.x)} y2={y - R} /></g>;
+        })}
         {p.gears.map((g, i) => {
-          const tap = () => { if (i === 0) return; setD(d.map((x, j) => (j === i ? (x === null ? 1 : x === 1 ? -1 : null) : x))); c.setSay(""); };
+          const tap = () => { if (i === 0) return; setD(d.map((x, j) => (j === i ? (x === null ? 1 : x === 1 ? -1 : 1) : x))); c.setSay(""); };
           return (
             <g key={i} className={`gear ${i === 0 ? "first" : ""}`} role="button" tabIndex={i === 0 ? -1 : 0} aria-label={`Gear ${i + 1}: ${d[i] === 1 ? "clockwise" : d[i] === -1 ? "anticlockwise" : "not marked"}`} onClick={tap} onKeyDown={(e) => key(e, tap)}>
               <circle cx={X(g.x)} cy={Y(g.y)} r={50} className="teeth" />
@@ -502,7 +534,7 @@ export function GearsGame({ p, onDone }: { p: GearsP; onDone: Done }) {
           );
         })}
       </svg>
-      <small className="ms-cap">Touching gears are drawn overlapping.</small>
+      <small className="ms-cap">Gears whose teeth overlap are touching.{p.links.some((l) => l[2] !== "mesh") ? " The orange bands are belts." : ""}</small>
     </Room>
   );
 }
