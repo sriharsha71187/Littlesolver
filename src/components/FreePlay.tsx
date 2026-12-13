@@ -16,6 +16,7 @@ import { AREA_IMG } from "./Skills";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
+import { outcome, track } from "@/lib/track";
 
 const ORDER: GalleryId[] = ["solve", "ai", "challenge", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "memory", "attention"];
 // One line per room for the games list: what kind of thinking it is.
@@ -63,6 +64,7 @@ export default function FreePlay() {
     setDay(buildDay(date, lv, { [g.room]: g.id }));
     setSeed(`free:${date}:${round}`);
     setRound((r) => r + 1);
+    track("Game started", { game: g.id, level: lv[GALLERY_STRAND[g.room]] });
   }
   const back = () => { setGame(null); setDay(null); };
   // Takes the next game from the bag, refilling it (without repeating the game just played).
@@ -78,10 +80,12 @@ export default function FreePlay() {
   }
   function shuffle(room: GalleryId | null) {
     setLast(null);
+    track("Shuffle started", { room: room ?? "all" });
     setRun(draw({ room, bag: [], played: 0, solved: 0 }));
   }
   function stop(r: Run | null = run) {
     setLast(r && r.played ? r : null);
+    if (r) track("Shuffle stopped", { played: r.played, solved: r.solved });
     setRun(null);
     back();
   }
@@ -145,6 +149,7 @@ export default function FreePlay() {
   const g = game.room;
   const done = (r: { good: boolean; clues: number }) => {
     recordResult({ game: game.id, area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]], free: true });
+    track("Game finished", { game: game.id, outcome: outcome(r) });
     const next = nextLevels(levels, { strand: GALLERY_STRAND[g], clues: r.clues, good: r.good });
     setLevels(next);
     const prof = loadProfile();

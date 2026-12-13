@@ -11,6 +11,7 @@ import GameView from "./games";
 import { GAME } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
 import { recordResult } from "@/lib/stats";
+import { outcome, track } from "@/lib/track";
 
 // What a newer game writes into the day's log, so the visitor log can report on each room.
 function patchFor(g: GalleryId, id: string, r: Result): Partial<DayLog> {
@@ -62,17 +63,25 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
     const t = today();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDate(t);
-    setVisit(visitNumber());
+    const n = visitNumber();
+    setVisit(n);
     const prev = loadLog().find((d) => d.date === t);
     const done = prev && !prev.complete && !prev.lab ? prev.played ?? [] : [];
     if (prev && !prev.complete && !prev.lab) {
       setLog(prev);
       setPlayed(done);
     } else setLog({ date: t, explained: 0 });
+    if (!done.length) track("Visit started", { visit: n });
     // Start in the next open room: the front desk's button already said which one.
     const first = buildDay(t, levels, {}, profile.age >= 10).order.find((g) => !done.includes(g));
     if (first) setScene(first);
   }, [levels, profile.age]);
+
+  // Count each room as it opens. The page path tells a daily visit apart from free play.
+  const opened = day && scene !== "map" && scene !== "exit" ? day.picks[scene] : null;
+  useEffect(() => {
+    if (opened && scene !== "map" && scene !== "exit") track("Game started", { game: opened, level: levels[GALLERY_STRAND[scene]] });
+  }, [opened, scene, levels]);
 
   if (!day) return <main className="app" />;
   const order = day.order;
@@ -80,6 +89,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
   const mins = order.filter((g) => !played.includes(g)).reduce((m, g) => m + ROOM_MINUTES[g], 0);
 
   function finish(g: GalleryId, r: Result, patch: Partial<DayLog>) {
+    track("Game finished", { game: day!.picks[g], outcome: outcome(r) });
     recordResult({ game: day!.picks[g], area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]] });
     const nowPlayed = [...played, g];
     const updated: DayLog = { ...log, ...patch, date, played: nowPlayed, complete: order.every((x) => nowPlayed.includes(x)), explained: log.explained + 1, clues: (log.clues ?? 0) + r.clues };
@@ -89,6 +99,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
     saveProfile(p);
     onProfile(p);
     setPlayed(nowPlayed);
+    if (updated.complete) track("Visit finished", { visit, rooms: order.length });
     setScene(order.find((x) => !nowPlayed.includes(x)) ?? "exit");
   }
 
