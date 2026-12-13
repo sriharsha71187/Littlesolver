@@ -16,7 +16,7 @@ import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, 
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
 
-const ORDER: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "memory", "attention"];
+const ORDER: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "challenge", "memory", "attention"];
 type Run = { room: GalleryId | null; bag: string[]; played: number; solved: number };
 const shuffled = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pool = (room: GalleryId | null) => GAMES.filter((g) => (room ? g.room === room : true));

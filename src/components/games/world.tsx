@@ -172,7 +172,7 @@ export function RampGame({ p, onDone }: { p: RampP; onDone: Done }) {
 }
 
 /* ---------- Teach the robot ---------- */
-function MonsterPic({ m, face }: { m: Monster; face?: "grumpy" | "friendly" }) {
+export function MonsterPic({ m, face }: { m: Monster; face?: "grumpy" | "friendly" }) {
   const r = m.big ? 30 : 22;
   return (
     <svg viewBox="0 0 80 80" className="monster" aria-hidden="true">
@@ -289,7 +289,7 @@ export function ChefGame({ p, onDone }: { p: ChefP; onDone: Done }) {
 }
 
 /* ---------- Sorting games: Spot the AI, Safe to share? ---------- */
-function SortGame({ p, onDone, title, line, items, yes, no, prompt, situation }: {
+export function SortGame({ p, onDone, title, line, items, yes, no, prompt, situation }: {
   p: SortP; onDone: Done; title: string; line: string; items: { text: string; yes: boolean; why: string }[]; yes: string; no: string; prompt: string; situation: string;
 }) {
   const [k, setK] = useState(0);

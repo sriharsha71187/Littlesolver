@@ -30,10 +30,10 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
     setDesk(deskStats());
     setDate(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
     setLeft(untilMidnight());
-    setDay(buildDay(today(), profile.levels));
+    setDay(buildDay(today(), profile.levels, {}, profile.age >= 10));
     const res = loadResults(), st = areaStats(res), bs = badges(res);
     setSk({ total: STRANDS.reduce((n, a) => n + st[a].points, 0), top: [...STRANDS].filter((a) => st[a].points > 0).sort((a, b) => st[b].points - st[a].points).slice(0, 3), got: bs.filter((b) => b.got).length, of: bs.length });
-  }, [profile.levels]);
+  }, [profile.levels, profile.age]);
   if (!desk || !day) return <main className="app" />;
 
   const played = loadLog().find((d) => d.date === today())?.played ?? [];

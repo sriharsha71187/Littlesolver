@@ -59,7 +59,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
             </label>
             <div className="ages" role="radiogroup" aria-label="Age">
               <span>How old are you?</span>
-              <div>{[7, 8, 9, 10, 11].map((a) => <button key={a} role="radio" aria-checked={age === a} className={age === a ? "on" : ""} onClick={() => setAge(a)}>{a === 11 ? "11+" : a}</button>)}</div>
+              <div>{[7, 8, 9, 10, 11, 12, 13, 14].map((a) => <button key={a} role="radio" aria-checked={age === a} className={age === a ? "on" : ""} onClick={() => setAge(a)}>{a === 14 ? "14+" : a}</button>)}</div>
             </div>
             <div className="badges" role="radiogroup" aria-label="Badge object">
               {BADGES.map((b) => (

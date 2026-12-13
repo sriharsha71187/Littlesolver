@@ -4,6 +4,9 @@
 import { int, num, pick, rng, shuffle, type Coach, type R } from "./rand";
 import { PROBLEMS } from "./problems";
 import { REAL } from "./real";
+import { SOLVE2 } from "./solve2";
+import { AI2 } from "./ai2";
+import { CHALLENGE } from "./challenge";
 
 const coach = (brief: string, hints: string[], followup: string, forbid: (string | number)[] = []): Coach => ({
   brief, hints, followup, forbid: forbid.map((f) => (typeof f === "number" ? num(f) : f)),
@@ -745,6 +748,9 @@ const MAKERS = {
   float, shadow, chain, ramp, teach, chef, isai, share,
   ...PROBLEMS,
   ...REAL,
+  ...SOLVE2,
+  ...AI2,
+  ...CHALLENGE,
 } as const;
 export type NewGameId = keyof typeof MAKERS;
 export const isNewGame = (id: string): id is NewGameId => id in MAKERS;

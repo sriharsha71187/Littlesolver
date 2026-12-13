@@ -40,7 +40,7 @@ export default function Settings() {
             <section className="set">
               <h3>Age and puzzle level</h3>
               <p>Age sets where puzzles start. After that, each skill moves up when a puzzle goes smoothly and eases off after a tough one.</p>
-              <div className="ages"><div>{[7, 8, 9, 10, 11].map((a) => <button key={a} className={p.age === a ? "on" : ""} onClick={() => update({ ...p, age: a, levels: startLevels(a) }, "Age changed. Levels restarted for that age.")}>{a === 11 ? "11+" : a}</button>)}</div></div>
+              <div className="ages"><div>{[7, 8, 9, 10, 11, 12, 13, 14].map((a) => <button key={a} className={p.age === a ? "on" : ""} onClick={() => update({ ...p, age: a, levels: startLevels(a) }, "Age changed. Levels restarted for that age.")}>{a === 14 ? "14+" : a}</button>)}</div></div>
               <div className="lvls">
                 {STRANDS.map((s) => (
                   <div key={s}>

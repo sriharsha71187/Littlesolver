@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/play",
     name: "LittleSolver",
     short_name: "LittleSolver",
-    description: "A 15-minute daily puzzle museum for kids aged 7 to 11.",
+    description: "A 15-minute daily puzzle museum for kids aged 7 to 14, with over 100 games.",
     start_url: "/play",
     scope: "/",
     display: "standalone",

@@ -9,7 +9,7 @@ const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"],
 
 export const metadata: Metadata = {
   title: "LittleSolver",
-  description: "A 15-minute daily visit to a hands-on puzzle museum for kids aged 7 to 11.",
+  description: "A 15-minute daily visit to a hands-on puzzle museum for kids aged 7 to 14.",
   appleWebApp: { capable: true, title: "LittleSolver", statusBarStyle: "default" },
 };
 
