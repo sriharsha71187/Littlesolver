@@ -12,11 +12,30 @@ import { GAMES, type GameInfo } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
 import GameView from "./games";
 import { loadProfile, saveProfile } from "@/lib/profile";
+import { AREA_IMG } from "./Skills";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
 
-const ORDER: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "challenge", "memory", "attention"];
+const ORDER: GalleryId[] = ["solve", "ai", "challenge", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "memory", "attention"];
+// One line per room for the games list: what kind of thinking it is.
+const BLURB: Record<GalleryId, string> = {
+  solve: "Real problems with more than one step: plan, budget, schedule, find the best way.",
+  ai: "How AI works, where it slips up, and when to use it (or not).",
+  challenge: "Contest-style puzzles for sharp minds. Toughest from about age 10.",
+  money: "Spending, saving and getting a good deal.",
+  warm: "Good guesses: how many, how long, how far.",
+  core: "Feel for numbers: share, balance, make and pay.",
+  data: "Read charts, make charts, spot a sneaky one.",
+  logic: "Rules, patterns and clues.",
+  fair: "Chance and fairness: is it really even?",
+  space: "Turn, flip, pack and picture shapes.",
+  build: "Test it, fix it, make it stronger.",
+  world: "Experiments: what melts, sinks, grows and rolls.",
+  fake: "Is it real? Check the source before you share.",
+  memory: "Remember paths, places and numbers.",
+  attention: "Spot it fast and stay on task.",
+};
 type Run = { room: GalleryId | null; bag: string[]; played: number; solved: number };
 const shuffled = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pool = (room: GalleryId | null) => GAMES.filter((g) => (room ? g.room === room : true));
@@ -30,6 +49,8 @@ export default function FreePlay() {
   const [round, setRound] = useState(0);
   const [run, setRun] = useState<Run | null>(null);
   const [last, setLast] = useState<Run | null>(null);
+  const [only, setOnly] = useState<GalleryId | null>(null);
+  const [more, setMore] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLevels(loadProfile()?.levels ?? startLevels(9));
@@ -73,28 +94,48 @@ export default function FreePlay() {
             <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Desk</Link>
             <span style={{ font: "700 17px/1.2 var(--head)", textAlign: "right" }}>Play any game</span>
           </div>
-          <div className="arcade enter">
-            <section className="shuffle-card">
+          <div className="gl enter">
+            <section className="gl-hero">
               <div>
-                <h3>Shuffle</h3>
-                <p>{last ? `Nice run: ${last.played} ${last.played === 1 ? "game" : "games"}, ${last.solved} solved. Go again?` : "Games one after another, picked at random. Stop whenever you like."}</p>
+                <p className="gl-kicker">Free play</p>
+                <h2>{GAMES.length} games, any time</h2>
+                <p>{last ? `Nice run: ${last.played} ${last.played === 1 ? "game" : "games"}, ${last.solved} solved. Go again?` : "Pick a game for a fresh puzzle at your level, or shuffle to play them back to back. Free play doesn't change today's visit or your streak."}</p>
               </div>
               <button className="go" onClick={() => shuffle(null)}>Shuffle all {GAMES.length}</button>
             </section>
-            <p className="fine" style={{ margin: 0 }}>Or pick any game for a fresh puzzle. Free play doesn&apos;t change today&apos;s visit or your streak.</p>
-            {ORDER.map((room) => (
-              <section key={room} className={`arc-room g-${room}`}>
-                <div className="arc-head">
-                  <h3>{STRAND_NAMES[GALLERY_STRAND[room]]}</h3>
-                  <button className="arc-shuffle" onClick={() => shuffle(room)} aria-label={`Shuffle ${STRAND_NAMES[GALLERY_STRAND[room]]}`}>Shuffle</button>
-                </div>
-                <div className="arc-games">
-                  {GAMES.filter((g) => g.room === room).map((g) => (
-                    <button key={g.id} onClick={() => start(g)}><img src={`/exhibits/${g.img}.webp`} alt="" /><span>{g.name}</span></button>
-                  ))}
-                </div>
-              </section>
-            ))}
+            <nav className={`gl-rooms ${more ? "open" : ""}`} aria-label="Rooms">
+              <button className={only === null ? "on" : ""} aria-pressed={only === null} onClick={() => setOnly(null)}>All rooms<small>{GAMES.length}</small></button>
+              {ORDER.map((room, i) => (
+                <button key={room} className={`g-${room} ${only === room ? "on" : ""} ${i >= 3 ? "extra" : ""}`} aria-pressed={only === room} onClick={() => setOnly(only === room ? null : room)}>
+                  <img src={`/exhibits/${AREA_IMG[GALLERY_STRAND[room]]}.webp`} alt="" />{STRAND_NAMES[GALLERY_STRAND[room]]}<small>{pool(room).length}</small>
+                </button>
+              ))}
+              <button className="more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Fewer rooms" : `${ORDER.length - 3} more rooms`}</button>
+            </nav>
+            {ORDER.filter((room) => only === null || only === room).map((room) => {
+              const name = STRAND_NAMES[GALLERY_STRAND[room]], lv = levels[GALLERY_STRAND[room]];
+              return (
+                <section key={room} className={`gl-room g-${room}`}>
+                  <header>
+                    <img src={`/exhibits/${AREA_IMG[GALLERY_STRAND[room]]}.webp`} alt="" />
+                    <h3>{name}</h3>
+                    <div className="gl-txt">
+                      <p>{BLURB[room]}</p>
+                      <span className="gl-meta">{pool(room).length} games · <span className="gl-level" aria-label={`Your level: ${lv} of 5`}>{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= lv ? "on" : ""} />)} Level {lv}</span></span>
+                    </div>
+                    <button className="arc-shuffle" onClick={() => shuffle(room)} aria-label={`Shuffle ${name}`}>Shuffle</button>
+                  </header>
+                  <div className="gl-games">
+                    {pool(room).map((g) => (
+                      <button key={g.id} aria-label={g.name} onClick={() => start(g)}>
+                        <img src={`/exhibits/${g.img}.webp`} alt="" />
+                        <span><b>{g.name}</b><small>{g.line}</small></span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </div>
       </main>
