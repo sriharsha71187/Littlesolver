@@ -7,6 +7,7 @@ import { CoinsGame, FillGame, FlashGame, FrogGame, LineGame, RibbonGame, TargetG
 import { CubesGame, GardenGame, HeavyGame, LightsGame, MirrorGame, RouteGame, SequenceGame, TurnGame } from "./shapes";
 import { ChangesGame, EchoGame, InkGame, MissingGame, PairsGame, PlacesGame, SwitchGame, TrailGame } from "./minds";
 import { BusGame, FenceGame, PartyGame, PicnicGame, RecipeGame, SaveGame } from "./solve";
+import { BagsGame, BestBuyGame, BreakGame, BridgeGame, ChangeGame, ChartGame, ChoresGame, FermiGame, FlagsGame, ForwardGame, JarsGame, MorningGame, PackGame, PlaneGame, PromptGame, SourceGame, SpinnerGame, TallyGame, TorchGame, TrickGame } from "./real";
 import { ChainGame, ChefGame, FloatGame, IsAiGame, RampGame, ShadowGame, ShareGame, TeachGame } from "./world";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,6 +21,10 @@ const VIEWS: Record<NewGameId, React.ComponentType<{ p: any; onDone: Done }>> = 
   float: FloatGame, shadow: ShadowGame, chain: ChainGame, ramp: RampGame,
   teach: TeachGame, chef: ChefGame, isai: IsAiGame, share: ShareGame,
   picnic: PicnicGame, bus: BusGame, fence: FenceGame, save: SaveGame, party: PartyGame, recipe: RecipeGame,
+  bestbuy: BestBuyGame, change: ChangeGame, jars: JarsGame, fermi: FermiGame, howlong: FermiGame,
+  chart: ChartGame, tally: TallyGame, trick: TrickGame, spinner: SpinnerGame, bags: BagsGame, chores: ChoresGame,
+  morning: MorningGame, pack: PackGame, plane: PlaneGame, bridge: BridgeGame, torch: TorchGame,
+  flags: FlagsGame, source: SourceGame, forward: ForwardGame, prompt: PromptGame, breakdown: BreakGame,
 };
 
 export default function GameView({ id, seed, level, onDone }: { id: NewGameId; seed: string; level: number; onDone: Done }) {

@@ -7,7 +7,7 @@ import { SolLine } from "../parts";
 import { Finish, Hint, pic, Room, type Done } from "./kit";
 
 /* ---------- shared bits ---------- */
-function Stepper({ value, set, min = 0, max = 99, step = 1, label, unit = "" }: { value: number; set: (n: number) => void; min?: number; max?: number; step?: number; label: string; unit?: string }) {
+export function Stepper({ value, set, min = 0, max = 99, step = 1, label, unit = "" }: { value: number; set: (n: number) => void; min?: number; max?: number; step?: number; label: string; unit?: string }) {
   return (
     <div className="pstep" role="group" aria-label={label}>
       <button onClick={() => set(Math.max(min, value - step))} disabled={value <= min} aria-label={`Less ${label}`}>−</button>
@@ -16,13 +16,13 @@ function Stepper({ value, set, min = 0, max = 99, step = 1, label, unit = "" }: 
     </div>
   );
 }
-function Steps({ at, total }: { at: number; total: number }) {
+export function Steps({ at, total }: { at: number; total: number }) {
   return <div className="psteps" aria-label={`Step ${Math.min(at + 1, total)} of ${total}`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < at ? "done" : i === at ? "on" : ""}>Step {i + 1}</i>)}</div>;
 }
-function Facts({ items }: { items: [string, string][] }) {
+export function Facts({ items }: { items: [string, string][] }) {
   return <dl className="pfacts">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
-function Meter({ label, have, need, money }: { label: string; have: number; need: number; money?: boolean }) {
+export function Meter({ label, have, need, money }: { label: string; have: number; need: number; money?: boolean }) {
   const over = money ? have > need : false;
   const ok = money ? have <= need : have >= need;
   return (
@@ -33,7 +33,7 @@ function Meter({ label, have, need, money }: { label: string; have: number; need
     </div>
   );
 }
-const useClues = () => {
+export const useClues = () => {
   const [clues, setClues] = useState(0);
   return [clues, () => setClues((c) => c + 1)] as const;
 };

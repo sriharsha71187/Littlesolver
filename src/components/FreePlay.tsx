@@ -13,7 +13,7 @@ import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, 
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
 
-const ORDER: GalleryId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai"];
+const ORDER: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "memory", "attention"];
 const randomDate = () => new Date(Date.UTC(2026, 0, 1) + Math.floor(Math.random() * 1500) * 86400000).toISOString().slice(0, 10);
 
 export default function FreePlay() {

@@ -10,9 +10,11 @@ import { areaStats, badges, loadResults, overallRank, rankOf, type AreaStats, ty
 export const AREA_IMG: Record<Strand, string> = {
   solve: "light-bulb", estimate: "magnifier", number: "coin", logic: "gear", space: "puzzle",
   memory: "brain", attention: "eagle", world: "globe", ai: "robot",
+  money: "coin", data: "books", fair: "dice", build: "tool", fake: "magnifier",
 };
 export const AREA_ROOM: Record<Strand, string> = {
   solve: "solve", estimate: "warm", number: "core", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai",
+  money: "money", data: "data", fair: "fair", build: "build", fake: "fake",
 };
 
 export default function Skills() {

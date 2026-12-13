@@ -33,8 +33,8 @@ export async function monkey(page: Page, max = 120, seed = 1): Promise<number> {
   reacted.value = false;
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   for (let i = 0; i < max; i++) {
-    if (await finishButton(page).count()) return i;
     if (!reacted.value && (await page.locator("main").innerHTML()) !== start) reacted.value = true;
+    if (await finishButton(page).count()) return i;
     const ranges = page.locator("main input[type=range]:visible");
     if (await ranges.count()) await ranges.first().fill(String(Math.floor(rnd() * 100))).catch(() => {});
     const inputs = page.locator("main input:not([type=checkbox]):not([type=range]):visible");
