@@ -216,7 +216,8 @@ export async function textProblems(page: Page): Promise<string[]> {
       if (rects.length) items.push({ el, text: text.slice(0, 40), rects });
     }
     for (const it of items) {
-      let a: Element | null = it.el.parentElement; let flagged = false;
+      // start at the text's own element: a visually hidden label (1px box, overflow hidden) is skipped there
+      let a: Element | null = it.el; let flagged = false;
       for (; a && !flagged && a !== document.documentElement; a = a.parentElement) {
         const s = getComputedStyle(a);
         if (s.overflowX === "visible" && s.overflowY === "visible") continue;
