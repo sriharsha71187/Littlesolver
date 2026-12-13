@@ -40,7 +40,7 @@ export const REAL_SOLVERS: Record<string, (page: Page, p: any) => Promise<void>>
   async morning(page, p: MorningP) {
     const done: string[] = [];
     const must = p.tasks.filter((t) => t.must);
-    while (done.length < must.length) { const t = must.find((x) => !done.includes(x.id) && (!x.after || done.includes(x.after)))!; done.push(t.id); await page.locator(".rl-tasks li button").nth(p.tasks.indexOf(t)).click(); }
+    while (done.length < must.length) { const t = must.find((x) => !done.includes(x.id) && (!x.after || done.includes(x.after)))!; done.push(t.id); await page.locator(".rl-tasks li button").filter({ has: page.locator("span > b").getByText(t.name, { exact: true }) }).click(); }
     await btn(page, "Check my plan").click();
   },
   async pack(page, p: PackP) {

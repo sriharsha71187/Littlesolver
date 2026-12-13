@@ -33,7 +33,7 @@ test("first visit welcome leads to the front desk", async ({ page }) => {
   await page.locator("input").first().fill("Comet");
   await noOverflow(page, "welcome");
   // pick a badge and age, then carry on until the desk appears
-  for (let i = 0; i < 10 && !(await page.getByText("Front desk").count()); i++) {
+  for (let i = 0; i < 10 && !(await page.locator(".today").count()); i++) {
     const badge = page.locator(".bdg").first(); if (await badge.count() && i === 0) await badge.click();
     const age = page.locator(".ages button").nth(2); if (await age.count() && i === 0) await age.click();
     const next = page.locator(".deck button.go:not([disabled]):visible, button.go:not([disabled]):visible").last();

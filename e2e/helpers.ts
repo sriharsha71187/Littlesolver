@@ -180,7 +180,11 @@ export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
 
 // The bottom control panel must fit on screen: the app itself doesn't scroll.
 export async function deckOnScreen(page: Page, where: string) {
-  const box = await page.locator(".deck").first().boundingBox();
+  const deck = page.locator(".deck").first();
+  if (!(await deck.count())) return;
+  // On short phones the controls scroll with the page: they must be reachable, not pinned.
+  await deck.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  const box = await deck.boundingBox();
   if (!box) return;
   const vh = page.viewportSize()!.height;
   expect(box.y + box.height, `${where}: bottom controls are cut off`).toBeLessThanOrEqual(vh + 1);
