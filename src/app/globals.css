@@ -1430,7 +1430,8 @@ ol.ms-notes li{display:list-item}
 .ms-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .ms-tags i{display:inline-flex;align-items:center;gap:3px;font:600 11px/1 var(--body);font-style:normal;background:var(--paper);border-radius:var(--r-pill);padding:3px 7px 3px 4px;color:var(--ink-2)}
 .ms-tags img{width:14px;height:14px}
-.ms-next{display:flex;flex-direction:column;gap:6px;font:600 14px/1.2 var(--body)}
+.ms-next{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font:600 14px/1.2 var(--body)}
+.ms-listh{display:block;margin:0 0 6px;font:600 14px/1.2 var(--body)}
 .ms-next>span{background:var(--paper);border-radius:12px;padding:8px 10px}
 .ms-next .want{box-shadow:inset 0 0 0 2px var(--gal-deep)}
 .ms-next .got{background:var(--good-soft)}

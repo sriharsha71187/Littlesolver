@@ -178,12 +178,13 @@ export function SuggestGame({ p, onDone }: { p: SuggestP; onDone: Done }) {
         <Finish summary={`It suggested "${p.next[p.target].title}". What you watch steers what you're shown.`} situation="Steered a recommendation app." prompt="How does what you watch change what an app shows you next?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
         <>
-          <div className="ms-next"><b>Could be next:</b>{p.next.map((v, i) => <span key={v.title} className={`${i === p.target ? "want" : ""} ${result === i ? "got" : ""}`}>{v.title}<Tags tags={v.tags} /></span>)}</div>
           <Facts items={[["Topics watched", Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(", ") || "none"]]} />
           {result === p.target ? <SolLine text="The app suggests just the one you wanted." /> : c.say ? <SolLine text={c.say} /> : <Hint situation={`Watched ${on.map((i) => p.watch[i].title).join(", ")}.`} idle="Watching a video adds a point to each of its topics." onClue={c.clue} />}
           <div className="ctl">{result === p.target ? <button className="go grow" onClick={() => c.setOk(true)}>Done</button> : <button className="go grow" onClick={watch} disabled={on.length !== p.n}>Watch them</button>}</div>
         </>
       )}>
+      <div className="ms-next"><b>Could be next:</b>{p.next.map((v, i) => <span key={v.title} className={`${i === p.target ? "want" : ""} ${result === i ? "got" : ""}`}>{v.title}<Tags tags={v.tags} /></span>)}</div>
+      <b className="ms-listh">Pick {p.n} to watch:</b>
       <ul className="rl-tasks">{p.watch.map((v, i) => <li key={v.title}><button className={on.includes(i) ? "on" : ""} aria-pressed={on.includes(i)} disabled={!on.includes(i) && on.length >= p.n} onClick={() => { setOn(toggle(on, i)); setResult(null); c.setSay(""); }}><b className="n">{on.includes(i) ? "▶" : ""}</b><span><b>{v.title}</b><Tags tags={v.tags} /></span></button></li>)}</ul>
     </Room>
   );

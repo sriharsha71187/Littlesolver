@@ -268,7 +268,7 @@ export function PaintGame({ p, onDone }: { p: PaintP; onDone: Done }) {
           <div key={k} className="ms-wall" style={{ gridTemplateColumns: `repeat(${wl.w}, 1fr)` }} aria-label={`Wall ${k + 1}`}>
             {cells.filter((x) => x.k === k).map((x) => {
               const id = `${k}:${x.x}:${x.y}`;
-              return x.hole ? <i key={id} className="hole" aria-hidden /> : <button key={id} className={painted.has(id) ? "on" : ""} disabled={stage !== "paint"} aria-label="square metre" aria-pressed={painted.has(id)} onClick={() => { const s = new Set(painted); if (s.has(id)) s.delete(id); else s.add(id); setPainted(s); c.setSay(""); }} />;
+              return x.hole ? <i key={id} className="hole" aria-hidden /> : <button key={id} className={painted.has(id) ? "on" : ""} disabled={stage !== "paint"} aria-label="square metre" aria-pressed={painted.has(id)} onClick={() => { setPainted((was) => { const s = new Set(was); if (s.has(id)) s.delete(id); else s.add(id); return s; }); c.setSay(""); }} />;
             })}
           </div>
         ))}

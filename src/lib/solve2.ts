@@ -286,7 +286,9 @@ function townmap(r: R, l: number): MapP {
     const roads: [number, number, number][] = [];
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       const dx = Math.abs(places[i].x - places[j].x), dy = Math.abs(places[i].y - places[j].y);
-      if (dx + dy === 1 || (dx === 1 && dy === 1 && r() < 0.35)) roads.push([i, j, int(r, 2, 9)]);
+      // two diagonals across the same square would cross where there's no place: allow one
+      const crosses = dx === 1 && dy === 1 && roads.some(([a, b]) => { const A = places[a], B = places[b]; return Math.abs(A.x - B.x) === 1 && Math.abs(A.y - B.y) === 1 && Math.min(A.x, B.x) === Math.min(places[i].x, places[j].x) && Math.min(A.y, B.y) === Math.min(places[i].y, places[j].y); });
+      if (dx + dy === 1 || (dx === 1 && dy === 1 && !crosses && r() < 0.35)) roads.push([i, j, int(r, 2, 9)]);
     }
     const p = { places, roads } as MapP;
     const via = l >= 4 ? 2 : null;

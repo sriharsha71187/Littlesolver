@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   cash, clubsProblem, dinnerStart, laundryEnd, lemonProfit, ovenOn, seatsProblem, ticketsCost, ticketsCover, waterProblem,
   type BillP, type ClubsP, type DinnerP, type JugsP, type LaundryP, type LemonP, type LostP, type MapP, type PaintP, type RidesP, type RiverP, type SeatsP, type TicketsP, type WaterP,
@@ -97,8 +97,13 @@ export const NEW_SOLVERS: Record<string, (page: Page, p: any) => Promise<void>> 
   },
   async paint(page, p: PaintP) {
     const cells = page.locator(".ms-wall button");
-    // the first tap can land before the page is ready: re-tap any square that didn't take
-    for (let i = 0; i < (await cells.count()); i++) for (let k = 0; k < 5 && (await cells.nth(i).getAttribute("aria-pressed")) !== "true"; k++) { await cells.nth(i).click(); await page.waitForTimeout(k ? 200 : 0); }
+    // wait for every square to be on screen before tapping, then for each to show as painted
+    const n = p.walls.reduce((s, w) => s + w.w * w.h, 0) - p.holeCells.length;
+    await expect(cells).toHaveCount(n);
+    for (let i = 0; i < n; i++) {
+      await cells.nth(i).click();
+      await expect(cells.nth(i)).toHaveAttribute("aria-pressed", "true");
+    }
     await btn(page, "Off to the shop").click();
     for (let i = 0; i < p.tins; i++) await btn(page, "Add a tin").click();
     await btn(page, "Pay").click();
