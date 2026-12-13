@@ -24,6 +24,7 @@ test("PWA manifest, icons and service worker are served", async ({ request }) =>
 test("first visit welcome leads to the front desk", async ({ page }) => {
   const errs = watch(page);
   await page.goto("/play");
+  await page.locator("button.push").waitFor();
   await deckOnScreen(page, "welcome doors");
   for (let i = 0; i < 12 && !(await page.locator("input").count()); i++) {
     const btn = page.locator("button.go:visible, button.push:visible").first();

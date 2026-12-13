@@ -181,6 +181,8 @@ export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
 // The bottom control panel must fit on screen: the app itself doesn't scroll.
 export async function deckOnScreen(page: Page, where: string) {
   const deck = page.locator(".deck").first();
+  // Give a slow browser time to render the controls; pages without a control panel (the front desk) skip the check.
+  await deck.waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
   if (!(await deck.count())) return;
   // On short phones the controls scroll with the page: they must be reachable, not pinned.
   await deck.evaluate((el) => el.scrollIntoView({ block: "end" }));
