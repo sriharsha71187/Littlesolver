@@ -6,12 +6,12 @@ import { STORY } from "@/lib/catalog";
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
 // Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
-export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean; shuffle?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
 
 // The button that ends an exhibit: on to the next room, or to the exit after the last one.
 export function NextRoom({ onClick }: { onClick: () => void }) {
-  const { last, free } = useContext(PuzzleCtx);
-  return <button className="go" onClick={onClick}>{free ? "Back to games" : last ? "To the exit" : "Next room"}</button>;
+  const { last, free, shuffle } = useContext(PuzzleCtx);
+  return <button className="go" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "To the exit" : "Next room"}</button>;
 }
 
 export function Speaker() {

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const DONE = /^(Back to games|Next room|To the exit)$/;
+export const DONE = /^(Back to games|Next game|Next room|To the exit)$/;
 export const PROFILE = { name: "Tester", badge: "rocket", since: "2026-12-01", age: 9, levels: { solve: 3, estimate: 3, number: 3, logic: 3, space: 3, memory: 3, attention: 3, world: 3, ai: 2 } };
 
 // Collects uncaught errors and console errors on a page.
