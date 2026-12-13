@@ -93,28 +93,37 @@ function party(r: R, l: number): PartyP {
 /* ---------- Recipe for more people: scaling with ratios ---------- */
 export type RecipeLine = { name: string; img: string; amount: number; unit: string };
 export type RecipeP = Coach & { dish: string; serves: number; cook: number; lines: RecipeLine[] };
+const DISHES: { dish: string; lines: { name: string; img: string; unit: string; step: number; each: number }[] }[] = [
+  // each = roughly how much one person's share needs
+  { dish: "pancakes", lines: [{ name: "Eggs", img: "egg", unit: "", step: 1, each: 0.5 }, { name: "Flour", img: "bread", unit: "g", step: 25, each: 50 }, { name: "Milk", img: "droplet", unit: "ml", step: 50, each: 100 }] },
+  { dish: "banana bread", lines: [{ name: "Bananas", img: "banana", unit: "", step: 1, each: 0.75 }, { name: "Flour", img: "bread", unit: "g", step: 25, each: 60 }, { name: "Eggs", img: "egg", unit: "", step: 1, each: 0.5 }] },
+  { dish: "fruit smoothie", lines: [{ name: "Bananas", img: "banana", unit: "", step: 1, each: 1 }, { name: "Milk", img: "droplet", unit: "ml", step: 50, each: 150 }, { name: "Apples", img: "apple", unit: "", step: 1, each: 0.5 }] },
+];
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 function recipe(r: R, l: number): RecipeP {
-  // Only pairs where every amount stays a whole number.
   const pairs: [number, number][][] = [
     [[2, 4], [2, 6], [3, 6]],
     [[2, 6], [2, 8], [3, 9], [4, 8]],
-    [[4, 6], [2, 3], [4, 12]],
-    [[4, 6], [4, 10], [2, 5], [6, 9]],
-    [[4, 2], [4, 10], [6, 9], [4, 6], [2, 5]],
+    [[4, 6], [2, 3], [4, 12], [6, 9]],
+    [[4, 6], [4, 10], [2, 5], [6, 9], [6, 4]],
+    [[4, 10], [6, 9], [6, 4], [8, 12], [10, 4]],
   ];
   const [serves, cook] = pick(r, pairs[l - 1]);
-  const dish = pick(r, ["pancakes", "banana bread", "fruit smoothie"]);
-  const per = (amount: number) => amount / serves; // amount for one person
-  const pool: RecipeLine[] = [
-    { name: "Eggs", img: "egg", amount: serves, unit: "" },
-    { name: "Flour", img: "bread", amount: 50 * serves, unit: "g" },
-    { name: "Milk", img: "droplet", amount: 100 * serves, unit: "ml" },
-    { name: "Bananas", img: "banana", amount: serves, unit: "" },
-    { name: "Apples", img: "apple", amount: 2 * serves, unit: "" },
-  ];
-  const lines = shuffle(r, pool).slice(0, l <= 2 ? 2 : 3).map((x) => ({ ...x, amount: Math.round(per(x.amount) * serves) }));
-  return { dish, serves, cook, lines, ...coach(`Recipe for ${serves} people, cooking for ${cook}: scale every ingredient.`,
-    [`How much is needed for just 1 person?`, `Then make it for ${cook}. Every ingredient changes in the same way.`, cook < serves ? "Fewer people means less of everything." : "Half of an amount is a good stepping stone."],
+  const D = pick(r, DISHES);
+  // Every new amount must be a whole number. At levels 1-2 the amount for one person is whole too;
+  // from level 3 it isn't (6 eggs for 4 people), so you have to think in groups, not just "per person".
+  const q = l <= 2 ? serves : serves / gcd(serves, cook);
+  let lines: RecipeLine[] = [];
+  for (let tries = 0; tries < 50; tries++) {
+    lines = shuffle(r, D.lines).slice(0, l <= 2 ? 2 : 3).map((x) => {
+      const unit = q * x.step;
+      const amount = Math.max(unit, Math.round((x.each * serves) / unit) * unit + (l >= 3 ? pick(r, [0, unit]) : 0));
+      return { name: x.name, img: x.img, amount, unit: x.unit };
+    });
+    if (l <= 2 || q === 1 || q === serves || lines.some((x) => x.amount % serves !== 0)) break;
+  }
+  return { dish: D.dish, serves, cook, lines, ...coach(`Recipe for ${serves} people, cooking for ${cook}: scale every ingredient.`,
+    [l <= 2 ? "How much is needed for just 1 person?" : `What's a group size that goes into both ${serves} and ${cook}? How much does that group need?`, `Then make it for ${cook}. Every ingredient changes in the same way.`, cook < serves ? "Fewer people means less of everything." : "Half of an amount is a good stepping stone."],
     "How did you work out the new amounts?", lines.map((x) => (x.amount * cook) / serves)) };
 }
 

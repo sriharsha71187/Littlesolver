@@ -28,7 +28,7 @@ test("shuffle plays games back to back and counts the run", async ({ page }) => 
     await expect(finishButton(page)).toHaveText("Next game");
     await finishButton(page).click();
     solved++;
-    await expect(page.locator(".run-count")).toHaveText(`Shuffle · ${solved} done`);
+    await expect(page.locator(".run-count")).toHaveText(new RegExp(`^Shuffle · ${solved} done\\s*level \\d of 5$`));
   }
   expect(new Set(seen).size, "shuffle bag repeated a game before using the others").toBe(Math.min(seen.length, SOLVE.length));
   await page.getByRole("button", { name: "Stop", exact: true }).click();

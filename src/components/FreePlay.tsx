@@ -1,16 +1,17 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 // Free play: any game, any time, with a fresh puzzle each round. It never touches today's
-// visit, the streak or the levels; puzzles are pitched at the child's current level.
+// visit or the streak. Puzzles are pitched at the child's current level, and results move that
+// level the same way a visit does, so free play gets harder as the child gets better.
 // Shuffle plays games back to back, picked at random, until the child stops: no trip back
 // to the list between games. A shuffle bag means no game repeats until all have come up.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buildDay, GALLERY_STRAND, STRAND_NAMES, startLevels, type Day, type GalleryId, type Levels } from "@/lib/daily";
+import { buildDay, GALLERY_STRAND, nextLevels, STRAND_NAMES, startLevels, type Day, type GalleryId, type Levels } from "@/lib/daily";
 import { GAMES, type GameInfo } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
 import GameView from "./games";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, saveProfile } from "@/lib/profile";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
@@ -35,23 +36,23 @@ export default function FreePlay() {
   }, []);
   if (!levels) return <main className="app" />;
 
-  function start(g: GameInfo) {
+  function start(g: GameInfo, lv: Levels = levels!) {
     const date = randomDate();
     setGame(g);
-    setDay(buildDay(date, levels!, { [g.room]: g.id }));
+    setDay(buildDay(date, lv, { [g.room]: g.id }));
     setSeed(`free:${date}:${round}`);
     setRound((r) => r + 1);
   }
   const back = () => { setGame(null); setDay(null); };
   // Takes the next game from the bag, refilling it (without repeating the game just played).
-  function draw(r: Run, after?: string): Run {
+  function draw(r: Run, after?: string, lv?: Levels): Run {
     let bag = r.bag;
     if (!bag.length) {
       bag = shuffled(pool(r.room).map((x) => x.id));
       if (bag.length > 1 && bag[0] === after) bag.push(bag.shift()!);
     }
     const [id, ...rest] = bag;
-    start(GAMES.find((x) => x.id === id)!);
+    start(GAMES.find((x) => x.id === id)!, lv);
     return { ...r, bag: rest };
   }
   function shuffle(room: GalleryId | null) {
@@ -103,7 +104,11 @@ export default function FreePlay() {
   const g = game.room;
   const done = (r: { good: boolean; clues: number }) => {
     recordResult({ game: game.id, area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]], free: true });
-    if (run) setRun(draw({ ...run, played: run.played + 1, solved: run.solved + (r.good ? 1 : 0) }, game.id));
+    const next = nextLevels(levels, { strand: GALLERY_STRAND[g], clues: r.clues, good: r.good });
+    setLevels(next);
+    const prof = loadProfile();
+    if (prof) saveProfile({ ...prof, levels: next });
+    if (run) setRun(draw({ ...run, played: run.played + 1, solved: run.solved + (r.good ? 1 : 0) }, game.id, next));
     else back();
   };
   return (
@@ -113,11 +118,11 @@ export default function FreePlay() {
           <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>
             {run ? <>
               <button className="back" onClick={() => stop()}>Stop</button>
-              <small className="run-count" aria-live="polite">Shuffle · {run.played === 0 ? "first game" : `${run.played} done`}</small>
+              <small className="run-count" aria-live="polite">Shuffle · {run.played === 0 ? "first game" : `${run.played} done`}<br />level {levels[GALLERY_STRAND[g]]} of 5</small>
               <button className="back" onClick={() => setRun(draw(run, game.id))}>Skip</button>
             </> : <>
               <button className="back" onClick={back}>All games</button>
-              <small style={{ font: "600 14px/1.2 var(--body)", color: "var(--muted)" }}>Free play</small>
+              <small style={{ font: "600 14px/1.2 var(--body)", color: "var(--muted)" }}>Free play · level {levels[GALLERY_STRAND[g]]} of 5</small>
               <button className="back" onClick={() => start(game)}>New puzzle</button>
             </>}
           </div>

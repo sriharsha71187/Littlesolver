@@ -688,22 +688,30 @@ export function SourceGame({ p, onDone }: { p: SourceP; onDone: Done }) {
   const done = marks.length === p.rounds.length && stage !== "show";
   function tap(i: number) {
     if (stage === "best") setBest(i);
-    else if (stage === "worst" && i !== best) { setWorst(i); setMarks([...marks, best === R.best && i === R.worst]); }
+    else if (stage === "worst" && i !== best) { setWorst(i); setMarks([...marks, R.best.includes(best!) && R.worst.includes(i)]); }
   }
+  const list = (ks: number[]) => ks.map((k) => R.sources[k]).join(" or ");
+  const verdict = () => {
+    const b = best !== null && R.best.includes(best), w = worst !== null && R.worst.includes(worst);
+    const head = b && w ? "Good thinking." : b || w ? "Half right." : "Not quite.";
+    const fix = [!b && `Best to check: ${list(R.best)}.`, !w && `Trust least: ${list(R.worst)}.`].filter(Boolean).join(" ");
+    return `${head} ${fix ? `${fix} ` : ""}${R.why}`;
+  };
   function next() { setBest(null); setWorst(null); if (at < p.rounds.length - 1) setAt(at + 1); }
   return (
     <Room top title="Who would know?" line={done ? "All checked." : `${R.question} ${stage === "best" ? "Tap the BEST place to check." : stage === "worst" ? "Now tap the one to trust LEAST." : ""}`}
       deck={done ? (
         <Finish summary={`${marks.filter(Boolean).length} of ${p.rounds.length} questions sorted right.`} situation="Chose trustworthy sources." prompt="How do you decide whether to trust a source?" good={marks.filter(Boolean).length >= p.rounds.length - 1 && clues < 2} clues={clues} onDone={onDone} />
       ) : stage === "show" ? (
-        <><SolLine text={`${marks[marks.length - 1] ? "Good thinking." : "Not quite."} ${R.why}`} /><div className="ctl"><button className="go grow" onClick={next}>Next question</button></div></>
+        <><SolLine text={verdict()} /><div className="ctl"><button className="go grow" onClick={next}>Next question</button></div></>
       ) : (
         <><Marks marks={marks} total={p.rounds.length} label={(i) => `Question ${i + 1}`} /><Hint situation={`Question: ${R.question}; sources: ${R.sources.join("; ")}`} idle="Who would actually know?" onClue={clue} /></>
       )}>
       <ul className="rl-sources">
         {R.sources.map((s, i) => (
-          <li key={s}><button onClick={() => tap(i)} disabled={stage === "show"} className={`${best === i ? "best" : ""} ${worst === i ? "worst" : ""} ${stage === "show" && i === R.best ? "key-best" : ""} ${stage === "show" && i === R.worst ? "key-worst" : ""}`}>
-            {s}{best === i && <em>Best</em>}{worst === i && <em>Least</em>}
+          <li key={s}><button onClick={() => tap(i)} disabled={stage === "show"} className={`${best === i ? "best" : ""} ${worst === i ? "worst" : ""} ${stage === "show" && R.best.includes(i) ? "key-best" : ""} ${stage === "show" && R.worst.includes(i) ? "key-worst" : ""}`}>
+            <span>{s}{stage === "show" && (R.best.includes(i) ? <small>Good place to check</small> : R.worst.includes(i) ? <small>Don&apos;t trust</small> : null)}</span>
+            {best === i && <em>You: best</em>}{worst === i && <em>You: least</em>}
           </button></li>
         ))}
       </ul>
