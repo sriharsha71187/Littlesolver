@@ -268,7 +268,8 @@ function morning(r: R, l: number): MorningP {
     { id: "read", name: "Read a comic", img: "books", min: 10, must: false },
   ];
   const keep = ["up", "wash", "dress", "eat", "teeth", "bag", "shoes"].slice(0, [4, 5, 6, 7, 7][l - 1]).concat(l >= 3 ? ["pet"] : [], ["game", "read"].slice(0, l >= 2 ? 2 : 1));
-  const tasks = shuffle(r, all.filter((t) => keep.includes(t.id)).map((t) => ({ ...t, after: t.after && keep.includes(t.after) ? t.after : undefined })));
+  // Nothing happens before you get up.
+  const tasks = shuffle(r, all.filter((t) => keep.includes(t.id)).map((t) => ({ ...t, after: t.after && keep.includes(t.after) ? t.after : t.id === "up" ? undefined : "up" })));
   const need = tasks.filter((t) => t.must).reduce((s, t) => s + t.min, 0);
   const spare = [20, 15, 10, 10, 5][l - 1];
   const start = 7 * 60 + pick(r, [0, 15, 30]);
@@ -318,8 +319,11 @@ function pack(r: R, l: number): PackP {
 export type PlaneP = Coach & { target: number; band: number; tests: number; vars: ("wing" | "clips" | "nose")[]; best: { wing: number; clips: number; nose: number } };
 function plane(r: R, l: number): PlaneP {
   const vars: PlaneP["vars"] = l >= 3 ? ["wing", "clips", "nose"] : ["wing", "clips"];
-  const best = { wing: int(r, 0, 2), clips: int(r, 0, 3), nose: l >= 3 ? int(r, 0, 1) : 0 };
-  return { target: int(r, 6, 9), band: [3, 2, 2, 1, 1][l - 1], tests: [8, 7, 6, 6, 5][l - 1], vars, best,
+  const band = [3, 2, 2, 1, 1][l - 1];
+  // The plane starts with medium wings, no clips and a pointy nose; make sure that first test misses.
+  let best = { wing: 1, clips: 0, nose: 0 };
+  while (Math.abs(best.wing - 1) * 2 + best.clips * 1.5 + best.nose * 2 <= band + 1) best = { wing: int(r, 0, 2), clips: int(r, 0, 3), nose: l >= 3 ? int(r, 0, 1) : 0 };
+  return { target: int(r, 6, 9), band, tests: [8, 7, 6, 6, 5][l - 1], vars, best,
     ...coach("Change a paper plane's wings, paper clips and nose fold, then test how far it flies.",
       ["Change just one thing between tests, so you know what made the difference.", "If it dives, it's too heavy at the front. If it stalls and drops, add a little weight.", "Bigger wings glide longer but wobble if there's no weight to steady them."],
       "Which change made the biggest difference, and how do you know?") };
@@ -371,7 +375,7 @@ const POSTS: { level: number; who: string; bits: [string, boolean, string][] }[]
   { level: 2, who: "unknown_user_8812", bits: [["Scientists say chocolate makes you fly", true, "Which scientists? No names, and it's impossible."], ["Share before they delete this!", true, "Pressure to share fast."], ["Photo of a smiling kid", false, "A photo alone doesn't prove anything either way."]] },
   { level: 3, who: "News for Kids", bits: [["Local school wins science prize", false, "Plain headline, no shouting."], ["Says who: the school's head teacher", false, "Names a real source you could check."], ["Posted 5 years ago", true, "Old news shared as if it's new."]] },
   { level: 3, who: "BestHealthTips", bits: [["Drink only juice for a week to get smarter", true, "A big health claim with no doctor or study behind it."], ["Thousands of likes", true, "Lots of likes doesn't make it true."], ["Written by 'a friend of a nurse'", true, "Second-hand source you can't check."]] },
-  { level: 4, who: "City Zoo (blue tick)", bits: [["Baby giraffe born at the zoo", false, "Comes from the zoo itself."], ["Photo of a giraffe in snow, 'taken today'", true, "It's summer. The photo may be old or from somewhere else."], ["Visit times on our website", false, "Points you to a place to check."]] },
+  { level: 4, who: "City Zoo (blue tick)", bits: [["Baby giraffe born at the zoo", false, "Comes from the zoo itself."], ["Photo of a giraffe in deep snow, 'taken today', posted in July", true, "Snow in July? The photo is probably old or from somewhere else."], ["Visit times on our website", false, "Points you to a place to check."]] },
   { level: 5, who: "Daily_Facts_Official", bits: [["Sharks are older than trees", false, "Surprising, but true and checkable."], ["Account made last week", true, "Brand-new accounts with 'official' names can be fakes."], ["'Official' in the name", true, "Anyone can type 'official'. Look for the real source."], ["Links to a museum page", false, "A link to a trusted place you can check."]] },
 ];
 function flags(r: R, l: number): FlagsP {
@@ -383,24 +387,37 @@ function flags(r: R, l: number): FlagsP {
 }
 
 // Who would know? For each question, pick the best place to check and the one to trust least.
-export type SourceP = Coach & { rounds: { question: string; sources: string[]; best: number; worst: number; why: string }[] };
-const SOURCES = [
-  { q: "How many legs does a spider have?", s: ["A nature encyclopedia", "A comment under a video", "A zoo's website", "Your friend's guess"], best: [0, 2], worst: [1, 3], why: "Experts who study animals, like an encyclopedia or a zoo, know best. A random comment could say anything." },
-  { q: "Is the swimming pool open on Sunday?", s: ["The pool's own website", "A post from last year", "Someone at school who 'thinks so'", "A map app's opening times"], best: [0], worst: [1, 2], why: "The pool itself knows its hours. Old posts and guesses can be wrong." },
-  { q: "Will it rain tomorrow?", s: ["The weather service", "A fortune-telling game", "A cloud you see today", "A TV weather report"], best: [0, 3], worst: [1], why: "Weather forecasters use real data. A game is just chance." },
-  { q: "Is this medicine safe for kids?", s: ["Your doctor or pharmacist", "An advert for the medicine", "A chatbot", "The label and a grown-up"], best: [0], worst: [1], why: "A doctor knows you and the medicine. Adverts want to sell. A chatbot can be wrong, so check with a grown-up." },
-  { q: "Who won yesterday's big football match?", s: ["A sports news site", "A fan's post with lots of emojis", "The league's own website", "A video titled 'SHOCKING RESULT'"], best: [2, 0], worst: [3, 1], why: "The league and real news report results. Clickbait titles want clicks, not facts." },
+// Some questions have two good sources or two bad ones: any of them counts.
+export type SourceP = Coach & { rounds: { question: string; sources: string[]; best: number[]; worst: number[]; why: string }[] };
+// level: 1 = plain experts vs plain guesses; 3 = sellers and old posts; 5 = paid promoters, look-alike "official" pages, screenshots.
+const SOURCES: { level: number; q: string; s: string[]; best: number[]; worst: number[]; why: string }[] = [
+  { level: 1, q: "How many legs does a spider have?", s: ["A nature encyclopedia", "A comment under a video", "A zoo's website", "Your friend's guess"], best: [0, 2], worst: [1, 3], why: "People who study animals, like an encyclopedia or a zoo, know best. A comment or a guess could say anything." },
+  { level: 1, q: "Will it rain tomorrow?", s: ["The weather service", "A fortune-telling game", "A cloud you see today", "A TV weather report"], best: [0, 3], worst: [1], why: "Weather forecasters use real data. A game is just chance. One cloud today can't tell you about tomorrow." },
+  { level: 2, q: "Is the swimming pool open on Sunday?", s: ["The pool's own website", "A post from last year", "Someone at school who 'thinks so'", "A map app's opening times"], best: [0], worst: [1, 2], why: "The pool itself knows its hours. A map app is often right but can be out of date. Old posts and guesses can be wrong." },
+  { level: 2, q: "When was your school built?", s: ["The school office", "The town's history museum", "An older kid's guess", "A one-star review on a map"], best: [0, 1], worst: [2, 3], why: "The school and the museum keep records. A guess or a grumpy review isn't a record." },
+  { level: 3, q: "Is this medicine safe for kids?", s: ["Your doctor or pharmacist", "An advert for the medicine", "A chatbot", "The label, read with a grown-up"], best: [0, 3], worst: [1], why: "A doctor knows you, and the label must say who it's for. Adverts want to sell. A chatbot can be wrong." },
+  { level: 3, q: "Who won yesterday's big football match?", s: ["A sports news site", "A fan's post with lots of emojis", "The league's own website", "A video titled 'SHOCKING RESULT'"], best: [0, 2], worst: [3, 1], why: "The league and real news report results. Clickbait titles want clicks, not facts." },
+  { level: 3, q: "Is this new cereal healthy?", s: ["The nutrition label on the box", "The cereal's TV advert", "A food scientist's article", "A poster of the cartoon mascot"], best: [0, 2], worst: [1, 3], why: "The label has to list what's inside, and a scientist isn't selling it. Adverts and mascots are there to sell." },
+  { level: 4, q: "Is this new video game OK for an 8-year-old?", s: ["The age rating on the box", "The game company's advert", "A parents' guide that reviews games", "A streamer paid to play it"], best: [0, 2], worst: [1, 3], why: "Ratings and independent reviews have nothing to sell. The company and a paid streamer want you to buy it." },
+  { level: 4, q: "How tall is Mount Everest?", s: ["An atlas", "A travel blogger who 'thinks it's about 5 km'", "A university geography page", "A meme with a mountain photo"], best: [0, 2], worst: [3, 1], why: "Atlases and universities use measurements. Memes and rough guesses don't." },
+  { level: 5, q: "Did a famous singer really say this quote?", s: ["A screenshot in a group chat", "A news video of the singer saying it", "The singer's own verified account", "A fan page with no link"], best: [1, 2], worst: [0, 3], why: "Screenshots are easy to fake, and a fan page with no link can't be checked. Video from news, or the singer's own account, can." },
+  { level: 5, q: "Is it safe to eat a mushroom you found in the park?", s: ["A mushroom expert at the nature centre", "A photo-matching app", "A friend who picks mushrooms sometimes", "A forum post saying 'looks fine'"], best: [0], worst: [3], why: "Mistakes can make you very ill. Only an expert looking at it in person should say. Apps and friends can get it wrong, and a stranger online can't even see it." },
+  { level: 5, q: "Is the bank really asking you to change your password?", s: ["An email with the bank's logo and a link", "Calling the number on the back of the bank card", "Logging in on the bank's app yourself", "A text that says 'urgent, reply now'"], best: [1, 2], worst: [3, 0], why: "Logos are easy to copy. Go to the bank by a way you already trust, never through the link or reply in the message." },
 ];
 function source(r: R, l: number): SourceP {
-  const rounds = shuffle(r, SOURCES).slice(0, l <= 2 ? 2 : 3).map((x) => {
-    const order = shuffle(r, x.s.map((_, i) => i)).slice(0, l <= 1 ? 3 : 4);
-    if (!order.includes(x.best[0])) order[0] = x.best[0];
-    if (!order.some((i) => x.worst.includes(i))) order[order.length - 1] = x.worst[0];
+  // Easier rounds come from the child's level and the one below it; the top levels mix in the trickiest questions.
+  const pool = SOURCES.filter((x) => x.level <= l && x.level >= l - 2);
+  const rounds = shuffle(r, pool).slice(0, l <= 2 ? 2 : 3).map((x) => {
+    // Always one good and one bad source on screen; the rest are drawn from what's left.
+    const b = pick(r, x.best), w = pick(r, x.worst);
+    const rest = shuffle(r, x.s.map((_, i) => i).filter((i) => i !== b && i !== w));
+    const order = shuffle(r, [b, w, ...rest].slice(0, l <= 1 ? 3 : 4));
     const sources = order.map((i) => x.s[i]);
-    return { question: x.q, sources, best: order.findIndex((i) => x.best.includes(i)), worst: order.findIndex((i) => x.worst.includes(i)), why: x.why };
+    const at = (set: number[]) => order.map((i, k) => (set.includes(i) ? k : -1)).filter((k) => k >= 0);
+    return { question: x.q, sources, best: at(x.best), worst: at(x.worst), why: x.why };
   });
   return { rounds, ...coach("Pick the most trustworthy source for each question, and the one to trust least.",
-    ["Who would actually know the answer?", "Is the source trying to sell, scare or get clicks?", "Is it up to date?"],
+    ["Who would actually know the answer?", "Is the source trying to sell, scare or get clicks?", "Is it up to date? Could it be faked?"],
     "How do you decide whether to trust a source?") };
 }
 
@@ -457,7 +474,9 @@ const JOBS = [
 function breakdown(r: R, l: number): BreakP {
   const j = pick(r, JOBS);
   const n = [4, 4, 5, 6, 6][l - 1];
-  const keep = j.steps.filter((s, i) => s[1] || i < n - 1).slice(0, n);
+  // The AI step plus the first n - 1 of the others, so there are always n steps.
+  const others = j.steps.filter((s) => !s[1]);
+  const keep = j.steps.filter((s) => s[1] || others.indexOf(s) < n - 1);
   return { job: j.job, steps: shuffle(r, keep.map(([text, ai, order]) => ({ text, ai, order }))), ...coach(`Order the steps of a project (${j.job}), then pick the one step where AI helps most.`,
     ["What has to happen before anything else can start?", "What's the very last thing you'd do?", "AI is good at ideas and wording. Choices about people, safety and money stay yours."],
     "Why is that the step where AI helps, and not the others?") };

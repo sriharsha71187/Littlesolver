@@ -1,14 +1,15 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 // Free play: any game, any time, with a fresh puzzle each round. It never touches today's
-// visit, the streak or the levels; puzzles are pitched at the child's current level.
+// visit or the streak. Puzzles are pitched at the child's current level, and results move that
+// level the same way a visit does, so free play gets harder as the child gets better.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buildDay, GALLERY_STRAND, STRAND_NAMES, startLevels, type Day, type GalleryId, type Levels } from "@/lib/daily";
+import { buildDay, GALLERY_STRAND, nextLevels, STRAND_NAMES, startLevels, type Day, type GalleryId, type Levels } from "@/lib/daily";
 import { GAMES, type GameInfo } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
 import GameView from "./games";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, saveProfile } from "@/lib/profile";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
 import { recordResult } from "@/lib/stats";
@@ -66,6 +67,10 @@ export default function FreePlay() {
   const g = game.room;
   const done = (r: { good: boolean; clues: number }) => {
     recordResult({ game: game.id, area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]], free: true });
+    const next = nextLevels(levels, { strand: GALLERY_STRAND[g], clues: r.clues, good: r.good });
+    setLevels(next);
+    const prof = loadProfile();
+    if (prof) saveProfile({ ...prof, levels: next });
     back();
   };
   return (
@@ -74,7 +79,7 @@ export default function FreePlay() {
         <div className="scene">
           <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>
             <button className="back" onClick={back}>All games</button>
-            <small style={{ font: "600 14px/1.2 var(--body)", color: "var(--muted)" }}>Free play</small>
+            <small style={{ font: "600 14px/1.2 var(--body)", color: "var(--muted)" }}>Free play · level {levels[GALLERY_STRAND[g]]} of 5</small>
             <button className="back" onClick={() => start(game)}>New puzzle</button>
           </div>
           {isNewGame(game.id) && <GameView id={game.id} seed={seed} level={levels[GALLERY_STRAND[g]]} onDone={done} />}
