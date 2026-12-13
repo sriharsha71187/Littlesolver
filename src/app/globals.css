@@ -785,7 +785,7 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .timer{position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--gal-deep);transform-origin:left;animation:drain linear forwards}
 @keyframes drain{from{scale:1 1}to{scale:0 1}}
 .inks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.inks button{min-height:60px;border:0;border-radius:var(--r-ctl);box-shadow:inset 0 -4px 0 oklch(0% 0 0 / .15)}
+.inks button{position:relative;min-height:60px;border:0;border-radius:var(--r-ctl);box-shadow:inset 0 -4px 0 oklch(0% 0 0 / .15)}
 .inks button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .inks button:disabled{opacity:.45}
 .swcard b{display:grid;justify-items:center;gap:8px;width:130px;padding:18px 0;border-radius:20px;font:700 60px/1 var(--head);color:var(--card);animation:enter 180ms var(--ease) both}
