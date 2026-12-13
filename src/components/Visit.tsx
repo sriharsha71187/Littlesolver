@@ -63,11 +63,15 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
     setDate(t);
     setVisit(visitNumber());
     const prev = loadLog().find((d) => d.date === t);
+    const done = prev && !prev.complete && !prev.lab ? prev.played ?? [] : [];
     if (prev && !prev.complete && !prev.lab) {
       setLog(prev);
-      setPlayed(prev.played ?? []);
+      setPlayed(done);
     } else setLog({ date: t, explained: 0 });
-  }, []);
+    // Start in the next open room: the front desk's button already said which one.
+    const first = buildDay(t, levels).order.find((g) => !done.includes(g));
+    if (first) setScene(first);
+  }, [levels]);
 
   if (!day) return <main className="app" />;
   const order = day.order;
@@ -84,7 +88,7 @@ export default function Visit({ profile, onProfile, onHome }: { profile: Profile
     saveProfile(p);
     onProfile(p);
     setPlayed(nowPlayed);
-    setScene("map");
+    setScene(order.find((x) => !nowPlayed.includes(x)) ?? "exit");
   }
 
   if (scene === "map") {

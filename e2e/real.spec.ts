@@ -24,8 +24,7 @@ for (const [k, id] of Object.keys(REAL_SOLVERS).entries()) {
       await withProfile(page);
       await page.evaluate((lv) => { const p = JSON.parse(localStorage.getItem("littlesolver.profile.v1")!); p.levels = lv; localStorage.setItem("littlesolver.profile.v1", JSON.stringify(p)); }, levels);
       await page.goto("/play");
-      await page.getByRole("button", { name: "Enter" }).click();
-      await page.locator(".room.open").click();
+      await page.getByRole("button", { name: "Start today's visit" }).click();
       if (!isNewGame(id)) throw new Error(id);
       await REAL_SOLVERS[id](page, makeGame(id, `${date}:${id}`, level));
       await expect(finishButton(page), `${id} L${level} on ${date}: not finished`).toBeVisible({ timeout: 3000 });

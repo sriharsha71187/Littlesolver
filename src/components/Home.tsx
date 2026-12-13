@@ -5,15 +5,10 @@ import { GAMES } from "@/lib/catalog";
 import { useEffect, useState } from "react";
 import { buildDay, roomInfo, type Day } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
-import { today } from "@/lib/progress";
+import { loadLog, today } from "@/lib/progress";
 import { areaStats, badges, loadResults, overallRank } from "@/lib/stats";
-import { STRANDS, STRAND_NAMES, type Strand } from "@/lib/daily";
-import { AREA_IMG } from "./Skills";
+import { STRANDS, type Strand } from "@/lib/daily";
 
-const SOUVENIRS = ["magnifier", "glowing-star", "compass", "light-bulb", "puzzle", "books"];
-function galleries(day: Day) {
-  return [...day.order.map((g) => roomInfo(day, g)), { img: "gift", name: "Exit" }];
-}
 
 function untilMidnight() {
   const n = new Date();
@@ -41,92 +36,53 @@ export default function Home({ profile, onEnter, onReset }: { profile: Profile; 
   }, [profile.levels]);
   if (!desk || !day) return <main className="app" />;
 
-  const shelf = Array.from({ length: Math.max(6, desk.souvenirs + 1) }, (_, i) => (i < desk.souvenirs ? SOUVENIRS[i % SOUVENIRS.length] : null)).slice(-6);
+  const played = loadLog().find((d) => d.date === today())?.played ?? [];
+  const rooms = day.order.map((g) => ({ g, ...roomInfo(day, g), done: played.includes(g) }));
+  const next = rooms.findIndex((r) => !r.done);
+  const cta = desk.doneToday ? "Walk through again" : desk.startedToday && next > 0 ? `Continue: room ${next + 1} of 3` : "Start today's visit";
   return (
     <main className="app">
       <div className="scene">
         <div className="desk-h sign">
           <img src={`/exhibits/${profile.badge}.webp`} alt="" />
-          <div><small>Front desk</small><b>Hi, {profile.name}</b></div>
+          <div><small>{date}</small><b>Hi, {profile.name}</b></div>
           <div className="streak" aria-label={`${desk.streak} days in a row`}><b>{desk.streak}</b><small>{desk.streak === 1 ? "day" : "days"} in a row</small></div>
         </div>
         <div className="home terr">
-          <section className={`ticket enter ${desk.doneToday ? "used" : ""}`} aria-label="Today's ticket">
-            <div className="tk-main">
-              <small>Admit one, {date}</small>
-              <h2>Floor {day.floor}<span>{day.floorName}</span></h2>
-              <ul>
-                {galleries(day).map((g, i) => (
-                  <li key={g.name}>
-                    {g.img === "jar" ? <span className="mini-jar" aria-hidden="true" /> : <img src={`/exhibits/${g.img}.webp`} alt="" />}
-                    <span>{i + 1}. {g.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="tk-stub">
-              <b>15</b><small>minutes</small>
-              {desk.doneToday && <em className="punched">Visited</em>}
-            </div>
-          </section>
-
-          {sk && (
-            <Link href="/play/skills" className="card arc-link sk-card">
-              <h3>My skills <span>{overallRank(sk.total).name} · {sk.total} pts</span></h3>
-              <div className="sk-chips">
-                {sk.top.length ? sk.top.map((a) => <span key={a}><img src={`/exhibits/${AREA_IMG[a]}.webp`} alt="" />{STRAND_NAMES[a]}</span>) : <span>Finish a game to earn your first points</span>}
-              </div>
-              <p>{sk.got} of {sk.of} badges earned. See every thinking area.</p>
-            </Link>
-          )}
-
-          <section className="card">
-            <h3>This week</h3>
-            <div className="week-s">
-              {desk.week.map((d) => (
-                <div key={d.date} className={`${d.visited ? "v" : ""} ${d.isToday ? "t" : ""}`}>
-                  <i>{d.visited ? "★" : ""}</i><small>{d.label}</small>
-                </div>
+          <section className={`today enter ${desk.doneToday ? "done" : ""}`} aria-label="Today's visit">
+            <h2>{desk.doneToday ? "All done for today" : "Today's visit"}</h2>
+            <p className="today-sub">{desk.doneToday ? `A new floor opens in ${left}.` : "3 rooms, about 15 minutes. Do them in order."}</p>
+            <ol className="today-rooms">
+              {rooms.map((r, i) => (
+                <li key={r.g} className={r.done ? "done" : i === next ? "next" : ""}>
+                  <i aria-hidden="true">{r.done ? "✓" : i + 1}</i>
+                  {r.img === "jar" ? <span className="mini-jar" aria-hidden="true" /> : <img src={`/exhibits/${r.img}.webp`} alt="" />}
+                  <span><b>{r.name}</b><small>{r.done ? "Done" : r.line}</small></span>
+                </li>
               ))}
-            </div>
-            <p>{desk.streak > 0 ? `Come back tomorrow to make it ${desk.streak + 1}.` : "Finish today's floor to start a streak."}</p>
+            </ol>
+            <button className={`go today-go ${desk.doneToday ? "ghost" : ""}`} onClick={onEnter}>{cta}</button>
           </section>
 
-          <section className="card">
-            <h3>Souvenir shelf <span>{desk.souvenirs} collected</span></h3>
-            <div className="shelf">
-              {shelf.map((s, i) => <div key={i} className={s ? "" : "empty"}>{s && <img src={`/exhibits/${s}.webp`} alt="" />}</div>)}
-            </div>
-            <p>Every visit ends at the gift shop.</p>
-          </section>
-
-          <Link href="/play/games" className="card arc-link">
-            <h3>Play any game <span>{GAMES.length} games</span></h3>
-            <div className="arc-icons" aria-hidden="true">
-              {["gear", "dog", "basket", "brain", "fish", "ice-cube", "robot"].map((i) => <img key={i} src={`/exhibits/${i}.webp`} alt="" />)}
-            </div>
-            <p>Practise any game you like, as often as you like. It won&apos;t change today&apos;s floor.</p>
-          </Link>
+          <div className="home-links">
+            <Link href="/play/games" className="card arc-link">
+              <img src="/exhibits/dice.webp" alt="" />
+              <span><b>Play any game</b><small>{GAMES.length} games, as often as you like</small></span>
+            </Link>
+            {sk && (
+              <Link href="/play/skills" className="card arc-link">
+                <img src="/exhibits/glowing-star.webp" alt="" />
+                <span><b>My skills</b><small>{overallRank(sk.total).name} · {sk.total} points · {sk.got} of {sk.of} badges</small></span>
+              </Link>
+            )}
+          </div>
 
           <div className="desk-links">
-            <Link href="/play/parent">For grown-ups: visitor log</Link>
+            <Link href="/play/parent">For grown-ups</Link>
             <Link href="/play/settings">Settings</Link>
             <Link href="/play/sync">Sync devices</Link>
-            <button onClick={onReset}>Not {profile.name}? New badge</button>
+            <button onClick={onReset}>Not {profile.name}?</button>
           </div>
-        </div>
-        <div className="deck">
-          {desk.doneToday ? (
-            <div className="ctl">
-              <div className="closed grow"><b>Today&apos;s floor is done. New day opens in</b><span>{left}</span></div>
-              <button className="go ghost" onClick={onEnter}>Walk through again</button>
-            </div>
-          ) : (
-            <div className="ctl">
-              <button className="push" onClick={onEnter}>{desk.startedToday ? "Keep going" : "Enter"}</button>
-              <div className="readout"><span>{desk.startedToday ? "You started today's floor. Pick up where you left off." : "Today's floor is open. Three rooms, about 15 minutes."}</span></div>
-            </div>
-          )}
         </div>
       </div>
     </main>

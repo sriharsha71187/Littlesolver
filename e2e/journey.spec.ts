@@ -13,13 +13,10 @@ for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
     await page.clock.setFixedTime(new Date(`${date}T10:00:00`));
     await withProfile(page);
     await page.goto("/play");
-    await page.getByRole("button", { name: "Enter" }).click();
-    await expect(page.locator(".fp")).toBeVisible();
-    await noOverflow(page, "floor plan");
+    await page.getByRole("button", { name: "Start today's visit" }).click();
     const levels = { ...startLevels(PROFILE.age), ...PROFILE.levels } as Levels;
     const day = buildDay(date, levels);
     for (let room = 0; room < 3; room++) {
-      await page.locator(".room.open").click();
       const g = day.order[room], id = day.picks[g];
       const name = GAME[id]?.name ?? id;
       await deckOnScreen(page, name);
@@ -28,13 +25,12 @@ for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
       await expect(finishButton(page), `room ${room + 1} (${name}) couldn't be finished`).toBeVisible({ timeout: 3000 });
       await finishButton(page).click();
     }
-    await page.locator(".room.open").click();
     await expect(page.getByText(/Passport, visit/)).toBeVisible();
     await page.getByRole("button", { name: /gift shop/ }).click();
     await expect(page.getByText(/Souvenir:/)).toBeVisible();
     await page.getByRole("button", { name: "Back to the front desk" }).click();
     await expect(page.locator(".streak b")).toHaveText("1");
-    await expect(page.getByText("Visited")).toBeVisible();
+    await expect(page.getByText("All done for today")).toBeVisible();
     await page.goto("/play/skills");
     await expect(page.locator(".sk-hero p")).toContainText("skill points");
     await noOverflow(page, "skills");

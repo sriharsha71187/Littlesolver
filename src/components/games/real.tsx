@@ -460,7 +460,7 @@ export function MorningGame({ p, onDone }: { p: MorningP; onDone: Done }) {
     setOk(true);
   }
   return (
-    <Room top title="Ready on time" line={`You get up at ${hm(p.start)}. The school bus leaves at ${hm(p.bus)}. Tap jobs in the order you'll do them. Fun jobs only if there's time.`}
+    <Room top title="Ready on time" line={`You get up at ${hm(p.start)}. The school bus leaves at ${hm(p.bus)}. Tap the jobs in the order you'll do them; they line up at the top as your plan. Fun jobs only if there's time.`}
       deck={ok ? (
         <Finish summary={`Ready at ${hm(end)} with ${p.bus - end} minutes to spare.`} situation="Planned a school morning." prompt="How did you decide the order?" good={tries <= 2 && clues < 2} clues={clues} onDone={onDone} />
       ) : (
@@ -471,7 +471,7 @@ export function MorningGame({ p, onDone }: { p: MorningP; onDone: Done }) {
         </>
       )}>
       <ul className="rl-tasks">
-        {p.tasks.map((t) => {
+        {[...plan.map((id) => T[id]), ...p.tasks.filter((t) => !plan.includes(t.id))].map((t) => {
           const k = plan.indexOf(t.id);
           return (
             <li key={t.id}><button onClick={() => add(t.id)} className={k >= 0 ? "on" : ""} aria-pressed={k >= 0}>
@@ -655,7 +655,7 @@ export function FlagsGame({ p, onDone }: { p: FlagsP; onDone: Done }) {
   return (
     <Room top title="Warning signs" line={done ? "Every post checked." : "Tap every part of this post that's a warning sign. Some posts are fine."}
       deck={done ? (
-        <Finish summary={`${score.filter(Boolean).length} of ${p.posts.length} posts read exactly right.`} situation="Spotted warning signs in posts." prompt="What's the first thing you'd check next time?" good={score.filter(Boolean).length >= p.posts.length - 1 && clues < 2} clues={clues} onDone={onDone} />
+        <Finish summary={`${score.filter(Boolean).length} of ${p.posts.length} posts read exactly right. Warning signs to look for: rushing you to share, no real source, old news, and claims that sound too good to be true.`} situation="Spotted warning signs in posts." prompt="What's the first thing you'd check next time?" good={score.filter(Boolean).length >= p.posts.length - 1 && clues < 2} clues={clues} onDone={onDone} />
       ) : checked ? (
         <><SolLine text={score[score.length - 1] ? "Exactly right." : "Have a look at the notes on each part."} /><div className="ctl"><button className="go grow" onClick={next}>Next post</button></div></>
       ) : (
@@ -800,7 +800,7 @@ export function BreakGame({ p, onDone }: { p: BreakP; onDone: Done }) {
         </>
       )}>
       <ul className="rl-tasks">
-        {(stage === "order" ? p.steps : sorted).map((s) => {
+        {(stage === "order" ? [...order.map((i) => p.steps[i]), ...p.steps.filter((_, i) => !order.includes(i))] : sorted).map((s) => {
           const i = p.steps.indexOf(s);
           const k = order.indexOf(i);
           return (

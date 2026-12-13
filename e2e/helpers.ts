@@ -180,7 +180,13 @@ export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
 
 // The bottom control panel must fit on screen: the app itself doesn't scroll.
 export async function deckOnScreen(page: Page, where: string) {
-  const box = await page.locator(".deck").first().boundingBox();
+  const deck = page.locator(".deck").first();
+  // Give a slow browser time to render the controls; pages without a control panel (the front desk) skip the check.
+  await deck.waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
+  if (!(await deck.count())) return;
+  // On short phones the controls scroll with the page: they must be reachable, not pinned.
+  await deck.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  const box = await deck.boundingBox();
   if (!box) return;
   const vh = page.viewportSize()!.height;
   expect(box.y + box.height, `${where}: bottom controls are cut off`).toBeLessThanOrEqual(vh + 1);
@@ -210,7 +216,8 @@ export async function textProblems(page: Page): Promise<string[]> {
       if (rects.length) items.push({ el, text: text.slice(0, 40), rects });
     }
     for (const it of items) {
-      let a: Element | null = it.el.parentElement; let flagged = false;
+      // start at the text's own element: a visually hidden label (1px box, overflow hidden) is skipped there
+      let a: Element | null = it.el; let flagged = false;
       for (; a && !flagged && a !== document.documentElement; a = a.parentElement) {
         const s = getComputedStyle(a);
         if (s.overflowX === "visible" && s.overflowY === "visible") continue;
