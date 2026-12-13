@@ -43,3 +43,7 @@ node_modules
 .next
 .env*.local
 /e2e-results
+
+# Playwright output
+/test-results/
+/playwright-report/
