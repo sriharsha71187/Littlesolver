@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { NEW_SOLVERS } from "./new-solvers";
 import { money, strength, bridgeCost, type BridgeP, type ChangeP, type ChoresP, type JarsP, type MorningP, type PackP, type PromptP, type BreakP, type SpinnerP, type TallyP, type TorchP } from "../src/lib/real";
 
 // Solvers for the real-world games, given the puzzle the page is showing (rebuilt from the same seed).
@@ -70,4 +71,5 @@ export const REAL_SOLVERS: Record<string, (page: Page, p: any) => Promise<void>>
     await btn(page, "Check the order").click();
     await page.locator(".rl-tasks li button").filter({ hasText: p.steps.find((s) => s.ai)!.text }).click();
   },
+  ...NEW_SOLVERS,
 };

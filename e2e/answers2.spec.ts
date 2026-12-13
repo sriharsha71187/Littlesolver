@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { makeGame } from "../src/lib/games";
 import { GAMES } from "../src/lib/catalog";
 import {
-  dinnerStart, jugSteps, laundryEnd, lemonProfit, lostCandidates, riverBest, routeTime, ridesBest, ticketsBest, ticketsCost, ticketsCover, waterBest,
+  dinnerStart, ovenOn, jugSteps, laundryEnd, lemonProfit, lostCandidates, riverBest, routeTime, ridesBest, ticketsBest, ticketsCost, ticketsCover, waterBest,
   type DinnerP, type JugsP, type LaundryP, type LemonP, type LostP, type MapP, type RidesP, type RiverP, type TicketsP, type WaterP, type PaintP,
 } from "../src/lib/solve2";
 import { answersOf, runsOf, suggestion, type NextP, type PixelsP, type SuggestP, type SumsP, type TreeP } from "../src/lib/ai2";
@@ -49,7 +49,10 @@ test("Problem solving: every puzzle has a reachable best answer", () => {
     expect(dist.get(key(p.to, true))).toBe(p.best);
     expect(routeTime(p, [p.from, p.to])).not.toBe(p.best);
   });
-  each("dinner", (p: DinnerP) => p.dishes.forEach((_, i) => expect(dinnerStart(p, i)).toBeGreaterThanOrEqual(p.serve - 240)));
+  each("dinner", (p: DinnerP) => {
+    p.dishes.forEach((_, i) => expect(dinnerStart(p, i)).toBeGreaterThanOrEqual(p.serve - 240));
+    if (p.preheat) expect(ovenOn(p)).toBeGreaterThanOrEqual(p.serve - 240);
+  });
   each("tickets", (p: TicketsP) => {
     expect(Number.isFinite(p.best)).toBe(true);
     expect(ticketsBest(p)).toBe(p.best);
