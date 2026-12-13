@@ -8,7 +8,7 @@ export function SiteNav() {
   return (
     <header className="s-nav sign">
       <div className="s-wrap s-nav-in">
-        <Link href="/" className="s-logo"><span aria-hidden="true">L</span>LittleSolver</Link>
+        <Link href="/" className="s-logo" aria-label="LittleSolver home"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></Link>
         <nav aria-label="Main">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -24,7 +24,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><span aria-hidden="true">L</span>LittleSolver</b><p>A daily 15-minute puzzle museum for kids aged 7 to 14.</p></div>
+        <div><b className="s-logo"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></b><p>A daily 15-minute puzzle museum for kids aged 7 to 14.</p></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
