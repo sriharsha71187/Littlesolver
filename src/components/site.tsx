@@ -61,7 +61,7 @@ export function SiteFooter() {
           <Link href="/privacy">Privacy policy</Link>
           <a href="mailto:saaketafinstock@gmail.com">Contact us</a>
         </nav>
-        <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts.</small>
+        <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking cookies, no accounts.</small>
       </div>
     </footer>
   );
