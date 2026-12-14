@@ -59,6 +59,7 @@ export function SiteFooter() {
           <Link href="/play">Open the museum</Link>
           <Link href="/play/settings">Settings</Link>
           <Link href="/privacy">Privacy policy</Link>
+          <a href="mailto:saaketafinstock@gmail.com">Contact us</a>
         </nav>
         <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts.</small>
       </div>
