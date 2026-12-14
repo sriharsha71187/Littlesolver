@@ -8,6 +8,9 @@ for (const g of GAMES) {
     const errs = watch(page);
     await withProfile(page);
     await page.goto("/play/games");
+    // Web fonts swapping in re-wrap the long list and move the cards; a click mid-shift lands on empty space.
+    await page.locator(".gl-hero").waitFor();
+    await page.evaluate(() => document.fonts.ready);
     await page.getByRole("button", { name: g.name, exact: true }).click();
     await expect(page.locator(".placard h2, .stage h2").first()).toBeVisible();
     await noOverflow(page, g.name);
