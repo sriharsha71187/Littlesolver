@@ -116,7 +116,7 @@ const howlong = (r: R, l: number) => fermiFrom(r, l, HOW_LONG, "How long would i
 /* ===================== Data detective ===================== */
 
 const SURVEYS = [
-  { q: "Favourite fruit", cats: [["Apple", "apple"], ["Banana", "banana"], ["Grapes", "grapes"], ["Lemon", "lemon"], ["Tangerine", "tangerine"], ["Carrot", "carrot"]] },
+  { q: "Favourite fruit", cats: [["Apple", "apple"], ["Banana", "banana"], ["Grapes", "grapes"], ["Lemon", "lemon"], ["Orange", "tangerine"], ["Carrot", "carrot"]] },
   { q: "Favourite pet", cats: [["Dog", "dog"], ["Cat", "cat"], ["Fish", "fish"], ["Rabbit", "rabbit"], ["Bird", "bird"], ["Turtle", "turtle"]] },
   { q: "How we get to school", cats: [["Walk", "compass"], ["Car", "car"], ["Bus", "alarm-clock"], ["Bike", "kite"], ["Scooter", "rocket"], ["Train", "bolt"]] },
 ] as const;

@@ -1084,8 +1084,8 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .rl-plot .bar:not([disabled]){cursor:pointer}
 .rl-plot .bar:not([disabled]):hover i{filter:brightness(1.1)}
 .rl-plot .bar.hot i{background:var(--action)}
-.rl-labels{grid-column:2;display:flex;justify-content:space-around;gap:6px;padding:0 8px}
-.rl-labels span{flex:1;max-width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px/1.2 var(--body);text-align:center}
+.rl-labels{grid-column:2;display:flex;justify-content:space-around;gap:4px;padding:0 4px}
+.rl-labels span{flex:1;min-width:0;max-width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px/1.2 var(--body);text-align:center}
 .rl-labels img{width:26px;height:26px}
 .rl-tally-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:6px 8px}
 .rl-tally-ctl>div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--paper);border-radius:14px;padding:4px 4px 4px 12px}
