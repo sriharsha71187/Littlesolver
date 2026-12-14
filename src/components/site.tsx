@@ -4,7 +4,21 @@ import { Jar } from "./exhibits";
 
 // The signature: every section is a numbered room, labelled like a museum sign.
 
+// Inside the phone apps the marketing pages (how it works, parents, pricing) are left out of the
+// bundle, so the only site page there (the privacy policy) gets a plain bar back to the museum.
+const IN_APP = process.env.NEXT_PUBLIC_APP === "1";
+
 export function SiteNav() {
+  if (IN_APP) {
+    return (
+      <header className="s-nav sign">
+        <div className="s-wrap s-nav-in">
+          <Link href="/play" className="s-logo" aria-label="Back to the museum"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></Link>
+          <Link href="/play" className="s-btn small">Back<span className="long"> to the museum</span></Link>
+        </div>
+      </header>
+    );
+  }
   return (
     <header className="s-nav sign">
       <div className="s-wrap s-nav-in">
@@ -21,6 +35,19 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
+  if (IN_APP) {
+    return (
+      <footer className="s-foot sign">
+        <div className="s-wrap s-foot-in">
+          <nav aria-label="Footer">
+            <Link href="/play">Open the museum</Link>
+            <Link href="/play/settings">Settings</Link>
+          </nav>
+          <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts.</small>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">

@@ -9,6 +9,9 @@ if [ "${CI:-}" != "true" ] && [ "${1:-}" != "--here" ]; then
   echo "Run this on a throwaway checkout (CI does), or pass --here." >&2; exit 1
 fi
 rm -rf src/app/api out .next
+# The marketing pages (and the placeholder pricing) stay on the website only; app stores reject
+# placeholder plans, and the app opens straight on the museum.
+rm -rf src/app/how-it-works src/app/parents src/app/pricing
 # The app opens straight on the front desk, not the website's landing page.
 cat > src/app/page.tsx <<'TSX'
 import App from "@/components/App";

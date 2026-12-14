@@ -4,7 +4,7 @@ import { SiteFooter, SiteNav } from "@/components/site";
 
 export const metadata: Metadata = { title: "Privacy policy, LittleSolver" };
 
-// Plain-language policy. Keep it in step with the Google Play Data safety form.
+// Plain-language policy. Keep it in step with the Google Play Data safety form and the App Store privacy labels.
 export default function Privacy() {
   return (
     <div className="site">
@@ -13,7 +13,7 @@ export default function Privacy() {
         <section className="s-sec">
           <div className="s-wrap policy">
             <h1>Privacy policy</h1>
-            <p className="s-lede">LittleSolver is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads or tracking. Last updated December 12, 2026.</p>
+            <p className="s-lede">LittleSolver is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads or tracking. Last updated December 14, 2026.</p>
 
             <h3>What stays on the device</h3>
             <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, visit days, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>
@@ -29,13 +29,13 @@ export default function Privacy() {
             </ul>
 
             <h3>Hints</h3>
-            <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model to word the hint. The nickname and any other details are never sent, and providers are told not to store or train on it.</p>
+            <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model (through OpenRouter) to word the hint. The nickname, age and any other details are never sent, providers are told not to store or train on it, and we don&apos;t keep it. If the AI is unavailable, a built-in hint is shown instead.</p>
 
             <h3>What we never collect</h3>
             <p>Real names, photos, voice, contact details, location, contacts, advertising IDs or device identifiers beyond a random number that tells your own synced devices apart.</p>
 
             <h3>Parents&apos; rights</h3>
-            <p>You can review the data on the device in the <Link href="/play/parent">visitor log</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at [contact email to be added].</p>
+            <p>You can review the data on the device in the <Link href="/play/parent">visitor log</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at <a href="mailto:saaketafinstock@gmail.com">saaketafinstock@gmail.com</a>.</p>
           </div>
         </section>
       </main>
