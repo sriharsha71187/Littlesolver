@@ -1,25 +1,23 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-// Free play: any game, any time, with a fresh puzzle each round. It never touches today's
-// visit or the streak. Puzzles are pitched at the child's current level, and results move that
+// Free play: any game, any time, with a fresh puzzle each round. It never touches the games for
+// the day or the streak. Puzzles are pitched at the child's current level, and results move that
 // level the same way a visit does, so free play gets harder as the child gets better.
 // Shuffle plays games back to back, picked at random, until the child stops: no trip back
 // to the list between games. A shuffle bag means no game repeats until all have come up.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buildDay, GALLERY_STRAND, nextLevels, STRAND_NAMES, startLevels, type Day, type GalleryId, type Levels } from "@/lib/daily";
+import { GALLERY_STRAND, nextLevels, STRAND_NAMES, startLevels, type GalleryId, type Levels } from "@/lib/daily";
 import { GAMES, type GameInfo } from "@/lib/catalog";
-import { isNewGame } from "@/lib/games";
-import GameView from "./games";
 import { loadProfile, saveProfile } from "@/lib/profile";
 import { AREA_IMG } from "./Skills";
-import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup } from "./exhibits";
 import { PuzzleCtx } from "./parts";
+import PlayGame from "./PlayGame";
 import { recordResult } from "@/lib/stats";
 import { outcome, track } from "@/lib/track";
 
 const ORDER: GalleryId[] = ["solve", "ai", "challenge", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "memory", "attention"];
-// One line per room for the games list: what kind of thinking it is.
+// One line per kind of game for the games list: what kind of thinking it is.
 const BLURB: Record<GalleryId, string> = {
   solve: "Real problems with more than one step: plan, budget, schedule, find the best way.",
   ai: "How AI works, where it slips up, and when to use it (or not).",
@@ -46,7 +44,7 @@ export default function FreePlay() {
   const [levels, setLevels] = useState<Levels | null>(null);
   const [game, setGame] = useState<GameInfo | null>(null);
   const [seed, setSeed] = useState("");
-  const [day, setDay] = useState<Day | null>(null);
+  const [date, setDate] = useState("");
   const [round, setRound] = useState(0);
   const [run, setRun] = useState<Run | null>(null);
   const [last, setLast] = useState<Run | null>(null);
@@ -59,14 +57,14 @@ export default function FreePlay() {
   if (!levels) return <main className="app" />;
 
   function start(g: GameInfo, lv: Levels = levels!) {
-    const date = randomDate();
+    const d = randomDate();
     setGame(g);
-    setDay(buildDay(date, lv, { [g.room]: g.id }));
-    setSeed(`free:${date}:${round}`);
+    setDate(d);
+    setSeed(`free:${d}:${round}`);
     setRound((r) => r + 1);
     track("Game started", { game: g.id, level: lv[GALLERY_STRAND[g.room]] });
   }
-  const back = () => { setGame(null); setDay(null); };
+  const back = () => setGame(null);
   // Takes the next game from the bag, refilling it (without repeating the game just played).
   function draw(r: Run, after?: string, lv?: Levels): Run {
     let bag = r.bag;
@@ -90,31 +88,31 @@ export default function FreePlay() {
     back();
   }
 
-  if (!game || !day) {
+  if (!game) {
     return (
       <main className="app">
         <div className="scene">
           <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr)" }}>
-            <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Desk</Link>
-            <span style={{ font: "700 17px/1.2 var(--head)", textAlign: "right" }}>Play any game</span>
+            <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Home</Link>
+            <span style={{ font: "700 17px/1.2 var(--head)", textAlign: "right" }}>Free play</span>
           </div>
           <div className="gl enter">
             <section className="gl-hero">
               <div>
                 <p className="gl-kicker">Free play</p>
                 <h2>{GAMES.length} games, any time</h2>
-                <p>{last ? `Nice run: ${last.played} ${last.played === 1 ? "game" : "games"}, ${last.solved} solved. Go again?` : "Pick a game for a fresh puzzle at your level, or shuffle to play them back to back. Free play doesn't change today's visit or your streak."}</p>
+                <p>{last ? `Nice run: ${last.played} ${last.played === 1 ? "game" : "games"}, ${last.solved} solved. Go again?` : "Pick a game for a fresh puzzle at your level, or shuffle to play them back to back. Free play doesn't use up your games for the day or change your streak."}</p>
               </div>
               <button className="go" onClick={() => shuffle(null)}>Shuffle all {GAMES.length}</button>
             </section>
-            <nav className={`gl-rooms ${more ? "open" : ""}`} aria-label="Rooms">
-              <button className={only === null ? "on" : ""} aria-pressed={only === null} onClick={() => setOnly(null)}>All rooms<small>{GAMES.length}</small></button>
+            <nav className={`gl-rooms ${more ? "open" : ""}`} aria-label="Kinds of game">
+              <button className={only === null ? "on" : ""} aria-pressed={only === null} onClick={() => setOnly(null)}>All games<small>{GAMES.length}</small></button>
               {ORDER.map((room, i) => (
                 <button key={room} className={`g-${room} ${only === room ? "on" : ""} ${i >= 3 ? "extra" : ""}`} aria-pressed={only === room} onClick={() => setOnly(only === room ? null : room)}>
                   <img src={`/exhibits/${AREA_IMG[GALLERY_STRAND[room]]}.webp`} alt="" />{STRAND_NAMES[GALLERY_STRAND[room]]}<small>{pool(room).length}</small>
                 </button>
               ))}
-              <button className="more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Fewer rooms" : `${ORDER.length - 3} more rooms`}</button>
+              <button className="more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show fewer" : `${ORDER.length - 3} more kinds`}</button>
             </nav>
             {ORDER.filter((room) => only === null || only === room).map((room) => {
               const name = STRAND_NAMES[GALLERY_STRAND[room]], lv = levels[GALLERY_STRAND[room]];
@@ -158,7 +156,7 @@ export default function FreePlay() {
     else back();
   };
   return (
-    <PuzzleCtx.Provider value={{ date: day.date, level: levels[GALLERY_STRAND[g]], room: 1, last: true, free: true, shuffle: !!run, game: game.id, seed }}>
+    <PuzzleCtx.Provider value={{ date, level: levels[GALLERY_STRAND[g]], room: 1, last: true, free: true, shuffle: !!run, game: game.id, seed }}>
       <main className={`app g-${g}`} key={round}>
         <div className="scene">
           <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>
@@ -172,20 +170,7 @@ export default function FreePlay() {
               <button className="back" onClick={() => start(game)}>New puzzle</button>
             </>}
           </div>
-          {isNewGame(game.id) && <GameView id={game.id} seed={seed} level={levels[GALLERY_STRAND[g]]} onDone={done} />}
-          {!isNewGame(game.id) && <>
-          {g === "warm" && <Warmup p={day.warm} date={day.date} onDone={done} />}
-          {g === "core" && day.core.kind === "shares" && <Shares p={day.core} onDone={done} />}
-          {g === "core" && day.core.kind === "balance" && <Balance p={day.core} onDone={done} />}
-          {g === "logic" && day.logic.kind === "rules" && <RuleMachine p={day.logic} onDone={done} />}
-          {g === "logic" && day.logic.kind === "pets" && <PetsGrid p={day.logic} onDone={done} />}
-          {g === "space" && <PackCrate p={day.space} onDone={done} />}
-          {g === "memory" && <RememberPath p={day.memory} onDone={done} />}
-          {g === "attention" && <FindThemAll p={day.attention} onDone={done} />}
-          {g === "world" && <Race p={day.world} onDone={done} />}
-          {g === "ai" && day.ai.kind === "plan" && <PlanBoard p={day.ai} onDone={done} />}
-          {g === "ai" && day.ai.kind === "ask" && <AskItWell p={day.ai} date={day.date} onDone={done} />}
-          </>}
+          <PlayGame game={game} date={date} seed={seed} levels={levels} onDone={done} />
         </div>
       </main>
     </PuzzleCtx.Provider>

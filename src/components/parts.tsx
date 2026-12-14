@@ -5,13 +5,14 @@ import { STORY } from "@/lib/catalog";
 
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
-// Today's date and the child's level for the exhibit on screen, so Sol knows which puzzle it is.
-export const PuzzleCtx = createContext<{ date: string; level: number; room: number; last: boolean; free?: boolean; shuffle?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
+// Today's date and the child's level for the game on screen, so Sol knows which puzzle it is.
+// room is the game's place in the games for the day (1 to of); last is true when no other game is left.
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; of?: number; last: boolean; free?: boolean; shuffle?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
 
-// The button that ends an exhibit: on to the next room, or to the exit after the last one.
+// The button that ends a game: on to the next game, or to the end of the day after the last one.
 export function NextRoom({ onClick }: { onClick: () => void }) {
   const { last, free, shuffle } = useContext(PuzzleCtx);
-  return <button className="go" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "To the exit" : "Next room"}</button>;
+  return <button className="go" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "All done" : "Next game"}</button>;
 }
 
 export function Speaker() {
@@ -31,24 +32,9 @@ export function Handset() {
   );
 }
 
-export function Band({ steps, at, onBack }: { steps: { id: string; mins: number; done: boolean }[]; at: number; onBack: () => void }) {
-  return (
-    <div className="band sign">
-      <button className="back" onClick={onBack} aria-label="Back to the floor plan">Plan</button>
-      <div>
-        <div className="track" aria-hidden="true" style={{ gridTemplateColumns: steps.map((s) => `${s.mins}fr`).join(" ") }}>
-          {steps.map((s, i) => <i key={s.id} className={s.done ? "d" : i === at ? "on" : ""} />)}
-        </div>
-        <small>Room {at + 1} of {steps.length}</small>
-      </div>
-      <div className="mins">{steps.filter((s) => !s.done).reduce((m, s) => m + s.mins, 0)}<small>min left</small></div>
-    </div>
-  );
-}
-
 export function Placard({ title, line }: { no?: string; title: string; line: string }) {
-  const { room, free, game } = useContext(PuzzleCtx);
-  const no = free ? "Free play" : `Exhibit ${room}`;
+  const { room, of, free, game } = useContext(PuzzleCtx);
+  const no = free ? "Free play" : `Game ${room} of ${of ?? 5}`;
   const story = game ? STORY[game] : undefined;
   return (
     <div className="placard">

@@ -1,4 +1,4 @@
-/* Hallmark · v2.0.0 · genre: playful · theme: museum (user's pick) rebuilt on Hum/Dose craft · posture: full-palette, quiet chrome · redesign: full */
+/* Hallmark · v2.0.0 · genre: playful · theme: playful rebuilt on Hum/Dose craft · posture: full-palette, quiet chrome · redesign: full */
 /* critique: v3 replaced terrazzo noise, square boxes, mixed buttons and a dark control slab with one token system, 24px cards, one card-stock button, gallery colour coding and a real desktop grid. */
 
 :root{color-scheme:light;
@@ -12,7 +12,7 @@
   --brass:oklch(80% 0.11 80);--brass-deep:oklch(62% 0.1 75);
   --good:oklch(58% 0.13 155);--good-soft:oklch(93% 0.05 155);--warn:oklch(60% 0.17 30);
   --focus:oklch(50% 0.15 250);
-  /* gallery colours: each room of the museum has its own */
+  /* colours: each kind of game has its own */
   --g-warm:oklch(94% 0.04 55);--g-warm-deep:oklch(62% 0.13 50);
   --g-core:oklch(94% 0.035 235);--g-core-deep:oklch(52% 0.12 245);
   --g-world:oklch(94% 0.045 160);--g-world-deep:oklch(52% 0.11 160);
@@ -114,24 +114,6 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .text textarea:focus{border-color:var(--focus);outline:none}
 
 /* ---------- lobby: the floor plan ---------- */
-.lobby-h{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--rule)}
-.lobby-h small{display:block;font:500 13px/1.3 var(--body);color:var(--muted)}
-.lobby-h .fl{display:block;font:600 30px/1.05 var(--head);letter-spacing:-.01em}
-.fp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(max-content,1fr) minmax(max-content,1fr) auto;gap:12px;margin:16px;min-height:0}
-.fp-here{align-self:center;font:800 14px/1.3 var(--head);padding-left:4px}.fp-here small{display:block;font:400 13px/1.3 var(--body);color:var(--muted)}
-.room.fp-log{justify-content:flex-end;align-items:flex-end;text-align:right;text-decoration:none;min-height:72px}
-.room{position:relative;border:0;border-radius:24px;min-height:0;background:var(--card);background-clip:padding-box;text-align:left;padding:14px;display:flex;flex-direction:column;gap:2px;color:var(--ink);overflow:hidden;box-shadow:none;transition:translate 150ms var(--ease)}
-.room b{font:700 30px/1 var(--head);color:var(--muted)}
-.room span{font:600 17px/1.2 var(--head)}
-.room em{font:500 14px/1.3 var(--body);font-style:normal;color:var(--muted)}
-.room img,.room .obj{position:absolute;right:10px;top:10px;width:34px;height:34px}
-.room.open{background:var(--action);box-shadow:inset 0 -6px 0 var(--action-deep)}
-.room.open b,.room.open em{color:var(--action-ink)}
-.room.open:hover{translate:0 -2px}
-.room.done{background:var(--good-soft)}
-.room.done::after{content:"Visited";position:absolute;right:12px;top:14px;font:600 13px/1 var(--body);color:var(--good);background:var(--card);padding:6px 10px;border-radius:var(--r-pill)}
-.room[aria-disabled=true]:not(.done){background:var(--paper-2)}
-.room[aria-disabled=true]{cursor:default}
 .wh,.wv{display:none}
 
 /* ---------- exhibits ---------- */
@@ -196,16 +178,6 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .unit{font:600 18px/1 var(--body)}
 
 /* ---------- exit ---------- */
-.passport{position:relative;background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
-.passport h3{margin:0 0 12px;font:600 22px/1.1 var(--head)}
-.stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stamp{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 3px var(--action-deep);color:var(--action-deep);display:grid;place-items:center;text-align:center;font:700 15px/1.15 var(--head);padding:14px}
-.stamp:nth-child(1){transform:rotate(-6deg)}.stamp:nth-child(2){transform:rotate(5deg)}.stamp:nth-child(3){transform:rotate(-3deg)}.stamp:nth-child(4){transform:rotate(7deg)}
-.stamp small{display:block;font:500 12px/1.25 var(--body);margin-top:2px}
-.gift{display:flex;align-items:center;gap:14px;border:0;width:100%;background:var(--teal);color:var(--card);padding:12px 16px;text-align:left;border-radius:20px}
-.gift img{width:60px;height:60px;flex:none}
-.gift b{display:block;font:600 18px/1.15 var(--head)}
-.gift span{font:500 14px/1.3 var(--body);opacity:.85}
 .closed{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .closed b{font:600 18px/1.2 var(--head)}
 .closed span{font:700 32px/1 var(--head);color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -354,10 +326,10 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 @media (min-width:900px){
   .app{max-width:none}
   .app>.scene{width:100%}
-  .band,.lobby-h,.desk-h,.band.simple{padding-left:max(24px,calc((100% - 1200px)/2));padding-right:max(24px,calc((100% - 1200px)/2))}
+  .band,.desk-h,.band.simple{padding-left:max(24px,calc((100% - 1200px)/2));padding-right:max(24px,calc((100% - 1200px)/2))}
   /* exhibit and controls side by side */
   .app>.scene:has(>.stage+.deck){display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,440px);grid-template-rows:auto minmax(0,1fr);column-gap:0}
-  .app>.scene:has(>.stage+.deck)>.band,.app>.scene:has(>.stage+.deck)>.lobby-h{grid-column:1/-1}
+  .app>.scene:has(>.stage+.deck)>.band{grid-column:1/-1}
   .app>.scene:has(>.stage+.deck)>.stage{grid-column:1;padding:32px 48px;justify-content:flex-start;justify-content:safe center;align-items:center;gap:24px}
   .app>.scene:has(>.stage+.deck)>.stage>*{width:100%;max-width:620px}
   .app>.scene:has(>.stage+.deck)>.stage>.placard{align-self:center;margin-bottom:0;order:0}
@@ -366,9 +338,6 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
   .jar{height:320px}
   .plinth{margin-bottom:0}
   /* lobby */
-  .fp{flex:0 1 auto;margin:32px auto;width:min(100% - 48px,1200px);gap:20px}
-  .room{padding:20px}.room b{font-size:40px}.room span{font-size:22px}.room em{font-size:16px}
-  .room img,.room .obj{width:104px;height:104px;right:16px;top:auto;bottom:16px}
   /* front desk */
   .home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-content:start;align-content:safe center;padding:32px max(24px,calc((100% - 1200px)/2))}
   .home>.ticket{grid-row:1/3}
@@ -1233,16 +1202,23 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .today{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px 18px 18px;display:flex;flex-direction:column;gap:6px}
 .today h2{margin:0;font:700 26px/1.1 var(--head);letter-spacing:-.01em}
 .today-sub{margin:0 0 8px;font:500 15px/1.4 var(--body);color:var(--muted)}
-.today-rooms{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
-.today-rooms li{display:grid;grid-template-columns:28px 36px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:16px;background:var(--paper)}
-.today-rooms li>i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--head);font-style:normal;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink-2)}
-.today-rooms li img,.today-rooms .mini-jar{width:36px;height:36px}
-.today-rooms li b{display:block;font:600 16px/1.2 var(--body)}
-.today-rooms li small{display:block;font:500 13px/1.3 var(--body);color:var(--muted)}
-.today-rooms li.next{background:color-mix(in oklab,var(--action) 14%,var(--card));box-shadow:inset 0 0 0 2px var(--action)}
-.today-rooms li.next>i{background:var(--action);color:var(--action-ink);box-shadow:none}
-.today-rooms li.done>i{background:var(--good);color:var(--card);box-shadow:none}
-.today-rooms li.done b{color:var(--muted)}
+.today-games{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
+.today-games li{border-radius:16px;background:var(--paper)}
+.today-games li>button,.today-end .today-games li{display:grid;grid-template-columns:40px minmax(0,1fr) 28px;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 10px;border:0;border-radius:16px;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.today-games li>button:hover{background:color-mix(in oklab,var(--action) 8%,transparent)}
+.today-games img{width:40px;height:40px}
+.today-games b{display:block;font:600 16px/1.2 var(--body)}
+.today-games small{display:block;font:500 13px/1.3 var(--body);color:var(--muted)}
+.today-games i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 var(--head);font-style:normal;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink-2)}
+.today-games li.next{background:color-mix(in oklab,var(--action) 14%,var(--card));box-shadow:inset 0 0 0 2px var(--action)}
+.today-games li.next i{background:var(--action);color:var(--action-ink);box-shadow:none}
+.today-games li.done i{background:var(--good);color:var(--card);box-shadow:none}
+.today-games li.done b{color:var(--muted)}
+a.today-go{display:grid;place-items:center;text-decoration:none}
+.today-end{width:100%;max-width:560px;background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px 18px 6px}
+.today-end h2{margin:0;font:700 26px/1.1 var(--head);color:var(--good)}
+.today-end p{margin:6px 0 14px;font:500 15px/1.4 var(--body);color:var(--muted)}
+.today-end .today-games li{cursor:default}
 .today-go{width:100%;font:700 19px/1.1 var(--body)}
 .today.done h2{color:var(--good)}
 .home-links{display:grid;gap:12px}

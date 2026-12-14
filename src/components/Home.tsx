@@ -1,14 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { GAMES } from "@/lib/catalog";
+import { GAME, GAMES } from "@/lib/catalog";
 import { useEffect, useState } from "react";
-import { buildDay, roomInfo, type Day } from "@/lib/daily";
+import { GALLERY_STRAND, STRAND_NAMES, STRANDS, type Strand } from "@/lib/daily";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
-import { loadLog, today } from "@/lib/progress";
+import { loadLog } from "@/lib/progress";
 import { areaStats, badges, loadResults, overallRank } from "@/lib/stats";
-import { STRANDS, type Strand } from "@/lib/daily";
-
 
 function untilMidnight() {
   const n = new Date();
@@ -17,57 +15,63 @@ function untilMidnight() {
   return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`;
 }
 
-// The front desk: today's ticket, the streak, and the souvenir shelf. The child's home screen.
-export default function Home({ profile, onEnter, onReset }: { profile: Profile; onEnter: () => void; onReset: () => void }) {
+// The child's home screen: today's 5 games, the streak, and the way into free play.
+export default function Home({ profile, date, games, onPlay, onReset }: { profile: Profile; date: string; games: string[]; onPlay: (id: string) => void; onReset: () => void }) {
   const [desk, setDesk] = useState<Desk | null>(null);
-  const [date, setDate] = useState("");
+  const [label, setLabel] = useState("");
   const [left, setLeft] = useState("");
-  const [day, setDay] = useState<Day | null>(null);
-  const [sk, setSk] = useState<{ total: number; top: Strand[]; got: number; of: number } | null>(null);
+  const [done, setDone] = useState<string[]>([]);
+  const [sk, setSk] = useState<{ total: number; got: number; of: number } | null>(null);
   useEffect(() => {
     // Dates and local progress are read after mount so the server render stays stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDesk(deskStats());
-    setDate(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
+    setLabel(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
     setLeft(untilMidnight());
-    setDay(buildDay(today(), profile.levels, {}, profile.age >= 10));
+    setDone(loadLog().find((d) => d.date === date)?.games ?? []);
     const res = loadResults(), st = areaStats(res), bs = badges(res);
-    setSk({ total: STRANDS.reduce((n, a) => n + st[a].points, 0), top: [...STRANDS].filter((a) => st[a].points > 0).sort((a, b) => st[b].points - st[a].points).slice(0, 3), got: bs.filter((b) => b.got).length, of: bs.length });
-  }, [profile.levels, profile.age]);
-  if (!desk || !day) return <main className="app" />;
+    setSk({ total: STRANDS.reduce((n, a: Strand) => n + st[a].points, 0), got: bs.filter((b) => b.got).length, of: bs.length });
+  }, [date]);
+  if (!desk) return <main className="app" />;
 
-  const played = loadLog().find((d) => d.date === today())?.played ?? [];
-  const rooms = day.order.map((g) => ({ g, ...roomInfo(day, g), done: played.includes(g) }));
-  const next = rooms.findIndex((r) => !r.done);
-  const cta = desk.doneToday ? "Walk through again" : desk.startedToday && next > 0 ? `Continue: room ${next + 1} of 3` : "Start today's visit";
+  const next = games.find((g) => !done.includes(g));
+  const all = !next;
+  const cta = done.length ? `Keep going: ${done.length} of ${games.length} done` : "Play";
   return (
     <main className="app">
       <div className="scene">
         <div className="desk-h sign">
           <img src={`/exhibits/${profile.badge}.webp`} alt="" />
-          <div><small>{date}</small><b>Hi, {profile.name}</b></div>
+          <div><small>{label}</small><b>Hi, {profile.name}</b></div>
           <div className="streak" aria-label={`${desk.streak} days in a row`}><b>{desk.streak}</b><small>{desk.streak === 1 ? "day" : "days"} in a row</small></div>
         </div>
         <div className="home terr">
-          <section className={`today enter ${desk.doneToday ? "done" : ""}`} aria-label="Today's visit">
-            <h2>{desk.doneToday ? "All done for today" : "Today's visit"}</h2>
-            <p className="today-sub">{desk.doneToday ? `A new floor opens in ${left}.` : "3 rooms, about 15 minutes. Do them in order."}</p>
-            <ol className="today-rooms">
-              {rooms.map((r, i) => (
-                <li key={r.g} className={r.done ? "done" : i === next ? "next" : ""}>
-                  <i aria-hidden="true">{r.done ? "✓" : i + 1}</i>
-                  {r.img === "jar" ? <span className="mini-jar" aria-hidden="true" /> : <img src={`/exhibits/${r.img}.webp`} alt="" />}
-                  <span><b>{r.name}</b><small>{r.done ? "Done" : r.line}</small></span>
-                </li>
-              ))}
+          <section className={`today enter ${all ? "done" : ""}`} aria-label="Today's games">
+            <h2>{all ? "All done for today" : "Today's games"}</h2>
+            <p className="today-sub">{all ? `${games.length} new games in ${left}. Free play is always open.` : `${games.length} games picked at random, each a different kind of thinking. Play them in any order.`}</p>
+            <ol className="today-games">
+              {games.map((id) => {
+                const g = GAME[id], isDone = done.includes(id);
+                return (
+                  <li key={id} className={isDone ? "done" : id === next ? "next" : ""}>
+                    <button onClick={() => onPlay(id)} aria-label={`${g.name}${isDone ? ", done" : ""}`}>
+                      <img src={`/exhibits/${g.img}.webp`} alt="" />
+                      <span><b>{g.name}</b><small>{STRAND_NAMES[GALLERY_STRAND[g.room]]}</small></span>
+                      <i aria-hidden="true">{isDone ? "✓" : "›"}</i>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
-            <button className={`go today-go ${desk.doneToday ? "ghost" : ""}`} onClick={onEnter}>{cta}</button>
+            {all
+              ? <Link className="go today-go ghost" href="/play/games">Play more games</Link>
+              : <button className="go today-go" onClick={() => onPlay(next)}>{cta}</button>}
           </section>
 
           <div className="home-links">
             <Link href="/play/games" className="card arc-link">
               <img src="/exhibits/dice.webp" alt="" />
-              <span><b>Play any game</b><small>{GAMES.length} games, as often as you like</small></span>
+              <span><b>Free play</b><small>All {GAMES.length} games, as often as you like</small></span>
             </Link>
             {sk && (
               <Link href="/play/skills" className="card arc-link">

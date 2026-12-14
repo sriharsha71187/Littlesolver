@@ -1,9 +1,9 @@
-// The daily floor: which exhibits are open today and their numbers.
-// Same date -> same kinds of exhibit for every child (families can compare notes),
+// Games for the day, and the puzzles inside each game.
+// Same date -> same games for every child (families can compare notes),
 // while the numbers are tuned to each child's level in that skill.
 // Pure functions only, so the server (Sol's answer guard) can rebuild any day.
 import { esc, int, num, pick, rng, shuffle, type Coach } from "./rand";
-import { GAME, gameFor } from "./catalog";
+import { GAMES, gameFor, type GameInfo } from "./catalog";
 export { rng };
 
 export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge";
@@ -542,76 +542,34 @@ function ai(date: string, level: number, want?: string): AiPuzzle {
   return kind === "plan" ? plan(date, level) : ask(date, level);
 }
 
-/* ---------- the floor ---------- */
-const FLOORS = ["The North Hall", "The Glass Hall", "The Long Gallery", "The Round Room", "The Garden Wing", "The Clock Tower", "The Map Room", "The Tall Hall", "The Lantern Room"];
-const SOUVENIRS = [
-  { img: "magnifier", name: "The magnifier", line: "You looked closely today." },
-  { img: "glowing-star", name: "The star", line: "Another visit in your passport." },
-  { img: "compass", name: "The compass", line: "You found your own way." },
-  { img: "light-bulb", name: "The light bulb", line: "An idea of yours, in your own words." },
-  { img: "puzzle", name: "The puzzle piece", line: "One more piece of the museum." },
-  { img: "books", name: "The guidebook", line: "You know this floor now." },
-];
-
-// Today's line-up. Problem solving (one real-world problem with several steps) opens every day; the
-// other two rooms are drawn from the eight skill rooms, and the three come in a random order.
-// The skill rooms never repeat from yesterday, so two days in a row always look different. Each day
-// depends on the day before, so the chain is walked forward from a fixed start date (cached).
+/* ---------- games for the day ---------- */
+// Every room of games, one per kind of thinking. Free play groups games by these.
 export const ROOMS: GalleryId[] = ["solve", "money", "warm", "core", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "challenge", "memory", "attention"];
-// Memory and Focus stay in free play but no longer come up in the daily visit: the visit is about
-// real-world thinking, not brain training.
-// Challenge isn't in the skill-room draw either: it joins the visit for older kids (see withChallenge).
-const SKILL_ROOMS = ROOMS.filter((g) => g !== "solve" && g !== "memory" && g !== "attention" && g !== "challenge");
-export const ROOM_MINUTES: Record<GalleryId, number> = { solve: 7, warm: 4, core: 6, logic: 5, space: 5, memory: 4, attention: 3, world: 5, ai: 5, money: 5, data: 5, fair: 5, build: 5, fake: 5, challenge: 6 };
-const LINEUP_START = dayNumber("2026-01-01");
-const skills = new Map<number, GalleryId[]>();
-function skillsFor(n: number): GalleryId[] {
-  if (n <= LINEUP_START) return shuffle(rng(`lineup:${n}`), SKILL_ROOMS).slice(0, 2);
-  const hit = skills.get(n);
-  if (hit) return hit;
-  let prev = skillsFor(LINEUP_START);
-  let from = LINEUP_START + 1;
-  for (let k = n - 1; k > LINEUP_START; k--) { const c = skills.get(k); if (c) { prev = c; from = k + 1; break; } }
-  for (let k = from; k <= n; k++) {
-    prev = shuffle(rng(`lineup:${k}`), SKILL_ROOMS.filter((g) => !prev.includes(g))).slice(0, 2);
-    skills.set(k, prev);
-  }
-  return prev;
-}
-export function lineUp(date: string): GalleryId[] {
+// Games for the day: 5 games picked at random from the whole catalogue, never two of the same kind, so
+// the day mixes different kinds of thinking. Every child sees the same 5 on a given date (families can
+// compare notes); the numbers inside each game are tuned to the child's level.
+// Memory and Focus stay in free play only (the day is about real-world thinking, not brain training),
+// and contest-style Challenge puzzles only come up for kids aged 10 and up.
+export const DAILY_COUNT = 5;
+export function dailyGames(date: string, age: number): string[] {
   const n = dayNumber(date);
-  return shuffle(rng(`order:${n}`), ["solve" as GalleryId, ...skillsFor(n)]);
-}
-// For kids aged 10 and up, every other day the Challenge room takes the place of one skill room.
-export function withChallenge(date: string, order: GalleryId[]) {
-  if (dayNumber(date) % 2) return order;
-  const k = order.findLastIndex((g) => g !== "solve");
-  return order.map((g, i) => (i === k ? "challenge" : g));
+  const ok = (g: GameInfo) => g.room !== "memory" && g.room !== "attention" && (age >= 10 || g.room !== "challenge");
+  const out: string[] = [], kinds = new Set<GalleryId>();
+  for (const g of shuffle(rng(`daily:${n}`), GAMES.filter(ok))) {
+    if (kinds.has(g.room)) continue;
+    kinds.add(g.room);
+    out.push(g.id);
+    if (out.length === DAILY_COUNT) break;
+  }
+  return out;
 }
 export const GALLERY_STRAND: Record<GalleryId, Strand> = { solve: "solve", warm: "estimate", core: "number", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai", money: "money", data: "data", fair: "fair", build: "build", fake: "fake", challenge: "challenge" };
 
-export function roomInfo(day: Day, g: GalleryId): { name: string; img: string; line: string } {
-  const info = GAME[day.picks[g]];
-  if (info?.isNew) return { name: info.name, img: info.img, line: info.line };
-  if (g === "warm") return { name: day.warm.title, img: day.warm.kind === "jar" ? "jar" : "seedling", line: "Estimate it" };
-  if (g === "core") {
-    const c = day.core;
-    return c.kind === "shares" ? { name: "Fair shares", img: c.food === "pizza" ? "pizza" : "cookie", line: "Share it fairly" }
-      : { name: "Level the scale", img: "balance-scale", line: "Balance it" };
-  }
-  if (g === "logic") return day.logic.kind === "rules" ? { name: "The rule machine", img: "gear", line: "Crack the rule" } : { name: "Who has which pet?", img: "dog", line: "Use the clues" };
-  if (g === "space") return { name: "Pack the crate", img: "basket", line: "No gaps allowed" };
-  if (g === "memory") return { name: "Remember the path", img: "brain", line: "Watch, then repeat" };
-  if (g === "attention") return { name: "Find them all", img: "magnifier", line: "Don't miss one" };
-  if (g === "world") return { name: day.world.title, img: day.world.object, line: day.world.doorLine };
-  return day.ai.kind === "plan" ? { name: "Who should do it?", img: "robot", line: "Me, AI or a grown-up?" } : { name: "Ask it well", img: "speech-balloon", line: "Get AI to draw it" };
-}
-
 export type Day = {
-  date: string; floor: number; floorName: string; order: GalleryId[]; picks: Record<GalleryId, string>;
+  date: string; picks: Record<GalleryId, string>;
   solve: Coach; warm: WarmPuzzle; core: CorePuzzle; logic: LogicPuzzle; space: CratePuzzle; memory: MemoryPuzzle; attention: AttentionPuzzle; world: WorldPuzzle; ai: AiPuzzle;
   money: Coach; data: Coach; fair: Coach; build: Coach; fake: Coach; challenge: Coach;
-  souvenir: (typeof SOUVENIRS)[number]; dinner: string;
+  dinner: string;
 };
 
 // Problem solving games are all newer games, so their real clues come from makeGame (see sol.ts).
@@ -624,8 +582,7 @@ export function dayNumber(date: string) {
 }
 
 // force picks the game for a room (free play, and Sol rebuilding the exact puzzle a child sees).
-// challenge: the child is old enough for the Challenge room in their daily visit (10 and up).
-export function buildDay(date: string, levels: Levels, force: Partial<Record<GalleryId, string>> = {}, challenge = false): Day {
+export function buildDay(date: string, levels: Levels, force: Partial<Record<GalleryId, string>> = {}): Day {
   const n = dayNumber(date);
   const picks = Object.fromEntries(ROOMS.map((g) => [g, force[g] ?? gameFor(g, n)])) as Record<GalleryId, string>;
   const c = core(date, levels.number, picks.core);
@@ -633,12 +590,12 @@ export function buildDay(date: string, levels: Levels, force: Partial<Record<Gal
     ? `If ${c.friends} of us share ${c.items} ${c.food}s cut into ${c.slices}, what do we do with the extra slices?`
     : `How many different ways can you make ${c.target} using only ${c.weights.join("s, ")}s?`;
   return {
-    date, floor: (n % 9) + 1, floorName: FLOORS[n % FLOORS.length], order: challenge ? withChallenge(date, lineUp(date)) : lineUp(date), picks,
+    date, picks,
     solve: SOLVE_COACH, warm: warm(date, levels.estimate, picks.warm), core: c, logic: logic(date, levels.logic, picks.logic), space: crate(date, levels.space),
     memory: memory(date, levels.memory), attention: attention(date, levels.attention), world: world(date, levels.world, picks.world), ai: ai(date, levels.ai, picks.ai),
     money: ROOM_COACH("A real choice about money."), data: ROOM_COACH("Reading or making a chart."), fair: ROOM_COACH("Is a game or a share-out fair?"),
     build: ROOM_COACH("Test a build, change one thing, test again."), fake: ROOM_COACH("Is this message or picture real?"), challenge: ROOM_COACH("A contest-style puzzle: try, check, try again."),
-    souvenir: SOUVENIRS[n % SOUVENIRS.length], dinner,
+    dinner,
   };
 }
 

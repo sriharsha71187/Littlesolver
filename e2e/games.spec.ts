@@ -24,7 +24,7 @@ for (const g of GAMES) {
     if (finished) {
       await textFits(page, `${g.name}, finish`);
       await finishButton(page).click();
-      await expect(page.getByText("Play any game")).toBeVisible();
+      await expect(page.locator(".gl-hero")).toBeVisible();
       const n = await page.evaluate(() => JSON.parse(localStorage.getItem("littlesolver.results.v1") || "[]").length);
       expect(n).toBe(1);
     }

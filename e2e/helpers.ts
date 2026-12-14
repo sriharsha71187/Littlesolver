@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const DONE = /^(Back to games|Next game|Next room|To the exit)$/;
+export const DONE = /^(Back to games|Next game|All done)$/;
 export const PROFILE = { name: "Tester", badge: "rocket", since: "2026-12-01", age: 9, levels: { solve: 3, estimate: 3, number: 3, logic: 3, space: 3, memory: 3, attention: 3, world: 3, ai: 2 } };
 
 // Collects uncaught errors and console errors on a page.
@@ -181,7 +181,7 @@ export const SOLVERS: Record<string, (page: Page) => Promise<void>> = {
 // The bottom control panel must fit on screen: the app itself doesn't scroll.
 export async function deckOnScreen(page: Page, where: string) {
   const deck = page.locator(".deck").first();
-  // Give a slow browser time to render the controls; pages without a control panel (the front desk) skip the check.
+  // Give a slow browser time to render the controls; pages without a control panel (the home screen) skip the check.
   await deck.waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
   if (!(await deck.count())) return;
   // On short phones the controls scroll with the page: they must be reachable, not pinned.
