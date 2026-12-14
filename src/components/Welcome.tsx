@@ -6,6 +6,7 @@ import { BADGES, saveProfile, type Profile } from "@/lib/profile";
 import { today } from "@/lib/progress";
 import { readAloud } from "@/lib/sol";
 import { Speaker } from "./parts";
+import { track } from "@/lib/track";
 
 // First visit only: the front doors, a visitor badge, then meeting Sol.
 export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
@@ -100,7 +101,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
           </ol>
         </div>
         <div className="deck">
-          <button className="go" onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); onDone(p); }}>Get my ticket</button>
+          <button className="go" onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); track("Age picked", { age }); onDone(p); }}>Get my ticket</button>
         </div>
       </div>
     </main>
