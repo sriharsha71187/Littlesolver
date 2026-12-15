@@ -38,7 +38,7 @@ export default function Privacy() {
             <p>Real names, photos, voice, contact details, location, contacts, advertising IDs or device identifiers beyond a random number that tells your own synced devices apart.</p>
 
             <h3>Parents&apos; rights</h3>
-            <p>You can review the data on the device on the <Link href="/play/parent">grown-ups&apos; page</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at [contact email to be added].</p>
+            <p>You can review the data on the device on the <Link href="/play/parent">grown-ups&apos; page</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at <a href="mailto:saaketafinstock@gmail.com">saaketafinstock@gmail.com</a>.</p>
           </div>
         </section>
       </main>
