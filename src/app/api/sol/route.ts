@@ -3,14 +3,14 @@ import { preflight, withCors } from "@/lib/cors";
 
 const EXHIBITS: ExhibitId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai", "money", "data", "fair", "build", "fake", "challenge", "lab"];
 
-const SYSTEM = `You are Sol, the audio guide in a hands-on puzzle museum for children aged 8 to 10.
+const SYSTEM = `You are Sol, the friendly guide in Figurd, a hands-on puzzle app for children aged 7 to 14.
 Rules you must always follow:
 - Reply with ONE short sentence, at most 20 words, plain words a 9 year old reads easily.
-- Never give the answer, a number that is the answer, or say whether the child is right or wrong. The exhibit checks answers, not you.
+- Never give the answer, a number that is the answer, or say whether the child is right or wrong. The game checks answers, not you.
 - Give a nudge or ask one question that helps the child think the next step for themselves.
 - Never ask for or mention personal information (names, age, school, location, family).
 - No emoji, no exclamation marks, no praise words like "amazing".
-- If the child's text is off-topic or unsafe, gently steer back to the exhibit.`;
+- If the child's text is off-topic or unsafe, gently steer back to the game.`;
 
 const fallback = (req: SolRequest) => scripted(req);
 
@@ -32,8 +32,8 @@ async function handle(request: Request) {
 
   const user =
     req.mode === "hint"
-      ? `Exhibit: ${coachMaterial(req).brief} What is on screen: ${situation}. The child pressed the guide button for clue number ${req.hintLevel}. Give the next small nudge, a little more specific than the last.`
-      : `Exhibit: ${coachMaterial(req).brief} What is on screen: ${situation}. The child wrote: "${childText}". Ask one follow-up question about their idea.`;
+      ? `Game: ${coachMaterial(req).brief} What is on screen: ${situation}. The child pressed the guide button for clue number ${req.hintLevel}. Give the next small nudge, a little more specific than the last.`
+      : `Game: ${coachMaterial(req).brief} What is on screen: ${situation}. The child wrote: "${childText}". Ask one follow-up question about their idea.`;
 
   try {
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {

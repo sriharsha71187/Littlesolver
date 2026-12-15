@@ -1,13 +1,11 @@
 # Figurd
 
-A 15-minute daily visit to a hands-on puzzle museum for kids aged 8 to 10.
+Five new hands-on puzzle games every day for kids aged 7 to 14, plus over 100 games to play any time.
 
-- **Lobby**: the floor plan is the menu. Galleries open in order.
-- **Gallery 1, Guess the jar**: estimate, lock it in, explain how.
-- **Gallery 2, Fair shares**: cut 3 pizzas, deal slices to 5 friends, decide what to do with the leftovers.
-- **Gallery 3, Lab wing**: World wing (the melting race) or AI wing (spot the sorter's slip, then retrain it).
-- **Exit**: passport stamps, a gift-shop souvenir, then the museum closes until tomorrow.
-- **/parent**: the weekly visitor log for grown-ups.
+- **Home (/play)**: today's 5 games, picked at random each day (one per kind of thinking, the same for everyone that day; see `dailyGames` in `src/lib/daily.ts`). Play them in any order.
+- **Free play (/play/games)**: every game, any time, or shuffle them back to back.
+- **My skills (/play/skills)**: points, ranks and badges per kind of game.
+- **For grown-ups (/play/parent)**: the week at a glance, levels and a question for dinner.
 
 ## Run it
 
@@ -16,9 +14,9 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-## Sol, the audio-guide coach
+## Sol, the hint coach
 
-Sol only gives clues and asks follow-up questions. It never decides whether an answer is right: each exhibit's answer key does that.
+Sol only gives clues and asks follow-up questions. It never decides whether an answer is right: each game's answer key does that.
 
 - Without an API key, Sol uses the scripted lines in `src/lib/sol.ts`.
 - With a key, Sol calls OpenRouter from the server route `src/app/api/sol/route.ts`. The key never reaches the device.

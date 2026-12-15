@@ -16,7 +16,7 @@ export default function Privacy() {
             <p className="s-lede">Figurd is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads, no tracking cookies and no profiles. Last updated December 13, 2026.</p>
 
             <h3>What stays on the device</h3>
-            <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, visit days, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>
+            <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, days played, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>
 
             <h3>Family sync (optional, off by default)</h3>
             <p>A grown-up can turn on sync in <Link href="/play/sync">Sync devices</Link>. A copy of the data listed above is then kept on our server so other devices with the same family code can share it. There is no account, email or password: the family code is the only key. We store the code only in a scrambled (hashed) form.</p>
@@ -38,7 +38,7 @@ export default function Privacy() {
             <p>Real names, photos, voice, contact details, location, contacts, advertising IDs or device identifiers beyond a random number that tells your own synced devices apart.</p>
 
             <h3>Parents&apos; rights</h3>
-            <p>You can review the data on the device in the <Link href="/play/parent">visitor log</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at [contact email to be added].</p>
+            <p>You can review the data on the device on the <Link href="/play/parent">grown-ups&apos; page</Link>, erase it in Settings, and delete the synced copy in Sync devices. For anything else, contact us at [contact email to be added].</p>
           </div>
         </section>
       </main>

@@ -47,5 +47,5 @@ test("shuffle all starts a random game from any room", async ({ page }) => {
   await page.getByRole("button", { name: "Skip", exact: true }).click();
   await expect(page.locator(".run-count")).toHaveText(/first game/);
   await page.getByRole("button", { name: "Stop", exact: true }).click();
-  await expect(page.getByText("Play any game")).toBeVisible();
+  await expect(page.locator(".gl-hero")).toBeVisible();
 });

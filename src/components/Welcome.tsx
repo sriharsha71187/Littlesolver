@@ -8,7 +8,7 @@ import { readAloud } from "@/lib/sol";
 import { Speaker } from "./parts";
 import { track } from "@/lib/track";
 
-// First visit only: the front doors, a visitor badge, then meeting Sol.
+// First time only: a hello, a nickname and badge, then how a game works.
 export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const [step, setStep] = useState<"doors" | "badge" | "sol">("doors");
   const [name, setName] = useState("");
@@ -17,14 +17,15 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const nick = name.trim();
 
   if (step === "doors") {
-    const line = "Welcome to the Puzzle Museum. One floor opens every day, for fifteen minutes. Everything in here is meant to be touched.";
+    // Spoken as "Figured" so text-to-speech says the name right; it is written Figurd.
+    const line = "Welcome to Figured. Every day there are five new games to play, and over a hundred more whenever you like. Every puzzle is meant to be touched.";
     return (
       <main className="app">
         <div className="scene doors sign">
           <div className="marquee enter">
-            <small>Open daily, 15 minutes a visit</small>
-            <h1>The Puzzle<br />Museum</h1>
-            <p>One floor opens every day. Everything in here is meant to be touched.</p>
+            <small>5 new games every day</small>
+            <h1>Figurd</h1>
+            <p>Five new games every day, and over a hundred more whenever you like. Every puzzle is meant to be touched.</p>
             <button className="say" onClick={() => readAloud(line)} aria-label="Read this aloud"><Speaker /></button>
           </div>
           <div className="arches" aria-hidden="true">
@@ -34,8 +35,8 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
           </div>
           <div className="deck">
             <div className="ctl">
-              <button className="push" onClick={() => setStep("badge")}>Push the door</button>
-              <div className="readout"><span>Ages 8 to 10. No account needed. Your visits stay on this device.</span></div>
+              <button className="push" onClick={() => setStep("badge")}>Let&apos;s go</button>
+              <div className="readout"><span>Ages 7 to 14. No account needed. Your progress stays on this device.</span></div>
             </div>
           </div>
         </div>
@@ -47,11 +48,11 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
     return (
       <main className="app">
         <div className="scene">
-          <div className="band sign simple"><b>Visitor desk</b><small>Step 1 of 2</small></div>
+          <div className="band sign simple"><b>Getting started</b><small>Step 1 of 2</small></div>
           <div className="stage terr top">
             <div className="placard wide">
-              <span className="no">Visitor badge</span>
-              <h2>Who is visiting?</h2>
+              <span className="no">Your badge</span>
+              <h2>Who is playing?</h2>
               <p>Make up a nickname, not your real name. Your age sets where the puzzles start.</p>
             </div>
             <label className="nick">
@@ -74,7 +75,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
             <div className="ctl">
               <div className={`badge-card ${badge ? "" : "empty"}`}>
                 {badge ? <img src={`/exhibits/${badge}.webp`} alt="" /> : <i />}
-                <div><small>Visitor</small><b>{nick || "Your name"}</b></div>
+                <div><small>Player</small><b>{nick || "Your name"}</b></div>
               </div>
               <button className="go" disabled={!nick || !badge || !age} onClick={() => setStep("sol")}>Clip it on</button>
             </div>
@@ -87,12 +88,12 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   return (
     <main className="app">
       <div className="scene">
-        <div className="band sign simple"><b>Visitor desk</b><small>Step 2 of 2</small></div>
+        <div className="band sign simple"><b>Getting started</b><small>Step 2 of 2</small></div>
         <div className="stage terr top">
           <div className="placard wide">
-            <span className="no">House rules</span>
-            <h2>How a visit works</h2>
-            <p>Every exhibit is the same three moves.</p>
+            <span className="no">How to play</span>
+            <h2>How a game works</h2>
+            <p>Every game is the same three moves.</p>
           </div>
           <ol className="rules">
             <li><b>1</b><div><strong>Guess first</strong><span>A quick hunch before you work it out.</span></div></li>
@@ -101,7 +102,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
           </ol>
         </div>
         <div className="deck">
-          <button className="go" onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); track("Age picked", { age }); onDone(p); }}>Get my ticket</button>
+          <button className="go" onClick={() => { const p = { name: nick, badge, since: today(), age, levels: startLevels(age) }; saveProfile(p); track("Age picked", { age }); onDone(p); }}>Start playing</button>
         </div>
       </div>
     </main>
