@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the static copy of LittleSolver that ships inside the Android and iOS apps (into out/).
+# Builds the static copy of Figurd that ships inside the Android and iOS apps (into out/).
 # The games, progress and skills all run on the phone; only family sync and hints call the live site.
 # It edits the working tree (drops the API routes, makes the app the start page), so it runs on a
 # throwaway checkout: CI, or pass --here to confirm you mean the current folder.

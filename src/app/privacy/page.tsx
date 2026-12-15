@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteNav } from "@/components/site";
 
-export const metadata: Metadata = { title: "Privacy policy, LittleSolver" };
+export const metadata: Metadata = { title: "Privacy policy, Figurd" };
 
 // Plain-language policy. Keep it in step with the Google Play Data safety form and the App Store privacy labels.
 export default function Privacy() {
@@ -13,7 +13,7 @@ export default function Privacy() {
         <section className="s-sec">
           <div className="s-wrap policy">
             <h1>Privacy policy</h1>
-            <p className="s-lede">LittleSolver is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads, no tracking cookies and no profiles. Last updated December 14, 2026.</p>
+            <p className="s-lede">Figurd is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads, no tracking cookies and no profiles. Last updated December 14, 2026.</p>
 
             <h3>What stays on the device</h3>
             <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, days played, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>

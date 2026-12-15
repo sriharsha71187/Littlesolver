@@ -42,18 +42,18 @@ jobs:
       - name: Collect
         working-directory: android-app
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk LittleSolver.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab "LittleSolver-$VERSION_NAME-unsigned.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk Figurd.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab "Figurd-$VERSION_NAME-unsigned.aab"
       - uses: actions/upload-artifact@v4
-        with: { name: LittleSolver-android, path: "android-app/LittleSolver*" }
+        with: { name: Figurd-android, path: "android-app/Figurd*" }
       - name: Publish to the "apps" release
         if: github.event_name != 'pull_request'
         env: { GH_TOKEN: "${{ github.token }}" }
         working-directory: android-app
         run: |
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "Figurd apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
           for a in $(gh release view apps --json assets --jq '.assets[].name' | grep -E '\.aab$' || true); do gh release delete-asset apps "$a" -y; done
-          gh release upload apps LittleSolver.apk "LittleSolver-$VERSION_NAME-unsigned.aab" --clobber
+          gh release upload apps Figurd.apk "Figurd-$VERSION_NAME-unsigned.aab" --clobber
 
   ios:
     runs-on: macos-latest
@@ -72,21 +72,21 @@ jobs:
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-          cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../LittleSolver-simulator.zip App.app
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../Figurd-simulator.zip App.app
       - name: Pack the Xcode project (open on a Mac to install on an iPhone)
         working-directory: android-app
-        run: zip -qr LittleSolver-ios-xcode-project.zip ios -x "ios/App/build/*"
+        run: zip -qr Figurd-ios-xcode-project.zip ios -x "ios/App/build/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: LittleSolver-ios
+          name: Figurd-ios
           path: |
-            android-app/LittleSolver-simulator.zip
-            android-app/LittleSolver-ios-xcode-project.zip
+            android-app/Figurd-simulator.zip
+            android-app/Figurd-ios-xcode-project.zip
       - name: Publish to the "apps" release
         if: github.event_name != 'pull_request'
         env: { GH_TOKEN: "${{ github.token }}" }
         working-directory: android-app
         run: |
           sleep 30
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "LittleSolver apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
-          gh release upload apps LittleSolver-simulator.zip LittleSolver-ios-xcode-project.zip --clobber
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "Figurd apps" --notes "Latest Android APK, Play bundle (unsigned) and iOS builds." --prerelease || true
+          gh release upload apps Figurd-simulator.zip Figurd-ios-xcode-project.zip --clobber

@@ -1,6 +1,6 @@
 {
   "appId": "app.littlesolver",
-  "appName": "LittleSolver",
+  "appName": "Figurd",
   "webDir": "../out",
   "android": {
     "backgroundColor": "#f7f3ea"

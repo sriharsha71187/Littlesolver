@@ -1,4 +1,4 @@
-# LittleSolver
+# Figurd
 
 Five new hands-on puzzle games every day for kids aged 7 to 14, plus over 100 games to play any time.
 

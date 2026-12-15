@@ -5,7 +5,7 @@ import { Jar } from "./exhibits";
 // The marketing site's shared sections.
 
 // Inside the phone apps the marketing pages (how it works, parents, pricing) are left out of the
-// bundle, so the only site page there (the privacy policy) gets a plain bar back to the museum.
+// bundle, so the only site page there (the privacy policy) gets a plain bar back to the games.
 const IN_APP = process.env.NEXT_PUBLIC_APP === "1";
 
 export function SiteNav() {
@@ -13,8 +13,8 @@ export function SiteNav() {
     return (
       <header className="s-nav sign">
         <div className="s-wrap s-nav-in">
-          <Link href="/play" className="s-logo" aria-label="Back to the museum"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></Link>
-          <Link href="/play" className="s-btn small">Back<span className="long"> to the museum</span></Link>
+          <Link href="/play" className="s-logo" aria-label="Back to the games"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></Link>
+          <Link href="/play" className="s-btn small">Back<span className="long"> to the games</span></Link>
         </div>
       </header>
     );
@@ -22,7 +22,7 @@ export function SiteNav() {
   return (
     <header className="s-nav sign">
       <div className="s-wrap s-nav-in">
-        <Link href="/" className="s-logo" aria-label="LittleSolver home"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></Link>
+        <Link href="/" className="s-logo" aria-label="Figurd home"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></Link>
         <nav aria-label="Main">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -40,7 +40,7 @@ export function SiteFooter() {
       <footer className="s-foot sign">
         <div className="s-wrap s-foot-in">
           <nav aria-label="Footer">
-            <Link href="/play">Open the museum</Link>
+            <Link href="/play">Play</Link>
             <Link href="/play/settings">Settings</Link>
           </nav>
           <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking, no accounts.</small>
@@ -51,7 +51,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><img src="/brand/sol-lockup.svg" alt="LittleSolver" width={189} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14, plus over 100 to play any time.</p></div>
+        <div><b className="s-logo"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14, plus over 100 to play any time.</p></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -237,7 +237,7 @@ export function Parents({ full = false }: { full?: boolean }) {
                 <li><b>Explaining</b>: saying why, in their own words, after every game</li>
               </ul>
               <h3 className="s-h3">Privacy, plainly</h3>
-              <p className="s-lede">We built LittleSolver to collect as little as possible about children, in line with the US children&apos;s privacy rule (COPPA, as updated in 2025). You can erase everything on a device from Settings at any time.</p>
+              <p className="s-lede">We built Figurd to collect as little as possible about children, in line with the US children&apos;s privacy rule (COPPA, as updated in 2025). You can erase everything on a device from Settings at any time.</p>
               <Link href="/play/parent" className="s-btn">Open the grown-ups&apos; page</Link>
             </div>
           </div>
@@ -251,7 +251,7 @@ export function Pricing() {
   return (
     <section className="s-sec" id="pricing">
       <div className="s-wrap">
-        <h2>Free while LittleSolver is in early access</h2>
+        <h2>Free while Figurd is in early access</h2>
         <p className="s-lede">We&apos;re still building games and listening to families. Plans and prices will be announced before anything changes, and nothing will ever be charged without a grown-up choosing it.</p>
         <div className="s-prices">
           <article className="on">

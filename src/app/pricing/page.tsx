@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Pricing, Cta, SiteFooter, SiteNav } from "@/components/site";
 
-export const metadata: Metadata = { title: "Pricing, LittleSolver" };
+export const metadata: Metadata = { title: "Pricing, Figurd" };
 
 export default function Page() {
   return (

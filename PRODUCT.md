@@ -16,7 +16,7 @@ Primary: children aged 8 to 10, at home, on a parent's phone or a family tablet,
 
 ## Product Purpose
 
-LittleSolver builds problem solving, math reasoning, understanding of the everyday world, and constructive use of AI. The founder's thesis: for kids, coding matters less than these. Success is a child who reasons out loud, estimates, checks, catches AI mistakes, and comes back because it is fun, not because of streak pressure.
+Figurd builds problem solving, math reasoning, understanding of the everyday world, and constructive use of AI. The founder's thesis: for kids, coding matters less than these. Success is a child who reasons out loud, estimates, checks, catches AI mistakes, and comes back because it is fun, not because of streak pressure.
 
 ## Positioning
 
@@ -35,7 +35,7 @@ Session in four blocks: warm-up 3 min, core puzzle 6 min, Lab 4 min (World Lab s
 
 ## Brand Commitments
 
-Name: LittleSolver. Coach character: Sol. Voice: warm, direct, curious, never babyish, never sarcastic. Earlier the founder picked a "Toy workshop" look (chunky outlines, hard shadows, Baloo 2 + Nunito, dotted sky) but has since said it makes every concept look the same; it is not binding.
+Name: Figurd (renamed from LittleSolver in Dec 2026, because "Little" could put off kids aged 10 and up; storage keys and app ids still say littlesolver on purpose so saved progress and family sync keep working). Coach character: Sol. Voice: warm, direct, curious, never babyish, never sarcastic. Earlier the founder picked a "Toy workshop" look (chunky outlines, hard shadows, Baloo 2 + Nunito, dotted sky) but has since said it makes every concept look the same; it is not binding.
 
 ## Evidence on Hand
 
