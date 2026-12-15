@@ -17,13 +17,14 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const nick = name.trim();
 
   if (step === "doors") {
-    const line = "Welcome to LittleSolver. Every day there are five new games to play, and over a hundred more whenever you like. Every puzzle is meant to be touched.";
+    // Spoken as "Figured" so text-to-speech says the name right; it is written Figurd.
+    const line = "Welcome to Figured. Every day there are five new games to play, and over a hundred more whenever you like. Every puzzle is meant to be touched.";
     return (
       <main className="app">
         <div className="scene doors sign">
           <div className="marquee enter">
             <small>5 new games every day</small>
-            <h1>Little<br />Solver</h1>
+            <h1>Figurd</h1>
             <p>Five new games every day, and over a hundred more whenever you like. Every puzzle is meant to be touched.</p>
             <button className="say" onClick={() => readAloud(line)} aria-label="Read this aloud"><Speaker /></button>
           </div>

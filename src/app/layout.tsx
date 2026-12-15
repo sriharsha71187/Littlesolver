@@ -9,9 +9,9 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "600",
 const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "LittleSolver",
+  title: "Figurd",
   description: "Five new hands-on puzzle games every day for kids aged 7 to 14, plus over 100 to play any time.",
-  appleWebApp: { capable: true, title: "LittleSolver", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Figurd", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

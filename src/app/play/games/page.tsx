@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import FreePlay from "@/components/FreePlay";
 
-export const metadata: Metadata = { title: "Play any game, LittleSolver" };
+export const metadata: Metadata = { title: "Play any game, Figurd" };
 
 export default function GamesPage() {
   return <FreePlay />;
