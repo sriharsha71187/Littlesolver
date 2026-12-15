@@ -44,7 +44,7 @@ export default function SyncDevices() {
   return (
     <main className="app" style={{ background: "var(--enamel)" }}>
       <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr)" }}>
-        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Museum</Link>
+        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Home</Link>
         <span style={{ font: "800 15px/1.2 var(--head)", textAlign: "right" }}>For grown-ups</span>
       </div>
       <div className="log enter">

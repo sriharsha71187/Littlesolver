@@ -3,7 +3,7 @@
 import type { SYNC_KEYS } from "./storage";
 
 export type Snapshot = Partial<Record<(typeof SYNC_KEYS)[number], unknown>>;
-type Day = { date: string; played?: string[]; complete?: boolean; lab?: string };
+type Day = { date: string; games?: string[]; played?: string[]; complete?: boolean; lab?: string };
 type Prof = { name?: string; badge?: string; age?: number; since?: string; levels?: Record<string, number> };
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const out: Snapshot = { ...a, ...b };
@@ -19,7 +19,7 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const la = (a["littlesolver.log.v1"] as Day[]) ?? [], lb = (b["littlesolver.log.v1"] as Day[]) ?? [];
   if (la.length || lb.length) {
     const days = new Map<string, Day>();
-    const score = (d: Day) => (d.complete || d.lab ? 100 : 0) + (d.played?.length ?? 0);
+    const score = (d: Day) => (d.complete || d.lab ? 100 : 0) + (d.games?.length ?? d.played?.length ?? 0);
     for (const d of [...la, ...lb]) { const cur = days.get(d.date); if (!cur || score(d) > score(cur)) days.set(d.date, d); }
     out["littlesolver.log.v1"] = [...days.values()].sort((x, y) => (x.date < y.date ? -1 : 1)).slice(-120);
   }

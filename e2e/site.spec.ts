@@ -21,7 +21,7 @@ test("PWA manifest, icons and service worker are served", async ({ request }) =>
   expect((await request.get("/offline.html")).status()).toBe(200);
 });
 
-test("first visit welcome leads to the front desk", async ({ page }) => {
+test("first-time welcome leads to the home screen", async ({ page }) => {
   const errs = watch(page);
   await page.goto("/play");
   await page.locator("button.push").waitFor();
@@ -33,7 +33,7 @@ test("first visit welcome leads to the front desk", async ({ page }) => {
   }
   await page.locator("input").first().fill("Comet");
   await noOverflow(page, "welcome");
-  // pick a badge and age, then carry on until the desk appears
+  // pick a badge and age, then carry on until home appears
   for (let i = 0; i < 10 && !(await page.locator(".today").count()); i++) {
     const badge = page.locator(".bdg").first(); if (await badge.count() && i === 0) await badge.click();
     const age = page.locator(".ages button").nth(2); if (await age.count() && i === 0) await age.click();
@@ -42,7 +42,7 @@ test("first visit welcome leads to the front desk", async ({ page }) => {
     await page.waitForTimeout(250);
   }
   await expect(page.getByText("Hi, Comet")).toBeVisible();
-  await deckOnScreen(page, "front desk");
-  await noOverflow(page, "front desk");
+  await deckOnScreen(page, "home");
+  await noOverflow(page, "home");
   expect(errs).toEqual([]);
 });

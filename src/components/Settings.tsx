@@ -23,15 +23,15 @@ export default function Settings() {
   return (
     <main className="app" style={{ background: "var(--enamel)" }}>
       <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr)" }}>
-        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Museum</Link>
+        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Home</Link>
         <span style={{ font: "800 15px/1.2 var(--head)", textAlign: "right" }}>Settings</span>
       </div>
       <div className="log enter">
         <h2>Settings</h2>
-        {!p ? <p style={{ margin: 0 }}>No visitor badge on this device yet. <Link href="/play">Open the museum</Link> to make one.</p> : (
+        {!p ? <p style={{ margin: 0 }}>No player on this device yet. <Link href="/play">Start playing</Link> to make one.</p> : (
           <>
             <section className="set">
-              <h3>Visitor</h3>
+              <h3>Player</h3>
               <label className="nick"><span>Nickname</span><input value={p.name} onChange={(e) => update({ ...p, name: e.target.value.slice(0, 16) || p.name })} /></label>
               <div className="badges" role="radiogroup" aria-label="Badge object">
                 {BADGES.map((b) => <button key={b.id} role="radio" aria-checked={p.badge === b.id} className={`bdg ${p.badge === b.id ? "on" : ""}`} onClick={() => update({ ...p, badge: b.id })}><img src={`/exhibits/${b.id}.webp`} alt="" /><span>{b.label}</span></button>)}
@@ -62,7 +62,7 @@ export default function Settings() {
         </section>
         <section className="set">
           <h3>Privacy</h3>
-          <p>No account, no email, no tracking cookies. Visits, the nickname and levels live in this browser, and on our server only if you turn on <Link href="/play/sync">family sync</Link>. When a child asks for a hint, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it. The website keeps anonymous counts of visits and games played, with no cookies and nothing about who is playing. <Link href="/privacy">Privacy policy</Link></p>
+          <p>No account, no email, no tracking cookies. Progress, the nickname and levels live in this browser, and on our server only if you turn on <Link href="/play/sync">family sync</Link>. When a child asks for a hint, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it. The website keeps anonymous counts of visits and games played, with no cookies and nothing about who is playing. <Link href="/privacy">Privacy policy</Link></p>
           {confirmErase ? (
             <div className="row"><button className="go danger" onClick={() => { clearProfile(); leave(); try { SYNC_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { /* optional */ } setP(null); setConfirmErase(false); setSaved("Everything on this device was erased."); }}>Yes, erase everything</button><button className="go ghost dark" onClick={() => setConfirmErase(false)}>Keep it</button></div>
           ) : <button className="go ghost dark" onClick={() => setConfirmErase(true)}>Erase all LittleSolver data on this device</button>}

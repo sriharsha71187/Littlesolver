@@ -67,7 +67,7 @@ export function Warmup({ p, date, onDone }: { p: WarmPuzzle; date: string; onDon
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 1" title={p.title} line={p.line} />
+        <Placard title={p.title} line={p.line} />
         <div className="plinth enter">{p.kind === "jar" ? <Jar count={p.count} palette={p.palette} seed={`${date}:jar`} /> : <Tray count={p.count} palette={p.palette} seed={`${date}:tray`} />}</div>
       </div>
       <div className="deck">
@@ -127,7 +127,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 2" title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Can everyone get the same?`} />
+        <Placard title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Can everyone get the same?`} />
         <div className="plinth enter">
           <div className="case-row">
             {cut.map((c, i) => (
@@ -187,7 +187,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 2" title="Level the scale" line={p.ways > 1 && ways.length === 1 ? "Now find a different way to make it level." : `Put weights on the right until the scale is level.`} />
+        <Placard title="Level the scale" line={p.ways > 1 && ways.length === 1 ? "Now find a different way to make it level." : `Put weights on the right until the scale is level.`} />
         <div className="plinth enter">
           <svg className="jar" viewBox="0 0 280 200" role="img" aria-label={level ? "The scale is level" : sum < p.target ? "The left side is heavier" : "The right side is heavier"}>
             <rect x="132" y="60" width="16" height="120" fill="var(--brass-d)" /><rect x="96" y="176" width="88" height="14" fill="var(--ink)" />
@@ -250,7 +250,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 3" title={p.title} line={ranked ? "Turn the clock to run the race." : "Tap them in the order you think they'll finish."} />
+        <Placard title={p.title} line={ranked ? "Turn the clock to run the race." : "Tap them in the order you think they'll finish."} />
         <div className="plinth enter"><div className="race" style={{ gridTemplateColumns: `repeat(${n},minmax(0,1fr))` }}>
           {p.lanes.map((l) => (
             <button key={l.id} className="lane" aria-disabled={ranked} onClick={() => !ranked && !order.includes(l.id) && setOrder([...order, l.id])}>
@@ -306,7 +306,7 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
   return (
     <>
       <div className="stage terr">
-        <Placard no="Exhibit 2" title="The rule machine"
+        <Placard title="The rule machine"
           line={phase === "explore" ? "Feed it numbers. Work out its secret rule." : phase === "test" ? "Now you be the machine. What comes out?" : "You cracked it."} />
         <div className="plinth enter">
           <div className="machine" aria-live="polite">
@@ -391,7 +391,7 @@ export function PlanBoard({ p, onDone }: { p: PlanPuzzle; onDone: (r: Result) =>
   return (
     <>
       <div className="stage terr top scroll">
-        <Placard no="Exhibit 3" title={p.title} line={allOk ? "The whole plan worked." : runs ? "Move the jobs that went wrong, then run it again." : p.line} />
+        <Placard title={p.title} line={allOk ? "The whole plan worked." : runs ? "Move the jobs that went wrong, then run it again." : p.line} />
         <ul className="jobs enter">
           {p.jobs.map((j) => {
             const o = owner[j.id];
@@ -493,7 +493,7 @@ export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onD
   return (
     <>
       <div className="stage terr top scroll">
-        <Placard no="Exhibit 3" title="Ask it well" line={won ? "The AI drew exactly what you wanted." : `Get the picture AI to draw this postcard for ${p.who}. Anything you leave out, it guesses.`} />
+        <Placard title="Ask it well" line={won ? "The AI drew exactly what you wanted." : `Get the picture AI to draw this postcard for ${p.who}. Anything you leave out, it guesses.`} />
         <div className="plinth enter">
           <div className="cards">
             <Postcard card={p.target} label="The postcard you want" />

@@ -38,19 +38,19 @@ export default function VisitorLog() {
   return (
     <main className="app" style={{ background: "var(--enamel)" }}>
       <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr)" }}>
-        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Museum</Link>
+        <Link className="back" href="/play" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>Home</Link>
         <span style={{ font: "800 15px/1.2 var(--head)", textAlign: "right" }}>For grown-ups</span>
       </div>
       <div className="log enter">
-        <h2>{name}&apos;s visitor log</h2>
+        <h2>{name}&apos;s week</h2>
         <p className="fine" style={{ margin: "-8px 0 0" }}>Week of {label}</p>
         <div className="week">
           {days.map((d, i) => {
             const v = week.some((w) => w.date === d);
-            return <div key={d} className={v ? "v" : ""}><i>{"MTWTFSS"[i]}</i>{v ? "Visit" : d > t ? "Open" : "Rest"}</div>;
+            return <div key={d} className={v ? "v" : ""}><i>{"MTWTFSS"[i]}</i>{v ? "Played" : d > t ? "" : "Rest"}</div>;
           })}
         </div>
-        {week.length === 0 && <p style={{ margin: 0 }}>No visits yet this week. The museum opens again whenever your child is ready, and missed days never reset anything.</p>}
+        {week.length === 0 && <p style={{ margin: 0 }}>Nothing played yet this week. Five new games are waiting every day, and missed days never reset anything.</p>}
         <Areas stats={stats} total={res.length} name={name} />
         <section className="set">
           <h3>Where the puzzles are pitched</h3>
@@ -67,7 +67,7 @@ export default function VisitorLog() {
         </section>
         {lastIdea && <div className="ask"><b>In their words</b>“{lastIdea}”</div>}
         <div className="ask"><b>Ask at dinner</b>“{dinner}”</div>
-        <p className="fine" style={{ margin: 0 }}>Everything here stays on this device. Visits never reset, and rest days are part of the plan.</p>
+        <p className="fine" style={{ margin: 0 }}>Everything here stays on this device. Progress never resets, and rest days are part of the plan.</p>
       </div>
     </main>
   );
@@ -84,7 +84,7 @@ function Areas({ stats, total, name }: { stats: Record<Strand, AreaStats>; total
   return (
     <section className="set areas">
       <h3>Thinking skills</h3>
-      {total === 0 ? <p>Results appear here after {name} finishes a game, in the daily visit or in free play.</p> : <>
+      {total === 0 ? <p>Results appear here after {name} finishes a game, from today&apos;s games or free play.</p> : <>
         <div className="kpis">
           <div><b>{total}</b><span>games finished</span></div>
           <div><b>{pct(solved, total)}%</b><span>solved</span></div>

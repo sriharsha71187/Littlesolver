@@ -23,7 +23,7 @@ export function loadProfile(): Profile | null {
     if (!raw) return null;
     const p = JSON.parse(raw) as Partial<Profile>;
     const age = p.age ?? 9;
-    return { name: p.name ?? "Visitor", badge: p.badge ?? "compass", since: p.since ?? today(), age, levels: { ...startLevels(age), ...p.levels } };
+    return { name: p.name ?? "Player", badge: p.badge ?? "compass", since: p.since ?? today(), age, levels: { ...startLevels(age), ...p.levels } };
   } catch {
     return null;
   }
@@ -39,7 +39,7 @@ export function clearProfile() {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-// A visit counts once every room of the day is done. Older logs marked this with the lab wing.
+// A day counts once every game for the day is done. Older logs marked this with the lab wing.
 export const finished = (d: DayLog) => Boolean(d.complete || d.lab);
 
 export type Desk = {
