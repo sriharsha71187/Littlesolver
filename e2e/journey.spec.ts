@@ -47,7 +47,7 @@ test("settings: levels change and erase clears the device", async ({ page }) => 
   await noOverflow(page, "settings");
   await page.getByRole("button", { name: /^Harder Problem solving/ }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
-  await page.getByRole("button", { name: /Erase all LittleSolver data/ }).click();
+  await page.getByRole("button", { name: /Erase all Figurd data/ }).click();
   await page.getByRole("button", { name: "Yes, erase everything" }).click();
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("littlesolver.") && k !== "littlesolver.device"));
   expect(left).toEqual([]);

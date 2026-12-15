@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-// Makes LittleSolver installable: "Add to home screen" on Android, and the base for the Play Store app.
+// Makes Figurd installable: "Add to home screen" on Android, and the base for the Play Store app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/play",
-    name: "LittleSolver",
-    short_name: "LittleSolver",
+    name: "Figurd",
+    short_name: "Figurd",
     description: "A 15-minute daily puzzle museum for kids aged 7 to 14, with over 100 games.",
     start_url: "/play",
     scope: "/",

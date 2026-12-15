@@ -41,7 +41,7 @@ async function handle(request: Request) {
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        "X-Title": "LittleSolver",
+        "X-Title": "Figurd",
       },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "anthropic/claude-haiku-5.5",

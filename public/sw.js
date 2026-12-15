@@ -1,6 +1,6 @@
-// LittleSolver service worker: keeps the app shell and game pictures on the device so the
+// Figurd service worker: keeps the app shell and game pictures on the device so the
 // app opens fast and still opens with a weak connection. Pages are network-first.
-const CACHE = "littlesolver-v2";
+const CACHE = "littlesolver-v3";
 const SHELL = ["/play", "/play/games", "/offline.html"];
 
 self.addEventListener("install", (e) => {

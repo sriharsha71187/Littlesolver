@@ -1,4 +1,4 @@
-# LittleSolver
+# Figurd
 
 A 15-minute daily visit to a hands-on puzzle museum for kids aged 8 to 10.
 
