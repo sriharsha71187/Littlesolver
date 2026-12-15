@@ -32,11 +32,11 @@ export function recordResult(r: Omit<Result, "t">) {
 export const pointsFor = (good: boolean, clues: number) => 10 + (good ? 10 : 0) + (good && clues === 0 ? 5 : 0);
 
 export const RANKS = [
-  { name: "Visitor", at: 0 },
+  { name: "Starter", at: 0 },
   { name: "Explorer", at: 60 },
   { name: "Tinkerer", at: 180 },
   { name: "Inventor", at: 400 },
-  { name: "Curator", at: 800 },
+  { name: "Expert", at: 800 },
   { name: "Master", at: 1500 },
 ];
 export function rankOf(points: number) {
@@ -45,7 +45,7 @@ export function rankOf(points: number) {
   const next = RANKS[i + 1];
   return { index: i, name: RANKS[i].name, points, next: next?.name, toNext: next ? next.at - points : 0, progress: next ? (points - RANKS[i].at) / (next.at - RANKS[i].at) : 1 };
 }
-// The whole-museum title uses bigger steps, since it adds up every area.
+// The overall title uses bigger steps, since it adds up every area.
 export const overallRank = (points: number) => rankOf(Math.floor(points / 4));
 
 /* ---------- per-area metrics ---------- */
@@ -108,15 +108,15 @@ export function badges(results: Result[]): Badge[] {
   const lvl5 = results.some((r) => r.good && r.level >= 5);
   const b = (id: string, name: string, img: string, how: string, have: number, need: number): Badge => ({ id, name, img, how, got: have >= need, progress: [Math.min(have, need), need] });
   return [
-    b("first", "First exhibit", "puzzle", "Finish any game", results.length, 1),
+    b("first", "First game", "puzzle", "Finish any game", results.length, 1),
     b("solver", "Problem solver", "light-bulb", "Solve 5 real-world problems", by("solve"), 5),
     b("nohint", "On my own", "glowing-star", "Get 5 right in a row with no hints", run, 5),
-    b("all", "All-rounder", "compass", "Play all 9 kinds of room", areas, 9),
+    b("all", "All-rounder", "compass", "Play 9 different kinds of game", areas, 9),
     b("collector", "Collector", "books", `Try 20 different games (there are ${GAMES.length})`, games, 20),
-    b("streak3", "Three in a row", "sun", "Finish the museum 3 days in a row", streak, 3),
-    b("streak7", "Week of wonder", "rocket", "Finish the museum 7 days in a row", streak, 7),
+    b("streak3", "Three in a row", "sun", "Finish all of the day's games 3 days in a row", streak, 3),
+    b("streak7", "Week of wonder", "rocket", "Finish all of the day's games 7 days in a row", streak, 7),
     b("ai", "AI guide", "robot", "Get 5 AI games right", by("ai"), 5),
     b("memory", "Elephant memory", "brain", "Get 5 memory games right", by("memory"), 5),
-    b("top", "Top floor", "crown", "Get a game right at level 5", lvl5 ? 1 : 0, 1),
+    b("top", "Top level", "crown", "Get a game right at level 5", lvl5 ? 1 : 0, 1),
   ];
 }

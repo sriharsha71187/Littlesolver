@@ -1,4 +1,4 @@
-// Every game in the museum, by room. Each room has a pool; the daily floor walks through each pool
+// Every game, by kind (room in the code). Each kind has a pool; gameFor walks through each pool
 // in a shuffled order (a new shuffle every lap), so a room shows a different game each time it opens.
 import type { GalleryId } from "./daily";
 import { rng, shuffle } from "./rand";
@@ -199,7 +199,7 @@ export const STORY: Record<string, string> = {
   route: "A delivery robot has to reach the star without hitting rocks. It only does what you program.",
   cubes: "The warehouse needs a count of boxes, including the ones hidden at the back.",
   // Memory
-  path: "The museum guide shows you a route once. Lead the group the same way.",
+  path: "The tour guide shows you a route once. Lead the group the same way.",
   missing: "Packing for a trip: something didn't make it into the bag. What's missing?",
   pairs: "The laundry got mixed up. Match every sock with its twin.",
   places: "Someone moved everything in the toy room. Put each thing back where it was.",

@@ -23,7 +23,7 @@ export default function Skills() {
     const p = loadProfile();
     const r = loadResults();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setData({ stats: areaStats(r), badges: badges(r), levels: p?.levels ?? startLevels(9), name: p?.name ?? "Visitor" });
+    setData({ stats: areaStats(r), badges: badges(r), levels: p?.levels ?? startLevels(9), name: p?.name ?? "Player" });
   }, []);
   if (!data) return <main className="app" />;
   const { stats, levels, name } = data;
@@ -42,12 +42,12 @@ export default function Skills() {
         <div className="skills enter">
           <section className="sk-hero">
             <div>
-              <small>{name}, museum rank</small>
+              <small>{name}, overall rank</small>
               <h2>{all.name}</h2>
               <p>{total} skill points{all.next ? ` · ${all.toNext * 4} more to ${all.next}` : " · top rank"}</p>
             </div>
             <div className="sk-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(all.progress * 100)} aria-label={`Progress to ${all.next ?? "top rank"}`}><i style={{ width: `${all.progress * 100}%` }} /></div>
-            <ol className="sk-ranks" aria-hidden="true">{["Visitor", "Explorer", "Tinkerer", "Inventor", "Curator", "Master"].map((r, i) => <li key={r} className={i <= all.index ? "on" : ""}>{r}</li>)}</ol>
+            <ol className="sk-ranks" aria-hidden="true">{["Starter", "Explorer", "Tinkerer", "Inventor", "Expert", "Master"].map((r, i) => <li key={r} className={i <= all.index ? "on" : ""}>{r}</li>)}</ol>
           </section>
 
           <h3 className="sk-h">Thinking areas <span>Points for finishing, more for getting it right, most for no hints</span></h3>

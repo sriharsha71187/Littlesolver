@@ -11,8 +11,8 @@ export const ANALYTICS_ON = process.env.NEXT_PUBLIC_ANALYTICS === "1";
 
 type Events = {
   "Age picked": { age: number };
-  "Visit started": { visit: number };
-  "Visit finished": { visit: number; rooms: number };
+  "Day started": { day: number };
+  "Day finished": { day: number; games: number };
   "Game started": { game: string; level: number };
   "Game finished": { game: string; outcome: "solved" | "solved with hints" | "not solved" };
   "Shuffle started": { room: string };

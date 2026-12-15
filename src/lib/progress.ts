@@ -14,14 +14,16 @@ export type DayLog = {
   worldGood?: boolean;
   coreKind?: "shares" | "balance" | "rules";
   clues?: number;
-  played?: ("solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge")[]; // rooms finished today, in order
+  games?: string[]; // games for the day finished today, by game id, in the order played
+  solved?: string[]; // which of those were solved
+  played?: ("solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge")[]; // older logs: rooms finished in the museum days
   logicGood?: boolean;
   spaceGood?: boolean;
   memoryGood?: boolean;
   attentionGood?: boolean;
   moneyGood?: boolean; dataGood?: boolean; fairGood?: boolean; buildGood?: boolean; fakeGood?: boolean; challengeGood?: boolean;
-  complete?: boolean; // all of today's rooms are done
-  explained: number; // exhibits where the child gave a reason
+  complete?: boolean; // all of the games for the day are done
+  explained: number; // games where the child gave a reason
   idea?: string;
 };
 
@@ -48,11 +50,12 @@ export function saveDay(day: DayLog) {
     localStorage.setItem(KEY, JSON.stringify(log.slice(-120)));
     changed();
   } catch {
-    // storage may be unavailable; the visit still works
+    // storage may be unavailable; the games still work
   }
 }
 
-export function visitNumber(): number {
+// Which day of play this is for the child: days played before today, plus one.
+export function dayCount(): number {
   const log = loadLog();
   const t = today();
   return log.filter((d) => d.date !== t).length + 1;
