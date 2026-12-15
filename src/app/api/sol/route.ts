@@ -3,7 +3,7 @@ import { preflight, withCors } from "@/lib/cors";
 
 const EXHIBITS: ExhibitId[] = ["solve", "warm", "core", "logic", "space", "memory", "attention", "world", "ai", "money", "data", "fair", "build", "fake", "challenge", "lab"];
 
-const SYSTEM = `You are Sol, the friendly guide in LittleSolver, a hands-on puzzle app for children aged 7 to 14.
+const SYSTEM = `You are Sol, the friendly guide in Figurd, a hands-on puzzle app for children aged 7 to 14.
 Rules you must always follow:
 - Reply with ONE short sentence, at most 20 words, plain words a 9 year old reads easily.
 - Never give the answer, a number that is the answer, or say whether the child is right or wrong. The game checks answers, not you.
@@ -41,7 +41,7 @@ async function handle(request: Request) {
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        "X-Title": "LittleSolver",
+        "X-Title": "Figurd",
       },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "anthropic/claude-haiku-5.5",

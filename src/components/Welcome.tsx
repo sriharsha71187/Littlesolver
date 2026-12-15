@@ -17,7 +17,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
   const nick = name.trim();
 
   if (step === "doors") {
-    const line = "Welcome to LittleSolver. Every day there are five new games to play, and over a hundred more whenever you like. Every puzzle is meant to be touched.";
+    const line = "Welcome to Figurd. Every day there are five new games to play, and over a hundred more whenever you like. Every puzzle is meant to be touched.";
     return (
       <main className="app">
         <div className="scene doors sign">

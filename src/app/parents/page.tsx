@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Parents, Adapts, SiteFooter, SiteNav } from "@/components/site";
 
-export const metadata: Metadata = { title: "For parents, LittleSolver" };
+export const metadata: Metadata = { title: "For parents, Figurd" };
 
 export default function Page() {
   return (
