@@ -36,7 +36,7 @@ export default function Welcome({ onDone }: { onDone: (p: Profile) => void }) {
           <div className="deck">
             <div className="ctl">
               <button className="push" onClick={() => setStep("badge")}>Let&apos;s go</button>
-              <div className="readout"><span>Ages 7 to 14. No account needed. Your progress stays on this device.</span></div>
+              <div className="readout"><span>Ages 7 to 14+. No account needed. Your progress stays on this device.</span></div>
             </div>
           </div>
         </div>
