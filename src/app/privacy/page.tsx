@@ -13,7 +13,7 @@ export default function Privacy() {
         <section className="s-sec">
           <div className="s-wrap policy">
             <h1>Privacy policy</h1>
-            <p className="s-lede">Figurd is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads, no tracking cookies and no profiles. Last updated December 13, 2026.</p>
+            <p className="s-lede">Figurd is for children aged 7 to 14. We collect as little as we can, we never sell or share it, and there are no ads, no tracking cookies and no profiles. Last updated December 16, 2026.</p>
 
             <h3>What stays on the device</h3>
             <p>A nickname, a badge, the child&apos;s age (to pitch puzzles), puzzle levels, days played, game results and settings. This lives in the browser or app on that device. Grown-ups can erase it any time in <Link href="/play/settings">Settings</Link>.</p>
@@ -31,8 +31,8 @@ export default function Privacy() {
             <h3>Hints</h3>
             <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model to word the hint. The nickname and any other details are never sent, and providers are told not to store or train on it.</p>
 
-            <h3>Anonymous usage counts (website only)</h3>
-            <p>On littlesolver.app we count visits and a few actions, such as which games are started and finished, the level they were played at, and the age picked when setting up. This uses Vercel Web Analytics, which sets no cookies, stores nothing on the device and keeps no record of who anyone is: visitors are counted from a scrambled value that resets every day. We never send the nickname, badge, family code or anything a child types. The Android and iOS apps send none of this.</p>
+            <h3>Anonymous usage counts</h3>
+            <p>On littlesolver.app and in the Android app we count visits and a few actions: the app being opened, which games are started and finished, the level they were played at, how many games were played in a day, and the age picked when setting up. The website uses Vercel Web Analytics directly. No cookies are set, nothing is stored on the device for this, and no record is kept of who anyone is: website visitors are counted from a scrambled value that resets every day. The Android app sends the same counts to our own server, which checks that each one is only a game name, a number or a fixed word and passes it on to Vercel Web Analytics without the phone&rsquo;s network address, so app counts can&rsquo;t be tied to a person, a phone or a place. We never send the nickname, badge, family code, a device or advertising ID, or anything a child types, and the counts are never used for ads or sold. The iOS app sends none of this.</p>
 
             <h3>What we never collect</h3>
             <p>Real names, photos, voice, contact details, location, contacts, advertising IDs or device identifiers beyond a random number that tells your own synced devices apart.</p>
