@@ -162,7 +162,10 @@ export function RiverGame({ p, onDone }: { p: RiverP; onDone: Done }) {
   const [me, setMe] = useState(false); // false: start bank
   const [boat, setBoat] = useState<number[]>([]);
   const [trips, setTrips] = useState(0);
+  const [past, setPast] = useState<{ far: boolean[]; me: boolean }[]>([]);
   const done = far.every(Boolean) && !boat.length;
+  const name = (i: number) => p.items[i].name.toLowerCase();
+  const rules = p.conflicts.map(([x, y]) => `the ${name(x)} alone with the ${name(y)}`).join(", or ");
   function load(i: number) {
     c.setSay("");
     if (boat.includes(i)) return setBoat(boat.filter((x) => x !== i));
@@ -173,20 +176,30 @@ export function RiverGame({ p, onDone }: { p: RiverP; onDone: Done }) {
   function row() {
     const left = p.items.map((_, i) => i).filter((i) => far[i] === me && !boat.includes(i));
     const bad = p.conflicts.find(([x, y]) => left.includes(x) && left.includes(y));
-    if (bad) return c.setSay(`You can't leave them: ${bad[2]}!`);
+    if (bad) {
+      c.tried();
+      const how = boat.length ? `with the ${boat.map(name).join(" and the ")}` : "alone";
+      return c.setSay(`Wait! If you row across ${how}, the ${name(bad[0])} is left alone with the ${name(bad[1])}, and ${bad[2]}. Take a different one in the boat.`);
+    }
+    setPast([...past, { far, me }]);
     setFar(far.map((f, i) => (boat.includes(i) ? !me : f)));
     setBoat([]); setMe(!me); setTrips((t) => t + 1); c.setSay("");
   }
+  function undo() {
+    const last = past[past.length - 1];
+    if (!last) return;
+    setPast(past.slice(0, -1)); setFar(last.far); setMe(last.me); setBoat([]); setTrips((t) => t - 1); c.setSay("");
+  }
   const bank = (side: boolean) => p.items.map((it, i) => ({ it, i })).filter(({ i }) => far[i] === side && !boat.includes(i));
   return (
-    <Room top title="Across the river" line={`Get everything across. The boat holds you and ${p.cap === 1 ? "one thing" : "two things"}. Never leave: ${p.conflicts.map((x) => x[2]).join("; ")}. Tap things to load them, then row.`}
+    <Room top title="Across the river" line={`Get everything across. The boat holds you and ${p.cap === 1 ? "one thing" : "two things"}. Never leave ${rules}. Tap things to load them, then row.`}
       deck={c.ok ? (
         <Finish summary={`Everyone across in ${plural(trips, "crossing")}. The fewest is ${p.best}.`} situation="Solved a river crossing puzzle." prompt="When did you have to bring something back, and why?" good={trips <= p.best + 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
         <>
           <Facts items={[["Crossings", String(trips)], ["You are", me ? "on the far side" : "on the near side"]]} />
           {done ? <SolLine text="Everyone is safely across." /> : c.say ? <SolLine text={c.say} /> : <Hint situation={`Far side: ${p.items.filter((_, i) => far[i]).map((x) => x.name).join(", ") || "nothing"}; you are ${me ? "far" : "near"}; boat: ${boat.map((i) => p.items[i].name).join(", ")}.`} idle="You can bring something back with you." onClue={c.clue} />}
-          <div className="ctl">{done ? <button className="go grow" onClick={() => c.setOk(true)}>Done</button> : <button className="go grow" onClick={row}>Row {me ? "back" : "across"}{boat.length ? ` with ${boat.map((i) => p.items[i].name).join(" and ")}` : " alone"}</button>}</div>
+          <div className={`ctl ${!done && past.length ? "two" : ""}`}>{done ? <button className="go grow" onClick={() => c.setOk(true)}>Done</button> : <>{past.length > 0 && <button className="go ghost" onClick={undo}>Undo</button>}<button className="go grow" onClick={row}>Row {me ? "back" : "across"}{boat.length ? ` with ${boat.map((i) => p.items[i].name).join(" and ")}` : " alone"}</button></>}</div>
         </>
       )}>
       <div className="ms-river">
