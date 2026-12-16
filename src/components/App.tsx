@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { dailyGames } from "@/lib/daily";
 import { clearProfile, loadProfile, type Profile } from "@/lib/profile";
 import { today } from "@/lib/progress";
+import { trackAppOpened } from "@/lib/track";
 import Home from "./Home";
 import Today from "./Today";
 import Welcome from "./Welcome";
@@ -17,6 +18,7 @@ export default function App() {
     setProfile(loadProfile());
     setDate(today());
     setReady(true);
+    trackAppOpened();
   }, []);
   if (!ready) return <main className="app" />;
   if (!profile) return <Welcome onDone={setProfile} />;

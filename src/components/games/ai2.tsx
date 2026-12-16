@@ -183,7 +183,7 @@ export function SuggestGame({ p, onDone }: { p: SuggestP; onDone: Done }) {
           <div className="ctl">{result === p.target ? <button className="go grow" onClick={() => c.setOk(true)}>Done</button> : <button className="go grow" onClick={watch} disabled={on.length !== p.n}>Watch them</button>}</div>
         </>
       )}>
-      <div className="ms-next"><b>Could be next:</b>{p.next.map((v, i) => <span key={v.title} className={`${i === p.target ? "want" : ""} ${result === i ? "got" : ""}`}>{v.title}<Tags tags={v.tags} /></span>)}</div>
+      <div className="ms-next"><b>The app will suggest one of these:</b>{p.next.map((v, i) => <span key={v.title} className={`${i === p.target ? "want" : ""} ${result === i ? "got" : ""}`}>{i === p.target && <em className="goal">Your goal</em>}{result === i && i !== p.target && <em className="now">It suggested this</em>}{v.title}<Tags tags={v.tags} /></span>)}</div>
       <b className="ms-listh">Pick {p.n} to watch:</b>
       <ul className="rl-tasks">{p.watch.map((v, i) => <li key={v.title}><button className={on.includes(i) ? "on" : ""} aria-pressed={on.includes(i)} disabled={!on.includes(i) && on.length >= p.n} onClick={() => { setOn(toggle(on, i)); setResult(null); c.setSay(""); }}><b className="n">{on.includes(i) ? "▶" : ""}</b><span><b>{v.title}</b><Tags tags={v.tags} /></span></button></li>)}</ul>
     </Room>
