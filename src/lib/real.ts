@@ -33,7 +33,7 @@ function bestbuy(r: R, l: number): BestBuyP {
     }
   });
   return { thing, things, img, rounds, ...coach(`Compare packs of ${things} with different sizes and prices; pick the better value.`,
-    ["Bigger isn't always cheaper. What does one cost in each pack?", "Divide the price by how many are in the pack.", "If the counts are different, compare the price of the same number, like 12 of each."],
+    ["Bigger isn't always cheaper. What does one cost in each pack?", "Divide the price by how many are in the pack.", "Make the counts match: if you bought enough packs of each to get the same number, which would cost less?"],
     "How did you work out which pack was the better buy?") };
 }
 
