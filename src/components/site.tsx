@@ -24,7 +24,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14, plus over 100 to play any time.</p></div>
+        <div><b className="s-logo"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14+, plus over 100 to play any time.</p></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -50,7 +50,7 @@ export function Hero() {
             <Link href="/play" className="s-btn">Play today&apos;s games</Link>
             <Link href="/how-it-works" className="s-link">How it works</Link>
           </div>
-          <p className="s-meta">Ages 7 to 14. Over 100 games. No account. Free in early access.</p>
+          <p className="s-meta">Ages 7 to 14+. Over 100 games. No account. Free in early access.</p>
         </div>
         <div className="s-exhibit" aria-label="An example game, guessing how many marbles are in a jar">
           <div className="s-ex-wall">
@@ -80,7 +80,7 @@ const GALLERIES = [
   { n: 13, min: 5, name: "Build and fix", what: "Test a paper plane, a bridge, a broken torch. Change one thing, test again.", img: "tool" },
   { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
   { n: 14, min: 5, name: "Real or fake?", what: "Spot the warning signs in a message, pick who would really know, decide before you share.", img: "speech-balloon" },
-  { n: 15, min: 6, name: "Challenge", what: "Contest-style puzzles for ages 10 to 14: magic squares, matchstick sums, folding cubes, weighing coins, truth-tellers and fibbers.", img: "crown" },
+  { n: 15, min: 6, name: "Challenge", what: "Contest-style puzzles for ages 10 to 14+: magic squares, matchstick sums, folding cubes, weighing coins, truth-tellers and fibbers.", img: "crown" },
   { n: 4, min: 5, name: "AI skills", what: "Catch an AI's mistakes, fix bad training data, see how chat AI picks its next word, spot chatbot red flags, use AI to learn rather than copy.", img: "robot" },
 ];
 
