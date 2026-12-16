@@ -368,14 +368,15 @@ function tickets(r: R, l: number): TicketsP {
   for (;;) {
     const adults = int(r, l >= 3 ? 2 : 1, l >= 4 ? 4 : 2), kids = int(r, 2, [2, 3, 4, 5, 6][l - 1]);
     const adult = int(r, 8, 14), child = int(r, 4, adult - 2);
-    const family = l >= 2 ? 2 * adult + 2 * child - int(r, 3, 8) : 999;
+    // Every level has a deal to spot (a level with only single tickets had nothing to work out).
+    const family = 2 * adult + 2 * child - (l === 1 ? int(r, 5, 9) : int(r, 3, 8));
     const group = l >= 4 ? 6 * child + int(r, 2, 10) : 0;
     const p = { adults, kids, adult, child, family, group, place: pick(r, ["the zoo", "the science museum", "the aquarium", "the castle"]) } as TicketsP;
     p.best = ticketsBest(p);
     const singles = adults * adult + kids * child;
-    if (l >= 2 && p.best >= singles) continue;
+    if (p.best >= singles) continue;
     if (l >= 4 && p.best === ticketsBest({ ...p, group: 0 })) continue;
-    return { ...p, ...coach(`${adults} adult${adults > 1 ? "s" : ""} and ${kids} children go to ${p.place}. Tickets: adult $${adult}, child $${child}${l >= 2 ? `, family (2 adults + 2 children) $${family}` : ""}${group ? `, group (any 6 people) $${group}` : ""}. Find the cheapest way in.`,
+    return { ...p, ...coach(`${adults} adult${adults > 1 ? "s" : ""} and ${kids} children go to ${p.place}. Tickets: adult $${adult}, child $${child}, family (2 adults + 2 children) $${family}${group ? `, group (any 6 people) $${group}` : ""}. Find the cheapest way in.`,
       ["Work out what single tickets would cost. That's the price to beat.", "A family ticket is a bargain only if you fill it.", "Try a mix: a deal ticket for some people, singles for the rest."],
       "How did you know you'd found the cheapest way?", [p.best]) };
   }

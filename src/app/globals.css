@@ -1411,6 +1411,9 @@ ol.ms-notes li{display:list-item}
 .ms-next>span{background:var(--paper);border-radius:12px;padding:8px 10px}
 .ms-next .want{box-shadow:inset 0 0 0 2px var(--gal-deep)}
 .ms-next .got{background:var(--good-soft)}
+.ms-next em{float:right;font:700 11px/1 var(--body);font-style:normal;text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:99px;margin-left:8px}
+.ms-next em.goal{background:var(--gal-deep);color:#fff}
+.ms-next em.now{background:var(--good-soft);color:var(--ink)}
 .ms-slide{display:grid;grid-template-columns:40px minmax(0,1fr) 40px 48px;align-items:center;gap:8px}
 .ms-slide button{width:40px;height:40px;border:0;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule);font:700 20px/1 var(--head);color:var(--ink)}
 .ms-slide b{font:700 20px/1 var(--head);text-align:right;font-variant-numeric:tabular-nums}
