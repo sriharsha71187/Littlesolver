@@ -127,7 +127,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
   return (
     <>
       <div className="stage terr">
-        <Placard title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Can everyone get the same?`} />
+        <Placard title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Cut them up and share the slices so everyone gets the same.`} />
         <div className="plinth enter">
           <div className="case-row">
             {cut.map((c, i) => (
@@ -250,7 +250,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
   return (
     <>
       <div className="stage terr">
-        <Placard title={p.title} line={ranked ? "Turn the clock to run the race." : "Tap them in the order you think they'll finish."} />
+        <Placard title={p.title} line={ranked ? "Turn the clock to run the race." : "Which will win the race? Put them in the order you think they'll finish."} />
         <div className="plinth enter"><div className="race" style={{ gridTemplateColumns: `repeat(${n},minmax(0,1fr))` }}>
           {p.lanes.map((l) => (
             <button key={l.id} className="lane" aria-disabled={ranked} onClick={() => !ranked && !order.includes(l.id) && setOrder([...order, l.id])}>
@@ -629,7 +629,7 @@ export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) =
   return (
     <>
       <div className="stage terr">
-        <Placard title="Pack the crate" line={done ? "Packed tight. Not a single gap." : `Fit every piece in the crate with no gaps. Pick a piece, then tap where its first square goes.${p.rotate ? " You can turn pieces." : ""}`} />
+        <Placard title="Pack the crate" line={done ? "Packed tight. Not a single gap." : `Fit every piece in the crate with no gaps.${p.rotate ? " You can turn pieces." : ""}`} />
         <div className="plinth enter">
           <div className="crate" style={{ gridTemplateColumns: `repeat(${p.w},minmax(0,1fr))`, aspectRatio: `${p.w}/${p.h}` }}>
             {Array.from({ length: p.w * p.h }, (_, i) => {
@@ -653,7 +653,7 @@ export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) =
               ))}
             </div>
             {p.rotate && sel !== null && <button className="go ghost" onClick={() => setShapes({ ...shapes, [sel]: rotateCells(shapes[sel]) })}>Turn this piece</button>}
-            {bumps > 0 && <SolLine text="That spot is too small or off the edge. The first square of the piece goes where you tap." />}
+            {bumps > 0 && <SolLine text="That spot is too small or off the edge. The top-left corner of the piece goes where you tap." />}
             <Guide exhibit="space" onClue={() => setClues((c) => c + 1)} situation={`${Object.keys(placed).length} of ${p.pieces.length} pieces placed.`} idle="Try the oddest-shaped piece first." />
           </>
         )}

@@ -2,6 +2,7 @@
 import { createContext, useContext, useState } from "react";
 import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 import { STORY } from "@/lib/catalog";
+import { HOW } from "@/lib/howto";
 
 export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
@@ -12,7 +13,7 @@ export const PuzzleCtx = createContext<{ date: string; level: number; room: numb
 // The button that ends a game: on to the next game, or to the end of the day after the last one.
 export function NextRoom({ onClick }: { onClick: () => void }) {
   const { last, free, shuffle } = useContext(PuzzleCtx);
-  return <button className="go" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "All done" : "Next game"}</button>;
+  return <button className="go next" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "All done" : "Next game"}</button>;
 }
 
 export function Speaker() {
@@ -36,13 +37,15 @@ export function Placard({ title, line }: { no?: string; title: string; line: str
   const { room, of, free, game } = useContext(PuzzleCtx);
   const no = free ? "Free play" : `Game ${room} of ${of ?? 5}`;
   const story = game ? STORY[game] : undefined;
+  const how = game ? HOW[game] : undefined;
   return (
     <div className="placard">
       <span className="no">{no}</span>
       <h2>{title}</h2>
-      <button className="say" onClick={() => readAloud(`${title}. ${story ? story + " " : ""}${line}`)} aria-label="Read this label aloud"><Speaker /></button>
+      <button className="say" onClick={() => readAloud(`${title}. ${story ? story + " " : ""}${line}${how ? " " + how : ""}`)} aria-label="Read this label aloud"><Speaker /></button>
       {story && <p className="story">{story}</p>}
       <p>{line}</p>
+      {how && <div className="how"><span aria-hidden="true">👉</span><b>{how}</b></div>}
     </div>
   );
 }

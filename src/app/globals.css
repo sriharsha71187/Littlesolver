@@ -1610,3 +1610,20 @@ ol.ms-notes li{display:list-item}
   .gl-rooms{gap:8px}
   .gl-room{padding:20px 24px}
 }
+
+/* ---------- Dec 17: say what to touch. Every placard has a "how" line with a pointing hand, and the
+   first time a child opens a game testers found hard to start, the first thing to touch pulses. ---------- */
+.placard .how{grid-column:1/-1;order:3;display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 12px;border-radius:12px;background:color-mix(in oklab,var(--gal,var(--paper-2)) 45%,var(--card));color:var(--ink)}
+.placard .how span{font-size:18px;line-height:1.2;flex:none}
+.placard .how b{font:600 15px/1.35 var(--body)}
+.scene:has(.deck .next) .placard .how{display:none}
+/* The story sets the scene, so it comes first, right under the title, where it can't get lost. */
+.placard p.story{order:1;margin-top:4px;font:600 15px/1.4 var(--body);color:var(--gal-deep,var(--muted))}
+.placard>p:not(.story){order:2}
+[data-first]{position:relative;animation:firstmove 1.3s ease-out infinite;z-index:3}
+[data-first]::after{content:"👆";position:absolute;left:50%;top:100%;margin-left:-14px;font-size:28px;line-height:1;pointer-events:none;animation:firsttap 1.3s ease-in-out infinite;z-index:4}
+[data-first=down]::after{content:"👇";top:auto;bottom:100%;animation-name:firstpress}
+@keyframes firstpress{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}
+@keyframes firstmove{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--gal-deep,var(--ink)) 70%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes firsttap{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){[data-first],[data-first]::after{animation:none}[data-first]{box-shadow:0 0 0 4px var(--gal-deep,var(--ink))}}

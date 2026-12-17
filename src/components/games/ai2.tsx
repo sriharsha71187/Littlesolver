@@ -85,7 +85,7 @@ export function LabelsGame({ p, onDone }: { p: LabelsP; onDone: Done }) {
     c.setSay(`${plural(bad, "label")} still ${bad === 1 ? "is" : "are"} wrong. The robot would learn ${bad === 1 ? "that mistake" : "those mistakes"}.`);
   }
   return (
-    <Room top title="Fix the labels" line={`These photos will teach a robot "${p.task}" Some labels are wrong. Tap a photo to swap its label, then train the robot.`}
+    <Room top title="Fix the labels" line={`These photos will teach a robot "${p.task}" Some labels are wrong. Fix them before the robot learns.`}
       deck={c.ok ? (
         <Finish summary="Clean labels. The robot learned it right." situation={`Fixed training labels for "${p.task}"`} prompt="What would the robot get wrong if you'd left those labels?" good={c.tries <= 1 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -110,7 +110,7 @@ export function FairDataGame({ p, onDone }: { p: FairP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Train it fairly" line={`The monster school's door camera learns faces from ${p.k} photos. Most photos look alike. Pick ${p.k} so it learns every ${p.need.map((n) => ({ color: "colour", size: "size", horns: "kind of horns", spots: "kind of spots" })[n]).join(", ")}.`}
+    <Room top title="Train it fairly" line={`The door camera only learns from ${p.k} photos. Pick ${p.k} that, together, show every ${p.need.map((n) => ({ color: "colour", size: "size", horns: "kind of horns", spots: "kind of spots" })[n]).join(", ")}.`}
       deck={c.ok ? (
         <Finish summary="Fair training: every kind of monster can get in." situation="Chose fair training examples for a face camera." prompt="What happens to people an AI never saw while it was learning?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -141,7 +141,7 @@ export function NextWordGame({ p, onDone }: { p: NextP; onDone: Done }) {
   }
   function guess(i: number) { if (i === top) return c.setOk(true); c.tried(); c.setSay(`The machine always picks the word it has seen most. Look at your tally.`); }
   return (
-    <Room top title="Next word machine" line={stage === "count" ? `This little AI learned from these sentences. Tap the word that comes after "${p.context}" in each sentence. Only count exact matches.` : `Someone types "${p.context}…". Which word will the machine say next?`}
+    <Room top title="Next word machine" line={stage === "count" ? `This little AI learned from these sentences. Count which word comes after "${p.context}" most often. Only exact matches count.` : `Someone types "${p.context}…". Which word will the machine say next?`}
       deck={c.ok ? (
         <Finish summary={`It says "${p.words[top]}", because that came next most often (${p.counts[top]} times). That's how chat AIs pick words, with far more reading.`} situation="Counted words to predict like a language model." prompt="Why does an AI's guess depend on what it read before?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -238,7 +238,7 @@ export function TreeGame({ p, onDone }: { p: TreeP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Yes or no robot" line="A robot guesses animals by asking yes-or-no questions. Pick questions until every animal has a different set of answers. Use as few as you can."
+    <Room top title="Yes or no robot" line="Help the robot tell these animals apart with yes-or-no questions. Ask until no two animals have the same answers. Use as few questions as you can."
       deck={c.ok ? (
         <Finish summary={`Every animal told apart with ${plural(used.length, "question")}.`} situation="Chose yes/no questions to tell animals apart." prompt="What makes a yes-or-no question a good one?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -271,7 +271,7 @@ export function RedFlagsGame({ p, onDone }: { p: RedP; onDone: Done }) {
   }
   function next() { if (at + 1 < p.chats.length) { setAt(at + 1); setOn([]); setShown(false); c.setSay(""); } else c.setOk(true); }
   return (
-    <Room top title="Chatbot red flags" line="Read the chat. Tap every chatbot message that's a red flag: asking for personal things, secrets, pretending to be human, pressure, or being sure when it's wrong."
+    <Room top title="Chatbot red flags" line="Find every chatbot message that's a red flag: asking for private things or secrets, pretending to be a person, pushing you, or being sure when it's wrong."
       deck={c.ok ? (
         <Finish summary={`${right} of ${p.chats.length} chats spotted perfectly.`} situation="Spotted red flags in chatbot conversations." prompt="What would you do if a chatbot said one of those things?" good={right === p.chats.length && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (

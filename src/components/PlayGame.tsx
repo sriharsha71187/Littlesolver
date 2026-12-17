@@ -7,6 +7,7 @@ import { buildDay, GALLERY_STRAND, type Levels } from "@/lib/daily";
 import type { GameInfo } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
 import GameView from "./games";
+import FirstMove from "./FirstMove";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
 
 export default function PlayGame({ game, date, seed, levels, onDone }: { game: GameInfo; date: string; seed: string; levels: Levels; onDone: (r: Result) => void }) {
@@ -15,8 +16,9 @@ export default function PlayGame({ game, date, seed, levels, onDone }: { game: G
   // Built once per game and puzzle, so a level change after finishing doesn't reshuffle the screen.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const day = useMemo(() => buildDay(date, levels, { [g]: game.id }), [date, game.id, seed]);
-  if (isNewGame(game.id)) return <GameView id={game.id} seed={seed} level={level} onDone={onDone} />;
+  if (isNewGame(game.id)) return <><FirstMove id={game.id} /><GameView id={game.id} seed={seed} level={level} onDone={onDone} /></>;
   return <>
+    <FirstMove id={game.id} />
     {g === "warm" && <Warmup p={day.warm} date={day.date} onDone={onDone} />}
     {g === "core" && day.core.kind === "shares" && <Shares p={day.core} onDone={onDone} />}
     {g === "core" && day.core.kind === "balance" && <Balance p={day.core} onDone={onDone} />}
