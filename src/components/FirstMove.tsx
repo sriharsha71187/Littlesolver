@@ -16,9 +16,9 @@ export default function FirstMove({ id }: { id: string }) {
       const [css, text] = sel.split("|");
       el = [...document.querySelectorAll(`main ${css}`)].find((e) => !text || (e.textContent ?? "").trim().startsWith(text)) ?? null;
       if (!el) return;
-      // A finger pressing down on it from above (👇), like a tap. Only when there's no room above
-      // (right under the top bar) does it point up from below instead (👆).
-      el.setAttribute("data-first", el.getBoundingClientRect().top > 100 ? "down" : "up");
+      // Buttons in the control bar get a finger pressing down from above (👇). Things to pick in
+      // the game itself (cards, options, squares) get a hand pointing up from below (👆).
+      el.setAttribute("data-first", el.closest(".deck") && el.getBoundingClientRect().top > 100 ? "down" : "up");
     }, 500);
     const stop = (e: Event) => {
       if (!(e.target as Element)?.closest?.(".stage, .deck")) return;
