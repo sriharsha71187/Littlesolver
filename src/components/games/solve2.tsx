@@ -35,7 +35,7 @@ export function LemonadeGame({ p, onDone }: { p: LemonP; onDone: Done }) {
     c.setSay(k === 0 ? "That's not the price that makes the most. Work out the money for each row." : `Your number ${k + 1} isn't right. Check the money for ${cash(p.rows[order[k]].price)} again.`);
   }
   return (
-    <Room top title="Lemonade stand" line={`A higher price sells fewer cups.${p.cost ? ` Each cup costs ${cash(p.cost)} to make.` : ""}${p.fee ? ` The stall costs ${cash(p.fee)} for the day.` : ""} Tap the prices from the one that makes the most money to the least.`}
+    <Room top title="Lemonade stand" line={`A higher price sells fewer cups.${p.cost ? ` Each cup costs ${cash(p.cost)} to make.` : ""}${p.fee ? ` The stall costs ${cash(p.fee)} for the day.` : ""} Which price makes the most money? Rank them, most to least.`}
       deck={c.ok ? (
         <Finish summary={`Best price: ${cash(p.rows[right[0]].price)}, making ${cash(profits[right[0]])}. ${p.rows.map((r, i) => `${cash(r.price)}: ${cash(profits[i])}`).join(", ")}.`} situation="Ranked lemonade prices by money made." prompt="Why doesn't the highest price make the most money?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -65,7 +65,7 @@ export function SeatsGame({ p, onDone }: { p: SeatsP; onDone: Done }) {
   const tap = (i: number) => { setAt((a) => a.map((t, j) => (j === i ? (t === null ? 0 : t + 1 >= p.tables ? null : t + 1) : t))); c.setSay(""); };
   function check() { c.tried(); const bad = seatsProblem(p, at); if (bad) c.setSay(bad); else c.setOk(true); }
   return (
-    <Room top title="Seat the guests" line={`${p.tables} tables, ${p.cap} seats at each. Tap a guest to move them to a table. Follow every note.`}
+    <Room top title="Seat the guests" line={`${p.tables} tables, ${p.cap} seats at each. Seat everyone so every note below comes true.`}
       deck={c.ok ? (
         <Finish summary="Everyone is seated and every note is followed." situation="Seated party guests with clues." prompt="Which note did you deal with first, and why?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -132,7 +132,7 @@ export function JugsGame({ p, onDone }: { p: JugsP; onDone: Done }) {
   const [a, b] = v;
   const ab = Math.min(a, p.b - b), ba = Math.min(b, p.a - a);
   return (
-    <Room top title="Exactly right" line={`You need exactly ${p.target} litres of ${p.what}. You have a ${p.a} L jug and a ${p.b} L jug with no marks, and a tap.`}
+    <Room top title="Exactly right" line={`Get exactly ${p.target} ${p.target === 1 ? "litre" : "litres"} of ${p.what} into one jug. Your jugs hold ${p.a} L and ${p.b} L and have no marks. There's a tap to fill them.`}
       deck={c.ok ? (
         <Finish summary={`${p.target} litres in ${plural(moves, "move")}. The fewest possible is ${p.best}.`} situation={`Measured ${p.target} L with ${p.a} L and ${p.b} L jugs.`} prompt="Which move was the clever one?" good={moves <= p.best + 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -192,7 +192,7 @@ export function RiverGame({ p, onDone }: { p: RiverP; onDone: Done }) {
   }
   const bank = (side: boolean) => p.items.map((it, i) => ({ it, i })).filter(({ i }) => far[i] === side && !boat.includes(i));
   return (
-    <Room top title="Across the river" line={`Get everything across. The boat holds you and ${p.cap === 1 ? "one thing" : "two things"}. Never leave ${rules}. Tap things to load them, then row.`}
+    <Room top title="Across the river" line={`Get everything across. The boat holds you and ${p.cap === 1 ? "one thing" : "two things"}. Never leave ${rules}.`}
       deck={c.ok ? (
         <Finish summary={`Everyone across in ${plural(trips, "crossing")}. The fewest is ${p.best}.`} situation="Solved a river crossing puzzle." prompt="When did you have to bring something back, and why?" good={trips <= p.best + 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -227,7 +227,7 @@ export function WaterGame({ p, onDone }: { p: WaterP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Holiday watering" line={`You water everything the day you leave and the day you're back (after day ${p.days}). Tap the days your neighbour should come. Fewest visits wins.`}
+    <Room top title="Holiday watering" line={`You water everything the day you leave and the day you're back (after day ${p.days}). No plant may go too long without water. Use as few neighbour visits as you can.`}
       deck={c.ok ? (
         <Finish summary={`Every plant survives with ${plural(vis.length, "visit")}.`} situation="Planned the fewest watering visits." prompt="Why did only one plant really matter?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -304,7 +304,7 @@ export function RidesGame({ p, onDone }: { p: RidesP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Theme park day" line={`The park closes in ${p.time} minutes. Each ride shows its wait-and-ride time and how many fun stars it's worth. Pick rides to get at least ${p.need} stars.`}
+    <Room top title="Theme park day" line={`Get at least ${p.need} fun stars before the park closes in ${p.time} minutes. Each ride shows its time (queue and ride) and its stars.`}
       deck={c.ok ? (
         <Finish summary={`${stars} stars in ${used} minutes.${stars === best ? " That's the most possible!" : ` The best possible was ${best}.`}`} situation="Planned a theme park day in limited time." prompt="Did you pick the rides with the most stars? Why or why not?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -341,7 +341,7 @@ export function MapGame({ p, onDone }: { p: MapP; onDone: Done }) {
   }
   const X = (x: number) => 44 + x * 116, Y = (y: number) => 30 + y * 124;
   return (
-    <Room top title="Shortest way" line={`Walk from Home to School${p.via !== null ? `, stopping at the ${p.places[p.via].name}` : ""}, as fast as you can. The numbers are minutes. Tap places to walk there; tap the last one again to go back.`}
+    <Room top title="Shortest way" line={`Walk from Home to School${p.via !== null ? `, stopping at the ${p.places[p.via].name}` : ""}, as fast as you can. The numbers on the roads are minutes.`}
       deck={c.ok ? (
         <Finish summary={`${t} minutes: the fastest way.`} situation="Found the shortest route on a map." prompt="How did you know there wasn't a faster way?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -385,7 +385,7 @@ export function BillGame({ p, onDone }: { p: BillP; onDone: Done }) {
   }
   const sharedTotal = p.shared.reduce((s, x) => s + x.price, 0);
   return (
-    <Room top title="Split the bill" line={`Shared food is split evenly${p.own.some(Boolean) ? "; everyone pays for their own drink" : ""}${p.coupon ? `. A coupon takes ${cash(p.coupon)} off the shared food` : ""}. Tap a friend, then tap money to give them what they owe.`}
+    <Room top title="Split the bill" line={`Shared food is split evenly${p.own.some(Boolean) ? "; everyone pays for their own drink" : ""}${p.coupon ? `. A coupon takes ${cash(p.coupon)} off the shared food` : ""}. Work out what each friend owes, and collect it.`}
       deck={c.ok ? (
         <Finish summary={`${p.friends.map((f, i) => `${f} ${cash(p.owes[i])}`).join(", ")}. Fair!`} situation="Split a restaurant bill fairly." prompt="How can you check everyone's amounts add up to the bill?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -462,7 +462,7 @@ export function TicketsGame({ p, onDone }: { p: TicketsP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Cheapest tickets" line={`${plural(p.adults, "adult")} and ${plural(p.kids, "child").replace("childs", "children")} are going to ${p.place}. Tap tickets to buy them. Get everyone in for the least money.`}
+    <Room top title="Cheapest tickets" line={`${plural(p.adults, "adult")} and ${plural(p.kids, "child").replace("childs", "children")} are going to ${p.place}. Get everyone in for the least money.`}
       deck={c.ok ? (
         <Finish summary={`Everyone in for $${cost}, the cheapest way.`} situation="Found the cheapest mix of tickets." prompt="How did you know you'd found the cheapest way?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (

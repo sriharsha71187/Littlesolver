@@ -165,7 +165,7 @@ export function FenceGame({ p, onDone }: { p: FenceP; onDone: Done }) {
   }
   const max = p.maxSide;
   return (
-    <Room top title="Fence the rabbit pen" line={built ? "The rabbits have room to hop." : `You have ${p.fence} m of fence. Build a rectangle with at least ${p.need} squares of space inside. Each square is 1\u00a0m by 1\u00a0m.`}
+    <Room top title="Fence the rabbit pen" line={built ? "The rabbits have room to hop." : `You have ${p.fence} m of fence. Make a rectangle pen with at least ${p.need} squares inside for the rabbits. Each square is 1\u00a0m by 1\u00a0m.`}
       deck={built ? (
         <Finish summary={`A ${w} by ${h} pen: ${area} squares inside, ${used} m of fence.${area === best ? " That's the most room possible." : ` The most room possible with ${p.fence} m is ${best} squares.`}`}
           situation={`Built a pen with ${p.fence} m of fence.`} prompt="What did you notice about long thin pens and square ones?" good={tries <= 2 && clues < 2} clues={clues} onDone={onDone} />
