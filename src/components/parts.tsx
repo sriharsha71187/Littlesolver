@@ -45,7 +45,7 @@ export function Placard({ title, line }: { no?: string; title: string; line: str
       <button className="say" onClick={() => readAloud(`${title}. ${story ? story + " " : ""}${line}${how ? " " + how : ""}`)} aria-label="Read this label aloud"><Speaker /></button>
       {story && <p className="story">{story}</p>}
       <p>{line}</p>
-      {how && <div className="how"><span aria-hidden="true">👆</span><b>{how}</b></div>}
+      {how && <div className="how"><span aria-hidden="true">👉</span><b>{how}</b></div>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 // The first time a child opens a game that testers found hard to start, the first thing to touch
-// pulses with a pointing hand. It stops at their first tap, and doesn't come back for that game.
+// pulses with a hand pointing at it. It stops at their first tap, and doesn't come back for that game.
 import { useEffect } from "react";
 import { FIRST } from "@/lib/howto";
 
@@ -15,7 +15,10 @@ export default function FirstMove({ id }: { id: string }) {
     const t = setTimeout(() => {
       const [css, text] = sel.split("|");
       el = [...document.querySelectorAll(`main ${css}`)].find((e) => !text || (e.textContent ?? "").trim().startsWith(text)) ?? null;
-      el?.setAttribute("data-first", "");
+      if (!el) return;
+      // A finger pressing down on it from above (👇), like a tap. Only when there's no room above
+      // (right under the top bar) does it point up from below instead (👆).
+      el.setAttribute("data-first", el.getBoundingClientRect().top > 100 ? "down" : "up");
     }, 500);
     const stop = (e: Event) => {
       if (!(e.target as Element)?.closest?.(".stage, .deck")) return;

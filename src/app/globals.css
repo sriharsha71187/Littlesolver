@@ -1621,7 +1621,9 @@ ol.ms-notes li{display:list-item}
 .placard p.story{order:1;margin-top:4px;font:600 15px/1.4 var(--body);color:var(--gal-deep,var(--muted))}
 .placard>p:not(.story){order:2}
 [data-first]{position:relative;animation:firstmove 1.3s ease-out infinite;z-index:3}
-[data-first]::after{content:"👆";position:absolute;left:50%;top:100%;margin-left:-4px;font-size:28px;line-height:1;pointer-events:none;animation:firsttap 1.3s ease-in-out infinite;z-index:4}
+[data-first]::after{content:"👆";position:absolute;left:50%;top:100%;margin-left:-14px;font-size:28px;line-height:1;pointer-events:none;animation:firsttap 1.3s ease-in-out infinite;z-index:4}
+[data-first=down]::after{content:"👇";top:auto;bottom:100%;animation-name:firstpress}
+@keyframes firstpress{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}
 @keyframes firstmove{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--gal-deep,var(--ink)) 70%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes firsttap{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){[data-first],[data-first]::after{animation:none}[data-first]{box-shadow:0 0 0 4px var(--gal-deep,var(--ink))}}
