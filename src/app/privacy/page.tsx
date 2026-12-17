@@ -4,7 +4,7 @@ import { SiteFooter, SiteNav } from "@/components/site";
 
 export const metadata: Metadata = { title: "Privacy policy, Figurd" };
 
-// Plain-language policy. Keep it in step with the Google Play Data safety form.
+// Plain-language policy. Keep it in step with the Google Play Data safety form and the App Store privacy labels.
 export default function Privacy() {
   return (
     <div className="site">
@@ -29,7 +29,7 @@ export default function Privacy() {
             </ul>
 
             <h3>Hints</h3>
-            <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model to word the hint. The nickname and any other details are never sent, and providers are told not to store or train on it.</p>
+            <p>When a child taps Hint, a short description of the puzzle on screen may be sent to an AI model (through OpenRouter) to word the hint. The nickname, age and any other details are never sent, providers are told not to store or train on it, and we don&apos;t keep it. If the AI is unavailable, a built-in hint is shown instead.</p>
 
             <h3>Anonymous usage counts</h3>
             <p>On littlesolver.app and in the Android app we count visits and a few actions: the app being opened, which games are started and finished, the level they were played at, how many games were played in a day, and the age picked when setting up. The website uses Vercel Web Analytics directly. No cookies are set, nothing is stored on the device for this, and no record is kept of who anyone is: website visitors are counted from a scrambled value that resets every day. The Android app sends the same counts to our own server, which checks that each one is only a game name, a number or a fixed word and passes it on to Vercel Web Analytics without the phone&rsquo;s network address, so app counts can&rsquo;t be tied to a person, a phone or a place. We never send the nickname, badge, family code, a device or advertising ID, or anything a child types, and the counts are never used for ads or sold. The iOS app sends none of this.</p>
