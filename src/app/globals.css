@@ -1225,6 +1225,7 @@ a.today-go{display:grid;place-items:center;text-decoration:none}
 .today-end h2{margin:0;font:700 26px/1.1 var(--head);color:var(--good)}
 .today-end p{margin:6px 0 14px;font:500 15px/1.4 var(--body);color:var(--muted)}
 .today-end .today-games li{cursor:default}
+.today-end .today-games li.skipped{display:block;padding:0}
 .today-go{width:100%;font:700 19px/1.1 var(--body)}
 .today.done h2{color:var(--good)}
 .home-links{display:grid;gap:12px}

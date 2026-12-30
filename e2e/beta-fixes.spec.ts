@@ -154,6 +154,9 @@ test("a daily game can be skipped, and tried again later", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "3 of 5 done" })).toBeVisible();
   await expect(page.getByText("You skipped 2.")).toBeVisible();
   await textFits(page, "end of day with skips");
+  // The button fills its row, so the name isn't squeezed under the arrow.
+  const row = page.locator(".today-end li.skipped").first();
+  expect((await row.getByRole("button").boundingBox())!.width).toBeGreaterThan((await row.boundingBox())!.width - 2);
   const l = await log(page);
   expect(l.day?.skipped).toEqual(games.slice(3));
   expect(l.day?.games).toHaveLength(3);
