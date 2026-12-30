@@ -6,7 +6,7 @@
 // Shuffle plays games back to back, picked at random, until the child stops: no trip back
 // to the list between games. A shuffle bag means no game repeats until all have come up.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GALLERY_STRAND, nextLevels, STRAND_NAMES, startLevels, type GalleryId, type Levels } from "@/lib/daily";
 import { GAMES, type GameInfo } from "@/lib/catalog";
 import { loadProfile, saveProfile } from "@/lib/profile";
@@ -50,6 +50,7 @@ export default function FreePlay() {
   const [last, setLast] = useState<Run | null>(null);
   const [only, setOnly] = useState<GalleryId | null>(null);
   const [more, setMore] = useState(false);
+  const saved = useRef(false); // the result of the game on screen is in
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLevels(loadProfile()?.levels ?? startLevels(9));
@@ -58,6 +59,7 @@ export default function FreePlay() {
 
   function start(g: GameInfo, lv: Levels = levels!) {
     const d = randomDate();
+    saved.current = false;
     setGame(g);
     setDate(d);
     setSeed(`free:${d}:${round}`);
@@ -145,18 +147,21 @@ export default function FreePlay() {
   }
 
   const g = game.room;
+  // Runs as soon as the result shows; the button on the result screen then only moves on.
   const done = (r: { good: boolean; clues: number }) => {
+    if (saved.current) return;
+    saved.current = true;
     recordResult({ game: game.id, area: GALLERY_STRAND[g], good: r.good, clues: r.clues, level: levels[GALLERY_STRAND[g]], free: true });
     track("Game finished", { game: game.id, outcome: outcome(r) });
     const next = nextLevels(levels, { strand: GALLERY_STRAND[g], clues: r.clues, good: r.good });
     setLevels(next);
     const prof = loadProfile();
     if (prof) saveProfile({ ...prof, levels: next });
-    if (run) setRun(draw({ ...run, played: run.played + 1, solved: run.solved + (r.good ? 1 : 0) }, game.id, next));
-    else back();
+    if (run) setRun({ ...run, played: run.played + 1, solved: run.solved + (r.good ? 1 : 0) });
   };
+  const next = () => { if (run) setRun(draw(run, game.id)); else back(); };
   return (
-    <PuzzleCtx.Provider value={{ date, level: levels[GALLERY_STRAND[g]], room: 1, last: true, free: true, shuffle: !!run, game: game.id, seed }}>
+    <PuzzleCtx.Provider value={{ date, level: levels[GALLERY_STRAND[g]], room: 1, last: true, free: true, shuffle: !!run, game: game.id, seed, next }}>
       <main className={`app g-${g}`} key={round}>
         <div className="scene">
           <div className="band sign" style={{ gridTemplateColumns: "auto minmax(0,1fr) auto" }}>

@@ -1,6 +1,6 @@
 # Figurd
 
-Five new hands-on puzzle games every day for kids aged 7 to 14, plus over 100 games to play any time.
+Five new hands-on puzzle games every day for kids aged 7 to 14+, plus over 100 games to play any time.
 
 - **Home (/play)**: today's 5 games, picked at random each day (one per kind of thinking, the same for everyone that day; see `dailyGames` in `src/lib/daily.ts`). Play them in any order.
 - **Free play (/play/games)**: every game, any time, or shuffle them back to back.

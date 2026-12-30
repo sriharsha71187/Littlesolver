@@ -90,7 +90,7 @@ export function Warmup({ p, date, onDone }: { p: WarmPuzzle; date: string; onDon
             </div>
             <Explain exhibit="warm" situation={`The child guessed ${guess}; the real count is ${p.count}.`}
               prompt={`${close ? "Really close. Sharp guess." : `Off by ${off}.`} How did you decide?`} placeholder="I counted one part, then..."
-              onSaved={() => {}} done={<NextRoom onClick={() => onDone({ guess, off, good: close, clues })} />} />
+              onSaved={() => {}} done={<NextRoom save={() => onDone({ guess, off, good: close, clues })} />} />
           </>
         )}
       </div>
@@ -127,7 +127,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
   return (
     <>
       <div className="stage terr">
-        <Placard title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Can everyone get the same?`} />
+        <Placard title="Fair shares" line={`${p.items} ${p.food}s, ${p.friends} friends. Cut them up and share the slices so everyone gets the same.`} />
         <div className="plinth enter">
           <div className="case-row">
             {cut.map((c, i) => (
@@ -153,7 +153,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
             <div className="flaps" style={{ gridTemplateColumns: `repeat(${Math.min(p.friends, 8)},minmax(0,1fr))` }}>{plates.map((n, i) => <div className="flap" key={i}><b>{n}</b><span>{names[i]}</span></div>)}</div>
             <Explain exhibit="core" situation={`All cut; each of ${p.friends} friends has ${plates[0]} slices and ${left} slices are left.`}
               prompt={`Everyone has ${plates[0]}, and ${left} ${left === 1 ? "is" : "are"} left. What should they do?`} placeholder="They could..."
-              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
+              onSaved={setIdea} done={<NextRoom save={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -197,7 +197,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
                 {p.leftBlocks.map((b, i) => <g key={i} transform={`translate(${-30 + i * 32} 16)`}><rect width="28" height="30" fill="var(--wall)" /><text x="14" y="21" textAnchor="middle" fill="var(--enamel)" style={{ font: "800 14px var(--head)" }}>{b}</text></g>)}
               </g>
               <g transform="translate(220 66)"><line x1="0" y1="0" x2="-26" y2="46" stroke="var(--ink)" strokeWidth="2" /><line x1="0" y1="0" x2="26" y2="46" stroke="var(--ink)" strokeWidth="2" /><rect x="-36" y="46" width="72" height="8" fill="var(--ink)" />
-                {pan.slice(0, 8).map((w, i) => <g key={i} transform={`translate(${-34 + (i % 4) * 17} ${30 - Math.floor(i / 4) * 16})`}><rect width="16" height="15" rx="3" fill="var(--orange)" stroke="var(--ink)" /><text x="8" y="11.5" textAnchor="middle" style={{ font: "800 10px var(--head)" }}>{w}</text></g>)}
+                {pan.slice(0, 12).map((w, i) => <g key={i} transform={`translate(${-34 + (i % 4) * 17} ${30 - Math.floor(i / 4) * 16})`}><rect width="16" height="15" rx="3" fill="var(--orange)" stroke="var(--ink)" /><text x="8" y="11.5" textAnchor="middle" style={{ font: "800 10px var(--head)" }}>{w}</text></g>)}
               </g>
             </g>
           </svg>
@@ -206,9 +206,9 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
       <div className="deck">
         {finished ? (
           <>
-            <div className="flaps" style={{ gridTemplateColumns: `repeat(${ways.length},minmax(0,1fr))` }}>{ways.map((w) => <div className="flap" key={w}><b style={{ fontSize: 18 }}>{w}</b><span>a level way</span></div>)}</div>
+            <ul className="sums" aria-label="Ways you made it level">{ways.map((w) => <li key={w}><i aria-hidden="true">✓</i><b>{w.split("+").join(" + ")} = {p.target}</b></li>)}</ul>
             <Explain exhibit="core" situation={`The child balanced ${p.target} as ${ways.join(" and ")}.`} prompt="How did you know which weights to try?" placeholder="I started with..."
-              onSaved={setIdea} done={<NextRoom onClick={() => onDone({ clues, good: true, idea })} />} />
+              onSaved={setIdea} done={<NextRoom save={() => onDone({ clues, good: true, idea })} />} />
           </>
         ) : (
           <>
@@ -218,7 +218,7 @@ export function Balance({ p, onDone }: { p: BalancePuzzle; onDone: (r: Result) =
             </div>
             <div className="ctl">
               <button className="push" disabled={!level || ways.includes(key)} onClick={() => { setWays([...ways, key]); setPan([]); }}>{level ? (ways.includes(key) ? "Same way" : "It's level") : "Not level"}</button>
-              <div className="readout"><b>{pan.length ? pan.join("+") : "0"}</b><span>{level ? "Balanced." : sum < p.target ? "The left side is heavier." : "Too heavy on the right."}</span></div>
+              <div className="readout"><b className={pan.length > 4 ? "long" : ""}>{pan.length ? pan.join(pan.length > 4 ? " + " : "+") : "0"}</b><span>{level ? "Balanced." : sum < p.target ? "The left side is heavier." : "Too heavy on the right."}</span></div>
             </div>
             <Guide exhibit="core" onClue={() => setClues((c) => c + 1)} situation={`Right pan holds ${pan.join("+") || "nothing"}.`} idle="Try some weights first." />
           </>
@@ -250,7 +250,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
   return (
     <>
       <div className="stage terr">
-        <Placard title={p.title} line={ranked ? "Turn the clock to run the race." : "Tap them in the order you think they'll finish."} />
+        <Placard title={p.title} line={ranked ? "Turn the clock to run the race." : "Which will win the race? Put them in the order you think they'll finish."} />
         <div className="plinth enter"><div className="race" style={{ gridTemplateColumns: `repeat(${n},minmax(0,1fr))` }}>
           {p.lanes.map((l) => (
             <button key={l.id} className="lane" aria-disabled={ranked} onClick={() => !ranked && !order.includes(l.id) && setOrder([...order, l.id])}>
@@ -267,7 +267,7 @@ export function Race({ p, onDone }: { p: WorldPuzzle; onDone: (r: Result) => voi
         {ranked && t >= end ? (
           <Explain exhibit="world" situation={`Race over: ${winner.label} finished first and ${last.label} last.`}
             prompt={`${order[0] === winner.id ? "Your first pick won." : `"${winner.label}" won.`} ${p.question}`} placeholder="I think..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: order[0] === winner.id })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: order[0] === winner.id })} />} />
         ) : ranked ? <button className="go ghost" onClick={() => { setOrder([]); setT(0); }}>Change my order</button>
           : <Guide exhibit="world" onClue={() => setClues((c) => c + 1)} situation={`The child has ranked ${order.length} of ${n}.`} idle="Make your prediction first." />}
       </div>
@@ -357,7 +357,7 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
             <Explain exhibit="logic" situation={`The child predicted every output; the rule is: ${p.rule}.`} prompt="All three right. What is the secret rule, in your words?" placeholder="It takes the number and..."
               onSaved={setIdea} done={<>
                 <SolLine text={`The rule was: ${p.rule}. You found it from examples, which is how an AI learns too.`} />
-                <NextRoom onClick={() => onDone({ clues, good: checks === 1, idea })} />
+                <NextRoom save={() => onDone({ clues, good: checks === 1, idea })} />
               </>} />
           </>
         )}
@@ -417,7 +417,7 @@ export function PlanBoard({ p, onDone }: { p: PlanPuzzle; onDone: (r: Result) =>
         {allOk ? (
           <Explain exhibit="ai" situation={`The child planned "${p.title}" and every job went well after ${runs} ${runs === 1 ? "run" : "runs"}.`}
             prompt="Every job went well. Which job did you keep for yourself, and why?" placeholder="I kept... because..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: runs === 1 })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: runs === 1 })} />} />
         ) : (
           <>
             <div className="ctl">
@@ -511,7 +511,7 @@ export function AskItWell({ p, date, onDone }: { p: AskPuzzle; date: string; onD
             prompt={`It matched on try ${tries.length}. What did you add that made it work?`} placeholder="I said how many and..."
             onSaved={() => {}} done={<>
               <SolLine text="AI fills every gap with a guess. The more clearly you ask, the less it guesses." />
-              <NextRoom onClick={() => onDone({ clues, good: tries.length <= 2 })} />
+              <NextRoom save={() => onDone({ clues, good: tries.length <= 2 })} />
             </>} />
         ) : (
           <>
@@ -580,7 +580,7 @@ export function PetsGrid({ p, onDone }: { p: PetsPuzzle; onDone: (r: Result) => 
       <div className="deck">
         {solved ? (
           <Explain exhibit="logic" situation="The child solved the pet logic grid." prompt="Solved. Which clue did you use first, and why that one?" placeholder="I started with..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: checks === 1 })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: checks === 1 })} />} />
         ) : (
           <>
             {wrongRows.length > 0 && <SolLine text={`${wrongRows.map((k) => p.kids[k]).join(" and ")} ${wrongRows.length === 1 ? "doesn't" : "don't"} fit every clue yet. Read the clues about ${wrongRows.length === 1 ? "them" : "those two"} again.`} />}
@@ -629,7 +629,7 @@ export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) =
   return (
     <>
       <div className="stage terr">
-        <Placard title="Pack the crate" line={done ? "Packed tight. Not a single gap." : `Fit every piece in the crate with no gaps. Pick a piece, then tap where its first square goes.${p.rotate ? " You can turn pieces." : ""}`} />
+        <Placard title="Pack the crate" line={done ? "Packed tight. Not a single gap." : `Fit every piece in the crate with no gaps.${p.rotate ? " You can turn pieces." : ""}`} />
         <div className="plinth enter">
           <div className="crate" style={{ gridTemplateColumns: `repeat(${p.w},minmax(0,1fr))`, aspectRatio: `${p.w}/${p.h}` }}>
             {Array.from({ length: p.w * p.h }, (_, i) => {
@@ -642,7 +642,7 @@ export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) =
       <div className="deck">
         {done ? (
           <Explain exhibit="space" situation={`The child packed a ${p.w} by ${p.h} crate.`} prompt="Packed. Which piece was hardest to place, and how did you find its spot?" placeholder="The hardest one was..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: bumps <= 2 })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: bumps <= 2 })} />} />
         ) : (
           <>
             <div className="tray2" role="radiogroup" aria-label="Pieces left">
@@ -653,7 +653,7 @@ export function PackCrate({ p, onDone }: { p: CratePuzzle; onDone: (r: Result) =
               ))}
             </div>
             {p.rotate && sel !== null && <button className="go ghost" onClick={() => setShapes({ ...shapes, [sel]: rotateCells(shapes[sel]) })}>Turn this piece</button>}
-            {bumps > 0 && <SolLine text="That spot is too small or off the edge. The first square of the piece goes where you tap." />}
+            {bumps > 0 && <SolLine text="That spot is too small or off the edge. The top-left corner of the piece goes where you tap." />}
             <Guide exhibit="space" onClue={() => setClues((c) => c + 1)} situation={`${Object.keys(placed).length} of ${p.pieces.length} pieces placed.`} idle="Try the oddest-shaped piece first." />
           </>
         )}
@@ -708,7 +708,7 @@ export function RememberPath({ p, onDone }: { p: MemoryPuzzle; onDone: (r: Resul
         </div>
         {finished ? (
           <Explain exhibit="memory" situation={`The child repeated ${score.filter(Boolean).length} of ${p.rounds.length} paths.`} prompt={`You got ${score.filter(Boolean).length} of ${p.rounds.length}. What trick helped you remember?`} placeholder="I remembered it by..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: score.filter(Boolean).length >= 2 })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: score.filter(Boolean).length >= 2 })} />} />
         ) : phase === "ready" ? (
           <button className="go" onClick={() => { setTaps([]); setPhase("show"); }}>Show me path {round + 1}</button>
         ) : phase === "result" ? (
@@ -754,7 +754,7 @@ export function FindThemAll({ p, onDone }: { p: AttentionPuzzle; onDone: (r: Res
       <div className="deck">
         {all ? (
           <Explain exhibit="attention" situation={`The child found all ${p.targets} with ${misses.length} wrong taps.`} prompt="All found. How did you make sure you didn't miss any?" placeholder="I looked..."
-            onSaved={() => {}} done={<NextRoom onClick={() => onDone({ clues, good: misses.length === 0 && checks === 1 })} />} />
+            onSaved={() => {}} done={<NextRoom save={() => onDone({ clues, good: misses.length === 0 && checks === 1 })} />} />
         ) : (
           <>
             <div className="ctl">

@@ -62,7 +62,7 @@ export default function Settings() {
         </section>
         <section className="set">
           <h3>Privacy</h3>
-          <p>No account, no email, no tracking cookies. Progress, the nickname and levels live in this browser, and on our server only if you turn on <Link href="/play/sync">family sync</Link>. When a child asks for a hint, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it. The website keeps anonymous counts of visits and games played, with no cookies and nothing about who is playing. <Link href="/privacy">Privacy policy</Link></p>
+          <p>No account, no email, no tracking cookies. Progress, the nickname and levels live in this browser, and on our server only if you turn on <Link href="/play/sync">family sync</Link>. When a child asks for a hint, a short description of the puzzle is sent to the AI model, never the nickname. Providers are told not to store or train on it. The website and the Android app keep anonymous counts of visits and games played, with no cookies and nothing about who is playing. <Link href="/privacy">Privacy policy</Link></p>
           {confirmErase ? (
             <div className="row"><button className="go danger" onClick={() => { clearProfile(); leave(); try { SYNC_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { /* optional */ } setP(null); setConfirmErase(false); setSaved("Everything on this device was erased."); }}>Yes, erase everything</button><button className="go ghost dark" onClick={() => setConfirmErase(false)}>Keep it</button></div>
           ) : <button className="go ghost dark" onClick={() => setConfirmErase(true)}>Erase all Figurd data on this device</button>}

@@ -35,7 +35,7 @@ export function MagicGame({ p, onDone }: { p: MagicP; onDone: Done }) {
   }
   const lineSum = (ln: number[]) => (ln.every((i) => v[i] !== null) ? ln.reduce((s, i) => s + v[i]!, 0) : null);
   return (
-    <Room top title={p.kind === "sq9" ? "Magic square" : "Magic triangle"} line={`Place the tiles so every ${p.kind === "sq9" ? "row, column and diagonal" : "side"} adds up to ${p.target}. Tap a tile, then a circle. Tap a placed tile to take it back.`}
+    <Room top title={p.kind === "sq9" ? "Magic square" : "Magic triangle"} line={`Place the tiles so every ${p.kind === "sq9" ? "row, column and diagonal" : "side"} adds up to ${p.target}.`}
       deck={c.ok ? (
         <Finish summary={`Every line makes ${p.target}.`} situation="Solved a magic number shape." prompt="What did you notice about the corners or the middle?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -87,7 +87,7 @@ export function MatchGame({ p, onDone }: { p: MatchP; onDone: Done }) {
   const W = 40;
   const x0 = (i: number) => 6 + i * W + (i >= p.eqAt ? 34 : 0);
   return (
-    <Room top title="Matchstick maths" line="This sum is wrong. Move exactly one matchstick to make it true. Tap a stick to pick it up, then tap one of the dashed spaces to put it down. The faint lines show where sticks can go."
+    <Room top title="Matchstick maths" line="This sum is wrong. Move exactly one matchstick to make it true. The faint lines show where a stick can go."
       deck={c.ok ? (
         <Finish summary={`${text(g)}. True!`} situation="Fixed a matchstick sum with one move." prompt="How did you decide which stick to move?" good={c.tries <= 3 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -199,7 +199,7 @@ export function WeighGame({ p, onDone }: { p: WeighP; onDone: Done }) {
     setLog([...log, `${left.map((i) => i + 1).join(",")} vs ${right.map((i) => i + 1).join(",")}: ${o.side === "level" ? "balanced" : `${o.side} side heavier`}`]);
   }
   return (
-    <Room top title="Find the heavy coin" line={`One of these ${p.coins} coins is a fake: a little heavier. You can use the scale ${plural(p.weighs, "time")}. Tap coins to put them on the left or right pan.`}
+    <Room top title="Find the heavy coin" line={`One of these ${p.coins} coins is a fake: a little heavier. Find it using the scale no more than ${plural(p.weighs, "time")}.`}
       deck={end !== null ? (
         <Finish summary={end ? `Found the fake using ${plural(used, "weighing")}.` : "Not certain enough this time."} situation={`Found a heavy coin among ${p.coins} with ${p.weighs} weighings.`} prompt="Why split into three groups rather than two?" good={end && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -236,7 +236,7 @@ export function LiarsGame({ p, onDone }: { p: LiarsP; onDone: Done }) {
     c.setSay(tt[k] ? `If ${p.names[k]} tells the truth, then "${sayText(p.says[k], p.names)}" must be true. Is it, with your choices?` : `If ${p.names[k]} is a fibber, then "${sayText(p.says[k], p.names)}" must be false. Is it?`);
   }
   return (
-    <Room top title="Truth or fib island" line="Everyone here either always tells the truth or always fibs. Tap each islander to mark them. Make every statement fit."
+    <Room top title="Truth or fib island" line="Each islander always tells the truth or always fibs. Work out who is who, so that everything they say fits."
       deck={c.ok ? (
         <Finish summary={p.names.map((n, i) => `${n} ${p.truth[i] ? "tells the truth" : "fibs"}`).join(", ") + "."} situation="Solved a truth-teller and fibber logic puzzle." prompt="Which islander did you start with, and why?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -284,7 +284,7 @@ export function ClockGame({ p, onDone }: { p: ClockP; onDone: Done }) {
   const set = (n: number) => { setT(((n % 720) + 720) % 720); c.setSay(""); };
   function check() { c.tried(); if (t === p.answer) return c.setOk(true); c.setSay("Not that time. Check the minute hand first, then the hour hand."); }
   return (
-    <Room top title="Clock puzzle" line={`${p.text} Set your clock with the buttons, or tap its dial to move the long minute hand there.`}
+    <Room top title="Clock puzzle" line={`${p.text}`}
       deck={c.ok ? (
         <Finish summary="Right on time." situation="Solved a clock puzzle." prompt="What trick did you use?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -325,7 +325,7 @@ export function TraceGame({ p, onDone }: { p: TraceP; onDone: Done }) {
   const w = Math.max(...p.pts.map((q) => q[0])), h = Math.max(...p.pts.map((q) => q[1]));
   const deg = (i: number) => p.edges.filter((e) => e.includes(i)).length;
   return (
-    <Room top title="One-line drawing" line="Draw over every line exactly once without lifting your pencil. Tap a dot to start, then tap the next dot. Tap the last dot again to undo."
+    <Room top title="One-line drawing" line="Draw over every line exactly once, without lifting your pencil."
       deck={c.ok ? (
         <Finish summary={`Drawn in one go, starting at a dot with ${deg(path[0]) % 2 ? "an odd" : "an even"} number of lines.`} situation="Traced a figure in one stroke." prompt="Where did you start, and how did you choose?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -363,7 +363,7 @@ export function DigitsGame({ p, onDone }: { p: DigitsP; onDone: Done }) {
   const width = Math.max(p.a.length, p.b.length + 1, p.c.length);
   const pad = (s: string, by: number) => Array.from({ length: by - s.length }, (_, i) => <span key={`p${i}`} />);
   return (
-    <Room top title="Digit tiles" line="Put every tile in a box so the sum is true. Tap a tile, then a box. Tap a filled box to take the tile back."
+    <Room top title="Digit tiles" line="Put every tile in a box so the sum is true."
       deck={c.ok ? (
         <Finish summary="The sum works." situation="Placed digit tiles to make a true sum." prompt="Which box did you fill first, and why?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -416,7 +416,7 @@ export function FoldGame({ p, onDone }: { p: FoldP; onDone: Done }) {
   }
   const [lw, lh] = dims[dims.length - 1];
   return (
-    <Room top title="Fold and punch" line="Follow the pictures: the paper is folded, then holes are punched through all the layers. Tap the squares on the big sheet where the holes will be once it's opened out flat."
+    <Room top title="Fold and punch" line="The paper is folded, then holes are punched through every layer (see the pictures). Where are the holes when it's opened flat?"
       deck={c.ok ? (
         <Finish summary={`${plural(holes.length, "hole")} when opened.`} situation="Unfolded a punched paper in my head." prompt="How did you work out where the copies went?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -461,7 +461,7 @@ export function StackGame({ p, onDone }: { p: StackP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Build from views" line={`Build towers so the view from the front and the view from the right side look like the pictures. Tap a square to add a cube (up to 3, then it empties)${p.goal === "fewest" ? " using as few cubes as possible" : p.goal === "most" ? " using as many cubes as possible" : ""}.`}
+    <Room top title="Build from views" line={`Build towers of cubes so they look like both pictures: from the front and from the right side${p.goal === "fewest" ? " using as few cubes as possible" : p.goal === "most" ? " using as many cubes as possible" : ""}.`}
       deck={c.ok ? (
         <Finish summary={`Both views match with ${total} cubes.`} situation="Built a cube stack from front and side views." prompt="How did you check both views at once?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (
@@ -506,7 +506,7 @@ export function GearsGame({ p, onDone }: { p: GearsP; onDone: Done }) {
   }
   const S = 100, X = (x: number) => 60 + x * S, Y = (y: number) => 60 + y * S;
   return (
-    <Room top title="Which way?" line={`Gear 1 turns clockwise ↻. Tap each other gear to mark which way it turns (tap again to flip it).${p.links.some((l) => l[2] !== "mesh") ? " A belt turns both wheels the same way; a crossed belt turns them opposite ways." : ""}${p.canJam ? " If two routes would push a gear opposite ways, press It's jammed." : ""}`}
+    <Room top title="Which way?" line={`Gear 1 turns clockwise ↻. Which way does each other gear turn?${p.links.some((l) => l[2] !== "mesh") ? " A belt turns both wheels the same way; a crossed belt turns them opposite ways." : ""}${p.canJam ? " If two routes would push a gear opposite ways, press It's jammed." : ""}`}
       deck={c.ok ? (
         <Finish summary={p.jammed ? "Jammed! One gear would be pushed both ways at once, so nothing can turn." : "Every gear marked right."} situation="Worked out which way gears turn." prompt="How did you work out the last gear?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (

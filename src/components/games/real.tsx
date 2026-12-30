@@ -282,7 +282,7 @@ export function TrickGame({ p, onDone }: { p: TrickP; onDone: Done }) {
   }
   function next() { setSaid(""); setFair(null); if (at < p.rounds.length - 1) setAt(at + 1); }
   return (
-    <Room title="Is the graph fair?" line={done ? "Every chart checked." : R.claim}
+    <Room title="Is the graph fair?" line={done ? "Every chart checked." : `The advert says: ${R.claim} Does the chart show that fairly?`}
       deck={done ? (
         <Finish summary={`${marks.filter(Boolean).length} of ${p.rounds.length} charts called right.`} situation="Checked charts for tricks." prompt="What's one trick a chart can use to fool you?" good={marks.filter(Boolean).length >= p.rounds.length - 1 && clues < 2} clues={clues} onDone={onDone} />
       ) : said ? (
@@ -350,7 +350,7 @@ export function SpinnerGame({ p, onDone }: { p: SpinnerP; onDone: Done }) {
   }
   const unequal = new Set(p.sizes).size > 1;
   return (
-    <Room title="Make it fair" line={`Tap the sections to colour them. Give ${p.players.map((x) => x.name).join(", ")} the same chance to win.${unequal ? " Careful: the sections aren't all the same size." : ""}`}
+    <Room title="Make it fair" line={`Colour the spinner so ${p.players.map((x) => x.name).join(", ")} all have the same chance to win.${unequal ? " Careful: the sections aren't all the same size." : ""}`}
       deck={ok ? (
         <Finish summary={`Fair: each colour has ${share[0]} of the ${total} parts of the circle.`} situation="Coloured a spinner so it's fair." prompt="How do you know your spinner is fair now?" good={tries <= 2 && clues < 2} clues={clues} onDone={onDone} />
       ) : (
@@ -418,7 +418,7 @@ export function ChoresGame({ p, onDone }: { p: ChoresP; onDone: Done }) {
     setSay(`Not fair yet: ${p.kids.map((k, i) => `${k} ${mins[i]} min`).join(", ")}.`);
   }
   return (
-    <Room top title="Share the chores" line={`Tap each chore to give it to ${p.kids.join(" or ")}. Everyone should work the same number of minutes.`}
+    <Room top title="Share the chores" line={`Share the chores between ${p.kids.join(" and ")} so everyone works the same number of minutes.`}
       deck={ok ? (
         <Finish summary={`Fair: everyone works ${mins[0]} minutes.`} situation={`Shared ${p.chores.length} chores fairly.`} prompt="How did you make it fair?" good={tries <= 3 && clues < 2} clues={clues} onDone={onDone} />
       ) : (
@@ -460,7 +460,7 @@ export function MorningGame({ p, onDone }: { p: MorningP; onDone: Done }) {
     setOk(true);
   }
   return (
-    <Room top title="Ready on time" line={`You get up at ${hm(p.start)}. The school bus leaves at ${hm(p.bus)}. Tap the jobs in the order you'll do them; they line up at the top as your plan. Fun jobs only if there's time.`}
+    <Room top title="Ready on time" line={`You get up at ${hm(p.start)}. The school bus leaves at ${hm(p.bus)}. Plan your jobs so you make the bus. Fun jobs only if there's time.`}
       deck={ok ? (
         <Finish summary={`Ready at ${hm(end)} with ${p.bus - end} minutes to spare.`} situation="Planned a school morning." prompt="How did you decide the order?" good={tries <= 2 && clues < 2} clues={clues} onDone={onDone} />
       ) : (
