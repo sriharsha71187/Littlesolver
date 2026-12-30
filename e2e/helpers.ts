@@ -50,12 +50,15 @@ export async function monkey(page: Page, max = 120, seed = 1): Promise<number> {
     try {
       if (c > 1 && r > 0.85) {
         const a = await clickables.nth(Math.floor(rnd() * c)).boundingBox(), b = await clickables.nth(Math.floor(rnd() * c)).boundingBox();
-        if (a && b) { await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); }
+        if (a && b && Math.min(a.y, b.y) > 90) { await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); }
       } else if (c && (r < 0.55 || !n)) {
         const el = clickables.nth(Math.floor(rnd() * c));
         await el.scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {});
         const box = await el.boundingBox();
-        if (box) await page.mouse.click(box.x + box.width * (0.1 + 0.8 * rnd()), box.y + box.height * (0.1 + 0.8 * rnd()));
+        // A game scrolls under the header: a random point there would hit Skip or Home, not the game.
+        const under = (await page.locator(".band").first().boundingBox())?.height ?? 0;
+        const x = box ? box.x + box.width * (0.1 + 0.8 * rnd()) : 0, y = box ? box.y + box.height * (0.1 + 0.8 * rnd()) : 0;
+        if (box && y > under) await page.mouse.click(x, y);
       } else if (n) await go.nth(Math.floor(rnd() * n)).click({ timeout: 1500 });
     } catch { /* element moved; try again */ }
     await page.waitForTimeout(r < 0.2 ? 450 : 100);
