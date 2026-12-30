@@ -66,7 +66,7 @@ jobs:
         run: ./scripts/build-app.sh
       - name: Make the iOS project
         working-directory: android-app
-        run: npm ci && npm run prepare-ios
+        run: npm ci && npm run prepare-ios && ./scripts/ios-finish.sh 1.0.${{ github.run_number }} ${{ github.run_number }}
       - name: Build for the iOS Simulator (unsigned)
         working-directory: android-app
         run: |
