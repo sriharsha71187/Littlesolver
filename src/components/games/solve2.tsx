@@ -418,7 +418,7 @@ export function DinnerGame({ p, onDone }: { p: DinnerP; onDone: Done }) {
     c.setOk(true);
   }
   return (
-    <Room top title="Dinner at six" line={`Everything must be ready at ${hm(p.serve)}. Slide each dish so it finishes right on time${p.dishes.some((d) => d.rest) ? " (some must rest after cooking)" : ""}${p.preheat ? `. Turn the oven on ${p.preheat} minutes before the first oven dish goes in` : ""}.`}
+    <Room top title="Dinner at six" line={`Everything must be ready at six o'clock (${hm(p.serve)}). Slide each dish so it finishes right on time${p.dishes.some((d) => d.rest) ? " (some must rest after cooking)" : ""}${p.preheat ? `. Turn the oven on ${p.preheat} minutes before the first oven dish goes in` : ""}.`}
       deck={c.ok ? (
         <Finish summary={`All ready at ${hm(p.serve)}: ${p.dishes.map((d, i) => `${d.name} in at ${hm(dinnerStart(p, i))}`).join(", ")}.`} situation="Timed a dinner so everything is ready together." prompt="Why does working backwards help here?" good={c.tries <= 2 && c.clues < 2} clues={c.clues} onDone={onDone} />
       ) : (

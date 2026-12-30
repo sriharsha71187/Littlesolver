@@ -2,7 +2,7 @@
 // Renders one game, whichever kind it is. Newer games build their own puzzle from a seed; the first
 // games read theirs from a day built with that game forced into its room. Used by the games for the
 // day and by free play, so both play every game the same way.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { buildDay, GALLERY_STRAND, type Levels } from "@/lib/daily";
 import type { GameInfo } from "@/lib/catalog";
 import { isNewGame } from "@/lib/games";
@@ -10,8 +10,11 @@ import GameView from "./games";
 import FirstMove from "./FirstMove";
 import { AskItWell, Balance, FindThemAll, PackCrate, PetsGrid, PlanBoard, Race, RememberPath, RuleMachine, Shares, Warmup, type Result } from "./exhibits";
 
-export default function PlayGame({ game, date, seed, levels, onDone }: { game: GameInfo; date: string; seed: string; levels: Levels; onDone: (r: Result) => void }) {
+export default function PlayGame({ game, date, seed, levels: now, onDone }: { game: GameInfo; date: string; seed: string; levels: Levels; onDone: (r: Result) => void }) {
   const g = game.room;
+  // The level the game opened at. Finishing saves a new level while the result is still on screen,
+  // and that must not swap the puzzle underneath it.
+  const [levels] = useState(now);
   const level = levels[GALLERY_STRAND[g]];
   // Built once per game and puzzle, so a level change after finishing doesn't reshuffle the screen.
   // eslint-disable-next-line react-hooks/exhaustive-deps

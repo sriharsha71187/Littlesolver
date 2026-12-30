@@ -49,7 +49,7 @@ export function Finish({ summary, situation, prompt, good, clues, onDone }: { su
       <SolLine text={summary} />
       <div className="pts" aria-label={`${pointsFor(good, clues)} skill points`}><b>+{pointsFor(good, clues)}</b> skill points{good && clues === 0 ? <em>Solved without a hint</em> : null}</div>
       <Explain exhibit={room} situation={situation} prompt={prompt} placeholder="I think..." onSaved={(t) => { idea.current = t; }}
-        done={<NextRoom onClick={() => onDone({ clues, good, idea: idea.current })} />} />
+        done={<NextRoom save={() => onDone({ clues, good, idea: idea.current })} />} />
     </>
   );
 }

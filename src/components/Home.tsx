@@ -21,6 +21,7 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
   const [label, setLabel] = useState("");
   const [left, setLeft] = useState("");
   const [done, setDone] = useState<string[]>([]);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [sk, setSk] = useState<{ total: number; got: number; of: number } | null>(null);
   useEffect(() => {
     // Dates and local progress are read after mount so the server render stays stable.
@@ -28,13 +29,15 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
     setDesk(deskStats());
     setLabel(new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }));
     setLeft(untilMidnight());
-    setDone(loadLog().find((d) => d.date === date)?.games ?? []);
+    const day = loadLog().find((d) => d.date === date);
+    setDone(day?.games ?? []);
+    setSkipped(day?.skipped ?? []);
     const res = loadResults(), st = areaStats(res), bs = badges(res);
     setSk({ total: STRANDS.reduce((n, a: Strand) => n + st[a].points, 0), got: bs.filter((b) => b.got).length, of: bs.length });
   }, [date]);
   if (!desk) return <main className="app" />;
 
-  const next = games.find((g) => !done.includes(g));
+  const next = games.find((g) => !done.includes(g) && !skipped.includes(g));
   const all = !next;
   const cta = done.length ? `Keep going: ${done.length} of ${games.length} done` : "Play";
   return (
@@ -47,16 +50,16 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
         </div>
         <div className="home terr">
           <section className={`today enter ${all ? "done" : ""}`} aria-label="Today's games">
-            <h2>{all ? "All done for today" : "Today's games"}</h2>
-            <p className="today-sub">{all ? `${games.length} new games in ${left}. Free play is always open.` : `${games.length} games picked at random, each a different kind of thinking. Play them in any order.`}</p>
+            <h2>{!all ? "Today's games" : skipped.length ? `${done.length} of ${games.length} done today` : "All done for today"}</h2>
+            <p className="today-sub">{all ? `${skipped.length ? `You skipped ${skipped.length}: tap ${skipped.length === 1 ? "it" : "one"} to have another go. ` : ""}${games.length} new games in ${left}. Free play is always open.` : `${games.length} games picked at random, each a different kind of thinking. Play them in any order.`}</p>
             <ol className="today-games">
               {games.map((id) => {
-                const g = GAME[id], isDone = done.includes(id);
+                const g = GAME[id], isDone = done.includes(id), isSkipped = skipped.includes(id);
                 return (
                   <li key={id} className={isDone ? "done" : id === next ? "next" : ""}>
-                    <button onClick={() => onPlay(id)} aria-label={`${g.name}${isDone ? ", done" : ""}`}>
+                    <button onClick={() => onPlay(id)} aria-label={`${g.name}${isDone ? ", done" : isSkipped ? ", skipped" : ""}`}>
                       <img src={`/exhibits/${g.img}.webp`} alt="" />
-                      <span><b>{g.name}</b><small>{STRAND_NAMES[GALLERY_STRAND[g.room]]}</small></span>
+                      <span><b>{g.name}</b><small>{isSkipped ? "Skipped. Try again" : STRAND_NAMES[GALLERY_STRAND[g.room]]}</small></span>
                       <i aria-hidden="true">{isDone ? "✓" : "›"}</i>
                     </button>
                   </li>

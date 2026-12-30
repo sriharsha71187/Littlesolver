@@ -329,9 +329,9 @@ export type DinnerP = Coach & { serve: number; dishes: { name: string; img: stri
 export const dinnerStart = (p: DinnerP, i: number) => p.serve - p.dishes[i].cook - p.dishes[i].rest;
 export const ovenOn = (p: DinnerP) => Math.min(...p.dishes.map((d, i) => (d.oven ? dinnerStart(p, i) : Infinity))) - p.preheat;
 function dinner(r: R, l: number): DinnerP {
-  const DS = [["Roast potatoes", "carrot", true], ["Pie", "pizza", true], ["Rice", "bread", false], ["Peas", "herb", false], ["Bread rolls", "bread", true], ["Soup", "spoon", false], ["Apple crumble", "apple", true]] as const;
+  const DS = [["Roast potatoes", "potato", true], ["Pie", "pie", true], ["Rice", "rice", false], ["Peas", "peas", false], ["Bread rolls", "bread", true], ["Soup", "spoon", false], ["Apple crumble", "apple", true]] as const;
   const n = [2, 2, 3, 3, 4][l - 1];
-  const serve = 18 * 60 + pick(r, l >= 3 ? [0, 15, 30, 45] : [0, 30]);
+  const serve = 18 * 60; // always six o'clock, as the title and the story say
   const dishes = shuffle(r, [...DS]).slice(0, n).map(([name, img, oven]) => ({ name, img, oven, cook: int(r, l >= 3 ? 3 : 2, l >= 3 ? 16 : 10) * 5, rest: l >= 4 && oven ? pick(r, [0, 5, 10]) : 0 }));
   const preheat = l >= 5 && dishes.some((d) => d.oven) ? pick(r, [10, 15, 20]) : 0;
   return { serve, dishes, preheat, ...coach(`Dinner is at ${hm(serve)}. Set when each dish starts so it's all ready together${l >= 4 ? "; oven dishes rest before serving" : ""}${preheat ? `; the oven needs ${preheat} min to heat up first` : ""}.`,

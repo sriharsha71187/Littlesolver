@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { askSol, readAloud, type ExhibitId } from "@/lib/sol";
 import { STORY } from "@/lib/catalog";
 import { HOW } from "@/lib/howto";
@@ -8,12 +8,17 @@ export const NAMES = ["Mia", "Leo", "Ana", "Sam", "Kai", "Zoe", "Raj", "Ivy"];
 
 // Today's date and the child's level for the game on screen, so Sol knows which puzzle it is.
 // room is the game's place in the games for the day (1 to of); last is true when no other game is left.
-export const PuzzleCtx = createContext<{ date: string; level: number; room: number; of?: number; last: boolean; free?: boolean; shuffle?: boolean; game?: string; seed?: string }>({ date: "", level: 3, room: 1, last: false });
+export const PuzzleCtx = createContext<{ date: string; level: number; room: number; of?: number; last: boolean; free?: boolean; shuffle?: boolean; game?: string; seed?: string; next?: () => void }>({ date: "", level: 3, room: 1, last: false });
 
 // The button that ends a game: on to the next game, or to the end of the day after the last one.
-export function NextRoom({ onClick }: { onClick: () => void }) {
-  const { last, free, shuffle } = useContext(PuzzleCtx);
-  return <button className="go next" onClick={onClick}>{shuffle ? "Next game" : free ? "Back to games" : last ? "All done" : "Next game"}</button>;
+// The result is saved as soon as this button appears, not when it's tapped, so leaving with Home
+// (or closing the app) from the result screen keeps it. Tapping only moves on.
+export function NextRoom({ save }: { save: () => void }) {
+  const { last, free, shuffle, next } = useContext(PuzzleCtx);
+  // Once, with the result as it stands when the game ends.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { save(); }, []);
+  return <button className="go next" onClick={next}>{shuffle ? "Next game" : free ? "Back to games" : last ? "All done" : "Next game"}</button>;
 }
 
 export function Speaker() {
