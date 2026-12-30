@@ -236,7 +236,7 @@ export const STORY: Record<string, string> = {
   tally: "You asked everyone a question. Turn the votes into a chart people can read at a glance.",
   trick: "An advert shows a chart. Charts can tell the truth in a misleading way.",
   spinner: "A game is only fun if it's fair. Fix the spinner so everyone has the same chance.",
-  bags: "Pick one sweet without looking. Which bag gives you the best chance?",
+  bags: "At the fair, a red marble wins a prize. You choose a bag, then pull one out with your eyes shut.",
   chores: "Jobs at home take different amounts of time. Share them so it's fair for everyone.",
   plane: "Make the paper plane land on the target. Change one thing at a time to find out what works.",
   bridge: "The toy cars need a bridge over the river. It must hold them without costing too much.",

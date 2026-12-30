@@ -97,6 +97,7 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .ctl{display:flex;align-items:center;gap:16px}
 .readout{flex:1}
 .readout b{display:block;font:700 40px/1 var(--head);font-variant-numeric:tabular-nums}
+.readout b.long{font-size:20px;line-height:1.2}
 .readout span{font:500 15px/1.35 var(--body);color:var(--muted)}
 .guide{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--paper);border-radius:18px;padding:10px 14px 10px 10px}
 .handset{width:52px;height:52px;border:0;border-radius:50%;background:var(--brass);box-shadow:inset 0 -4px 0 var(--brass-deep);display:grid;place-items:center}
@@ -109,6 +110,11 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .flap{background:var(--paper);border-radius:14px;text-align:center;padding:10px 4px 8px}
 .flap b{display:block;font:700 28px/1 var(--head);font-variant-numeric:tabular-nums;color:var(--ink)}
 .flap span{display:block;color:var(--muted);font:500 13px/1.3 var(--body);margin-top:4px}
+/* Sums get a full-width line each: too long to share a row with a label. */
+.sums{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sums li{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:14px;padding:10px 14px}
+.sums i{flex:none;font:700 18px/1 var(--head);font-style:normal;color:var(--good)}
+.sums b{min-width:0;font:700 18px/1.3 var(--head);font-variant-numeric:tabular-nums;color:var(--ink)}
 .text{display:flex;flex-direction:column;gap:10px}
 .text textarea{width:100%;min-height:76px;border:1.5px solid var(--rule);border-radius:var(--r-input);padding:12px 14px;font:500 17px/1.4 var(--body);background:var(--paper);color:var(--ink);resize:none}
 .text textarea:focus{border-color:var(--focus);outline:none}
@@ -1219,6 +1225,7 @@ a.today-go{display:grid;place-items:center;text-decoration:none}
 .today-end h2{margin:0;font:700 26px/1.1 var(--head);color:var(--good)}
 .today-end p{margin:6px 0 14px;font:500 15px/1.4 var(--body);color:var(--muted)}
 .today-end .today-games li{cursor:default}
+.today-end .today-games li.skipped{display:block;padding:0}
 .today-go{width:100%;font:700 19px/1.1 var(--body)}
 .today.done h2{color:var(--good)}
 .home-links{display:grid;gap:12px}
@@ -1250,7 +1257,7 @@ a.today-go{display:grid;place-items:center;text-decoration:none}
   .placard p{font-size:15px;margin-top:4px}
   .say{width:40px;height:40px}
   .deck .flaps{gap:4px}
-  .deck .flap{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 4px;border-radius:10px}
+  .deck .flap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;padding:5px 4px;border-radius:10px}
   .deck .flap b{font-size:16px}
   .deck .flap span{font-size:12px;margin-top:0}
   .deck .go{min-height:50px}
