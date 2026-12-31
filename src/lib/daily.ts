@@ -6,11 +6,11 @@ import { esc, int, num, pick, rng, shuffle, type Coach } from "./rand";
 import { GAMES, gameFor, type GameInfo } from "./catalog";
 export { rng };
 
-export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge";
+export type Strand = "solve" | "estimate" | "number" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge" | "science";
 export type Levels = Record<Strand, number>; // 1 (easiest) .. 5
 export type GalleryId = "solve" | "warm" | "core" | "logic" | "space" | "memory" | "attention" | "world" | "ai" | "money" | "data" | "fair" | "build" | "fake" | "challenge";
 
-export const STRANDS: Strand[] = ["solve", "money", "estimate", "number", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "challenge", "memory", "attention"];
+export const STRANDS: Strand[] = ["solve", "money", "estimate", "number", "data", "logic", "fair", "space", "build", "world", "fake", "ai", "challenge", "science", "memory", "attention"];
 export const STRAND_NAMES: Record<Strand, string> = {
   solve: "Problem solving",
   estimate: "Estimating",
@@ -27,6 +27,7 @@ export const STRAND_NAMES: Record<Strand, string> = {
   build: "Build and fix",
   fake: "Real or fake?",
   challenge: "Challenge",
+  science: "Science labs",
 };
 
 export function startLevels(age: number): Levels {
@@ -35,7 +36,7 @@ export function startLevels(age: number): Levels {
   const soft = age >= 12 ? 5 : Math.max(1, l - 1);
   // Challenge puzzles are contest-style and run older: 10 -> 1 ... 14 -> 5.
   const ch = Math.min(5, Math.max(1, age - 9));
-  return { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: soft, money: l, data: l, fair: l, build: l, fake: soft, challenge: ch };
+  return { solve: l, estimate: l, number: l, logic: l, space: l, memory: l, attention: l, world: l, ai: soft, money: l, data: l, fair: l, build: l, fake: soft, challenge: ch, science: l };
 }
 
 
