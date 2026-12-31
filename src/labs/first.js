@@ -11,12 +11,12 @@ function mountLight(ui, lv) {
   L.w.forEach(([x, z]) => { const w = d.box(1.1, 1.0, 1.1, C.teal); w.position.copy(at(x, z, 0.5)); d.scene.add(w); });
   const win = d.group(); win.position.copy(at(L.sun[0], L.sun[1], 0)); win.position.x -= 0.62;
   d.put(win, d.box(0.16, 1.5, 1.3, C.cream), 0, 0.75, 0); const pane = d.put(win, d.box(0.18, 1.1, 0.95, d.mat(0xffe9b0, { emissive: 0xffc94d, emissiveIntensity: 0.25 })), 0, 0.78, 0);
-  const blind = d.put(win, d.box(0.22, 1.12, 0.98, C.steel), 0, 0.78, 0); d.tag(win, "Window", 1.7);
+  const blind = d.put(win, d.box(0.22, 1.12, 0.98, C.steel), 0, 0.78, 0); if (lv < 4) d.tag(win, "Window", 1.7);
   // the plant: droopy in the dark, upright in the light
   const pl = d.group(); pl.position.copy(at(L.t[0], L.t[1], 0)); d.put(pl, d.cyl(0.3, 0.22, 0.42, C.orange), 0, 0.21, 0);
   const stem = d.group(pl); stem.position.y = 0.42; d.put(stem, d.cyl(0.035, 0.045, 0.7, C.leaf), 0, 0.35, 0);
   [[0.2, 0.42, 0.5], [-0.2, 0.55, -0.5], [0.16, 0.74, 0.35], [-0.14, 0.76, -0.4]].forEach(([x, y, r]) => { const l = d.put(stem, d.sph(0.2, C.leaf, null, 14), x, y, 0); l.scale.set(1.15, 0.32, 0.6); l.rotation.z = r; });
-  if (lv < 5) d.tag(pl, "Seedling", 1.45);
+  if (lv < 4) d.tag(pl, "Seedling", 1.45);
   const ms = L.m.map(([x, z], i) => {
     const g = d.group(); g.position.copy(at(x, z, 0)); d.put(g, d.cyl(0.42, 0.46, 0.1, C.woodD), 0, 0.05, 0);
     const p = d.group(g); d.put(p, d.box(1.05, 0.72, 0.1, C.wood), 0, 0.46, 0); [-1, 1].forEach((s) => d.put(p, d.box(0.92, 0.6, 0.02, d.mat(0xd9eef7, { roughness: 0.12, metalness: 0.25, emissive: 0x9fc4d6, emissiveIntensity: 0.25 })), 0, 0.46, 0.055 * s));
