@@ -84,7 +84,7 @@ function Areas({ stats, total, name }: { stats: Record<Strand, AreaStats>; total
   return (
     <section className="set areas">
       <h3>Thinking skills</h3>
-      {total === 0 ? <p>Results appear here after {name} finishes a game, from today&apos;s games or free play.</p> : <>
+      {total === 0 ? <p>Results appear here after {name} finishes a game, from today&apos;s games, free play or the science labs.</p> : <>
         <div className="kpis">
           <div><b>{total}</b><span>games finished</span></div>
           <div><b>{pct(solved, total)}%</b><span>solved</span></div>

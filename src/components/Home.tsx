@@ -4,6 +4,9 @@ import Link from "next/link";
 import { GAME, GAMES } from "@/lib/catalog";
 import { useEffect, useState } from "react";
 import { GALLERY_STRAND, STRAND_NAMES, STRANDS, type Strand } from "@/lib/daily";
+import "@/app/labs.css";
+import { LABS } from "@/labs/info";
+import { loadLabs } from "@/lib/labs";
 import { deskStats, type Desk, type Profile } from "@/lib/profile";
 import { loadLog } from "@/lib/progress";
 import { areaStats, badges, loadResults, overallRank } from "@/lib/stats";
@@ -22,6 +25,7 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
   const [left, setLeft] = useState("");
   const [done, setDone] = useState<string[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
+  const [labs, setLabs] = useState(0);
   const [sk, setSk] = useState<{ total: number; got: number; of: number } | null>(null);
   useEffect(() => {
     // Dates and local progress are read after mount so the server render stays stable.
@@ -32,6 +36,7 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
     const day = loadLog().find((d) => d.date === date);
     setDone(day?.games ?? []);
     setSkipped(day?.skipped ?? []);
+    setLabs(loadLabs().done.length);
     const res = loadResults(), st = areaStats(res), bs = badges(res);
     setSk({ total: STRANDS.reduce((n, a: Strand) => n + st[a].points, 0), got: bs.filter((b) => b.got).length, of: bs.length });
   }, [date]);
@@ -72,6 +77,10 @@ export default function Home({ profile, date, games, onPlay, onReset }: { profil
           </section>
 
           <div className="home-links">
+            <Link href="/play/science" className="card arc-link sci">
+              <i className="sci-pics" aria-hidden="true">{["rocket", "magnets", "bee"].map((id) => <img key={id} src={`/labs/${id}.webp`} alt="" />)}</i>
+              <span><b>Science labs</b><small>{labs ? `${labs} of ${LABS.length} solved. Pick your next one` : `Build it, launch it, light it up. ${LABS.length} labs to solve`}</small></span>
+            </Link>
             <Link href="/play/games" className="card arc-link">
               <img src="/exhibits/dice.webp" alt="" />
               <span><b>Free play</b><small>All {GAMES.length} games, as often as you like</small></span>
