@@ -5,7 +5,7 @@ import { isNewGame, makeGame } from "../src/lib/games";
 import { REAL_SOLVERS } from "./real-solvers";
 import { deckOnScreen, finishButton, monkey, noOverflow, PROFILE, SOLVERS, watch, withProfile } from "./helpers";
 
-// A whole day: home, all 5 games for the day, the end screen, then streak, skills and the grown-ups' page.
+// A whole day: home, all 5 games for the day, the end screen, then days played, skills and the grown-ups' page.
 for (const date of ["2026-12-15", "2026-12-17", "2026-12-19"]) {
   test(`games for the day on ${date}`, async ({ page }) => {
     test.setTimeout(300_000);

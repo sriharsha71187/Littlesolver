@@ -4,11 +4,12 @@
 // device ID can't get through.
 import { GAME } from "./catalog";
 import { ROOMS } from "./daily";
+import { LAB_KEYS } from "./labs";
 
 type Check = (v: unknown) => boolean;
 const int = (lo: number, hi: number): Check => (v) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
 const oneOf = (list: readonly string[]): Check => (v) => typeof v === "string" && list.includes(v);
-const game: Check = (v) => typeof v === "string" && Object.hasOwn(GAME, v);
+const game: Check = (v) => typeof v === "string" && (Object.hasOwn(GAME, v) || LAB_KEYS.has(v));
 
 const EVENTS: Record<string, Record<string, Check>> = {
   "App opened": {},

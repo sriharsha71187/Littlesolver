@@ -49,7 +49,7 @@ export default function SyncDevices() {
       </div>
       <div className="log enter">
         <h2>Sync devices</h2>
-        <p className="fine" style={{ margin: "-8px 0 0" }}>Use one family code to share your child&apos;s badge, levels, skills and streak across phones, tablets and computers. No account, email or password.</p>
+        <p className="fine" style={{ margin: "-8px 0 0" }}>Use one family code to share your child&apos;s badge, levels, skills and days played across phones, tablets and computers. No account, email or password.</p>
         {!gate ? <GrownUpGate onPass={() => setGate(true)} /> : !code ? (
           <>
             <section className="set">

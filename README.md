@@ -4,6 +4,7 @@ Five new hands-on puzzle games every day for kids aged 7 to 14+, plus over 100 g
 
 - **Home (/play)**: today's 5 games, picked at random each day (one per kind of thinking, the same for everyone that day; see `dailyGames` in `src/lib/daily.ts`). Play them in any order.
 - **Free play (/play/games)**: every game, any time, or shuffle them back to back.
+- **Science labs (/play/science)**: 25 real problems solved by trying things out in a small 3D scene, five levels each, with a short explainer first. Rules in `src/labs/rules.js`, words in `src/labs/info.ts`, scenes in the other `src/labs/*.js` files (three.js, loaded only when a lab opens).
 - **My skills (/play/skills)**: points, ranks and badges per kind of game.
 - **For grown-ups (/play/parent)**: the week at a glance, levels and a question for dinner.
 

@@ -4,6 +4,8 @@ import type { SYNC_KEYS } from "./storage";
 
 export type Snapshot = Partial<Record<(typeof SYNC_KEYS)[number], unknown>>;
 type Day = { date: string; games?: string[]; played?: string[]; complete?: boolean; lab?: string };
+type Labs = { seen?: string[]; done?: string[] };
+const both = (x: string[] = [], y: string[] = []) => [...new Set([...x, ...y])].sort();
 type Prof = { name?: string; badge?: string; age?: number; since?: string; levels?: Record<string, number> };
 export function merge(a: Snapshot, b: Snapshot): Snapshot {
   const out: Snapshot = { ...a, ...b };
@@ -29,6 +31,8 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     for (const [k, v] of Object.entries(pb.levels ?? {})) levels[k] = Math.max(levels[k] ?? 0, v);
     out["littlesolver.profile.v1"] = { ...pa, ...pb, since: [pa.since, pb.since].filter(Boolean).sort()[0], levels };
   }
+  const sa = a["littlesolver.labs.v1"] as Labs | undefined, sb = b["littlesolver.labs.v1"] as Labs | undefined;
+  if (sa || sb) out["littlesolver.labs.v1"] = { seen: both(sa?.seen, sb?.seen), done: both(sa?.done, sb?.done) };
   return out;
 }
 export const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);

@@ -8,9 +8,14 @@ import Analytics from "@/components/Analytics";
 const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
 const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
 
+const description = "Five new hands-on puzzle games every day for kids aged 7 to 14+, plus over 100 more and 25 science labs to play any time.";
+const share = { url: "/site/share.png", width: 1200, height: 630, alt: "Figurd in big letters with puzzle pieces living in them. Five new puzzle games every day." };
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.figurd.app"),
   title: "Figurd",
-  description: "Five new hands-on puzzle games every day for kids aged 7 to 14+, plus over 100 to play any time.",
+  description,
+  openGraph: { type: "website", siteName: "Figurd", title: "Figurd", description, images: [share] },
+  twitter: { card: "summary_large_image", title: "Figurd", description, images: [share] },
   appleWebApp: { capable: true, title: "Figurd", statusBarStyle: "default" },
 };
 

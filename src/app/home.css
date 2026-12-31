@@ -1,0 +1,47 @@
+/* The website's home page: the big name and the jar you can play. */
+.home-site{--h-sky:#bfe6ee;--h-grass:#a9cf8d;--h-brick:#e9794a;--h-sun:#f7c948;--h-wall:#fdf3df;--h-ink:#18222d}
+.home-site .s-logo{transition:opacity 200ms var(--ease)}
+.home-site.at-top .s-nav{background:var(--h-sky);border-color:transparent;backdrop-filter:none}
+.home-site.at-top .s-nav .s-logo{opacity:0;visibility:hidden}
+
+.big{background:var(--h-sky);overflow:clip;min-height:calc(100svh - 69px);display:flex;flex-direction:column;align-items:center}
+.big-word{display:block;overflow:visible;width:min(100%,1080px,calc((100svh - 350px)*1.85));min-width:min(100%,480px);margin-top:auto}
+.big-sail{animation:big-turn 14s linear infinite}.big-cog{animation:big-turn 9s linear infinite}
+.won .big-cog{animation-duration:2.4s}
+.won .big-mb{animation:big-hop 520ms var(--ease) both}
+@keyframes big-turn{to{transform:rotate(360deg)}}
+@keyframes big-hop{0%,100%{transform:none}40%{transform:translateY(-16px)}}
+.big-dot{cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+.big-dot:active{cursor:grabbing}
+.big-dot:focus-visible .big-ball{stroke:var(--focus);stroke-width:3}
+.big-under{position:relative;text-align:center;padding:0 24px 40px;margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:16px}
+.big-under p{margin:0}
+.big-tell{font:600 18px/1.4 var(--body);min-height:1.4em}
+.home-site .big-under h1{font-size:clamp(30px,3.6vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0;max-width:none}
+.big-under .s-btn{min-width:280px;font-size:19px}
+.big-meta{font:500 16px/1.4 var(--body)}
+
+.try-in{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:center}
+.try-card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-lg);padding:24px 28px 32px}
+.try-card .jar{display:block;height:300px;max-width:100%;margin:0 auto 12px}
+.try-card .jar g{transition:opacity 300ms var(--ease)}
+.try-card.locked .jar g{opacity:.3}
+.try-card.locked .jar g:nth-of-type(n+51):nth-of-type(-n+60){opacity:1}
+.try-play label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.try-play output{font:700 36px/1 var(--head);font-variant-numeric:tabular-nums}
+.try-play input{display:block;height:44px;margin:0 0 12px}
+.try-play .go,.try-play .s-btn{width:100%;font-size:19px}
+.try-play h3{font:700 30px/1.1 var(--head);margin:0}
+.try-play p{margin:8px 0 16px;font-size:16px;line-height:1.45}
+.try-again{display:block;margin:14px auto -12px;min-height:44px;padding:0 16px;border:0;background:none;font:600 16px/1 var(--body);text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:900px){.try-in{grid-template-columns:minmax(0,1fr);gap:24px}.try-card{width:100%;max-width:480px;margin:0 auto}}
+@media (max-width:760px){
+  .home-site.at-top .s-nav .s-logo{display:none}
+  .home-site.at-top .s-nav nav{display:flex;margin:0 auto 0 -14px}
+  .home-site.at-top .s-nav nav a:nth-child(3){display:none}
+  .big{min-height:calc(100svh - 61px)}
+  .big-under{padding-top:8px;gap:18px}.big-tell{font-size:17px;max-width:18em;min-height:2.8em}
+  .try-card{padding:16px 20px 28px}.try-card .jar{height:230px}
+}
+@media (prefers-reduced-motion:reduce){.big-sail,.big-cog,.won .big-mb{animation:none}.try-card .jar g{transition:none}}

@@ -80,7 +80,7 @@ export function Warmup({ p, date, onDone }: { p: WarmPuzzle; date: string; onDon
                 <input type="range" min={5} max={p.max} value={guess} onChange={(e) => setGuess(+e.target.value)} aria-label="Your guess" />
               </div>
             </div>
-            <Guide exhibit="warm" onClue={() => setClues((c) => c + 1)} situation={`${p.brief} The child has not locked a guess yet.`} idle="Guess first. Press me if you want a trick." />
+            <Guide exhibit="warm" onClue={() => setClues((c) => c + 1)} situation={`${p.brief} The child has not locked a guess yet.`} idle="Guess first. Tap Hint if you want a trick." />
           </>
         ) : (
           <>
@@ -166,7 +166,7 @@ export function Shares({ p, onDone }: { p: SharesPuzzle; onDone: (r: Result) => 
             </div>
             <Guide exhibit="core" onClue={() => setClues((c) => c + 1)}
               situation={allCut ? `All cut, ${left} slices left, plates have ${plates[0]} each.` : `${cut.filter(Boolean).length} of ${p.items} cut so far.`}
-              idle="Try it first. Press me if you get stuck." />
+              idle="Try it first. Tap Hint if you get stuck." />
           </>
         )}
       </div>
@@ -330,7 +330,7 @@ export function RuleMachine({ p, onDone }: { p: RulePuzzle; onDone: (r: Result) 
               <span className="fine grow">{left > 0 ? `${left} ${left === 1 ? "number" : "numbers"} left to try${p.min > 0 ? `, from ${p.min} up` : ""}` : "No more tries. Time to use the rule."}</span>
               <button className="go ghost" disabled={fed.length < 3 && left > 0} onClick={() => setPhase("test")}>I know the rule</button>
             </div>
-            <Guide exhibit="logic" onClue={() => setClues((c) => c + 1)} situation={`The child has fed in ${fed.map((e) => `${e.x} (out ${e.y})`).join(", ")}.`} idle="Feed it a few numbers first. Press me if you get stuck." />
+            <Guide exhibit="logic" onClue={() => setClues((c) => c + 1)} situation={`The child has fed in ${fed.map((e) => `${e.x} (out ${e.y})`).join(", ")}.`} idle="Feed it a few numbers first. Tap Hint if you get stuck." />
           </>
         ) : phase === "test" ? (
           <>

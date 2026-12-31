@@ -8,7 +8,11 @@ for (const path of ["/", "/how-it-works", "/parents", "/pricing", "/privacy"]) {
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1, h2").first()).toBeVisible();
     await noOverflow(page, path);
-    for (const img of await page.locator("img:visible").all()) expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), `broken image on ${path}`).toBe(true);
+    // Pictures further down load only when they come near the screen, so bring each one into view first.
+    for (const img of await page.locator("img:visible").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), `broken image on ${path}`).toBe(true);
+    }
     expect(errs).toEqual([]);
   });
 }
