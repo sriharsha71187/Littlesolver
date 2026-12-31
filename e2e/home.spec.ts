@@ -42,3 +42,17 @@ test("home page: the jar can be played", async ({ page }) => {
   await noOverflow(page, "home page, jar played");
   expect(errs).toEqual([]);
 });
+
+test("home page: a guess made before the page has finished loading is kept", async ({ page }) => {
+  let go = () => {};
+  const held = new Promise<void>((r) => { go = r; });
+  await page.route(/_next\/static\/.*\.js/, async (r) => { await held; await r.continue(); });
+  await page.goto("/", { waitUntil: "commit" });
+  await page.getByLabel("Your guess").fill("105");
+  go();
+  await expect(async () => {
+    await page.getByRole("button", { name: "Lock it in" }).click({ timeout: 500 });
+    await expect(page.getByRole("heading", { name: "112 marbles" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByText("You said 105. So close.")).toBeVisible();
+});

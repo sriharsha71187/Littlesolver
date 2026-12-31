@@ -1,7 +1,7 @@
 "use client";
 // One real game on the website's home page: guess the marbles, then see the trick for getting close.
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Jar } from "./exhibits";
 
 const COUNT = 112; // the jar stacks 10 in a row, so the sixth row is marbles 51 to 60 (lit up in home.css)
@@ -9,6 +9,9 @@ const COUNT = 112; // the jar stacks 10 in a row, so the sixth row is marbles 51
 export default function TryJar() {
   const [guess, setGuess] = useState(40);
   const [locked, setLocked] = useState(false);
+  const slider = useRef<HTMLInputElement>(null);
+  // On a slow connection the slider can be moved before React takes over the page: keep that guess.
+  useEffect(() => { if (slider.current) setGuess(Number(slider.current.value)); }, []);
   const off = Math.abs(guess - COUNT);
   return (
     <section className="s-sec try" aria-label="Try a game">
@@ -29,7 +32,7 @@ export default function TryJar() {
           ) : (
             <div className="try-play">
               <label htmlFor="try-guess">Your guess <output htmlFor="try-guess">{guess}</output></label>
-              <input id="try-guess" type="range" min={10} max={250} value={guess} onChange={(e) => setGuess(Number(e.target.value))} />
+              <input ref={slider} id="try-guess" type="range" min={10} max={250} value={guess} onChange={(e) => setGuess(Number(e.target.value))} />
               <button type="button" className="go" onClick={() => setLocked(true)}>Lock it in</button>
             </div>
           )}
