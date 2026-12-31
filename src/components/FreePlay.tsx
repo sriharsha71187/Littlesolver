@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 // Free play: any game, any time, with a fresh puzzle each round. It never touches the games for
-// the day or the streak. Puzzles are pitched at the child's current level, and results move that
+// the day or the days played. Puzzles are pitched at the child's current level, and results move that
 // level the same way a visit does, so free play gets harder as the child gets better.
 // Shuffle plays games back to back, picked at random, until the child stops: no trip back
 // to the list between games. A shuffle bag means no game repeats until all have come up.

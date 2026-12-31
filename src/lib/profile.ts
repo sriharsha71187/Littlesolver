@@ -43,7 +43,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 export const finished = (d: DayLog) => Boolean(d.complete || d.lab);
 
 export type Desk = {
-  visits: number; streak: number; doneToday: boolean; startedToday: boolean;
+  visits: number; played: number; doneToday: boolean; startedToday: boolean;
   week: { label: string; date: string; visited: boolean; isToday: boolean }[];
   souvenirs: number; explained: number;
 };
@@ -53,11 +53,8 @@ export function deskStats(): Desk {
   const done = new Set(log.filter(finished).map((d) => d.date));
   const t = today();
   const now = new Date();
-  // Streak: consecutive finished days ending today, or yesterday if today is not done yet.
-  let streak = 0;
-  const cur = new Date(now);
-  if (!done.has(t)) cur.setDate(cur.getDate() - 1);
-  while (done.has(dayKey(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+  // Days with at least one of the day's games played. It only ever goes up: missing a day takes nothing away.
+  const played = log.filter((d) => finished(d) || d.games?.length || d.played?.length).length;
   const week = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now);
@@ -67,7 +64,7 @@ export function deskStats(): Desk {
   }
   const todayLog = log.find((d) => d.date === t);
   return {
-    visits: done.size, streak, doneToday: done.has(t), startedToday: Boolean(todayLog && !done.has(t)), week,
+    visits: done.size, played, doneToday: done.has(t), startedToday: Boolean(todayLog && !done.has(t)), week,
     souvenirs: done.size, explained: log.reduce((n, d) => n + (d.explained ?? 0), 0),
   };
 }

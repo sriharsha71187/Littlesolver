@@ -72,8 +72,8 @@ export function HowItWorks({ full = false }: { full?: boolean }) {
         </div>
         {full && (
           <div className="s-shots">
-            <figure><img src="/site/warm.webp" alt="The warm-up: estimate how many things are in the jar" /><figcaption>Guess first. The slider locks before any counting.</figcaption></figure>
-            <figure><img src="/site/core.webp" alt="Sharing pizzas fairly in the numbers game" /><figcaption>Try it with your hands. Cut, deal, weigh, undo.</figcaption></figure>
+            <figure><img src="/site/warm.webp" alt="An estimating game: how many things are in the jar?" /><figcaption>Guess first. The slider locks before any counting.</figcaption></figure>
+            <figure><img src="/site/core.webp" alt="A numbers game: put weights on the scale until it is level" /><figcaption>Try it with your hands. Weigh, check, undo.</figcaption></figure>
             <figure><img src="/site/ai.webp" alt="An AI game: decide who should do each job" /><figcaption>Me, AI, a tool or a grown-up? Run the plan and see.</figcaption></figure>
           </div>
         )}
@@ -140,7 +140,7 @@ export function Adapts() {
       <div className="s-wrap s-two">
         <div>
           <h2>Pitched to their age, then tuned to how they actually do</h2>
-          <p className="s-lede">Age sets the starting point. Each skill then moves on its own: smooth day, a step harder; tough day with lots of clues, a step easier. No scores, no ranks, nothing for kids to lose.</p>
+          <p className="s-lede">Age sets the starting point. Each skill then moves on its own: smooth day, a step harder; tough day with lots of clues, a step easier. Kids collect skill points and badges along the way, and a missed day takes nothing away.</p>
         </div>
         <div className="s-levels">
           {[["Estimating", 3, "Jar of 70 to 140"], ["Number sense", 4, "4 pizzas, 7 friends"], ["How the world works", 2, "3-lane races"], ["AI skills", 3, "5 jobs to plan"]].map(([n, l, ex]) => (
@@ -159,24 +159,24 @@ export function Parents({ full = false }: { full?: boolean }) {
       <div className="s-wrap">
         <h2>Five games a day, then off the screen with something to talk about</h2>
         <div className="s-cards">
-          <article><h3>A weekly view, not a leaderboard</h3><p>See what they tried this week, where each skill is pitched, and an idea in their own words.</p></article>
-          <article><h3>A question for dinner</h3><p>Every day ends with one question built from that day&apos;s puzzle, so the thinking carries on at the table.</p></article>
-          <article><h3>Private by design</h3><p>No account, email or photo from your child. Progress stays in the browser. The AI coach gets a short puzzle description, never a name.</p></article>
+          <article><h3>A weekly view, not a leaderboard</h3><p>See how many days they played this week, how often they solve each kind of puzzle, and where each skill is pitched.</p></article>
+          <article><h3>A question for dinner</h3><p>The grown-ups&apos; page has a question to ask at the table, so the thinking carries on after the screen is off.</p></article>
+          <article><h3>Private by design</h3><p>No account, email or photo from your child. Progress stays on the device unless you turn on family sync. Hints may use AI, which gets a short puzzle description, never a name.</p></article>
           <article><h3>A daily set that ends</h3><p>Five games a day, a clear finish line. Missed days never reset anything, and rest days are part of the plan.</p></article>
         </div>
         {full && (
           <div className="s-two" style={{ marginTop: 40 }}>
-            <figure className="s-shot-one"><img src="/site/parent.webp" alt="The grown-ups' page" /></figure>
+            <figure className="s-shot-one"><img src="/site/parent.webp" alt="The grown-ups' page, with example data" /></figure>
             <div>
               <h3 className="s-h3">What your child practises</h3>
               <ul className="s-list">
+                <li><b>Problem solving</b>: planning, budgeting and choosing in real situations</li>
                 <li><b>Estimating</b> and checking how close a guess was</li>
                 <li><b>Number sense</b>: fair sharing, remainders, balancing</li>
                 <li><b>Logic and space</b>: finding a rule from examples, reasoning from clues, fitting shapes</li>
                 <li><b>Memory and focus</b>: holding a path in mind, searching carefully</li>
                 <li><b>How the world works</b>: predicting, testing and explaining heat, water and growth</li>
                 <li><b>AI skills</b>: deciding when AI should help, asking it clearly, and how AI learns from examples</li>
-                <li><b>Explaining</b>: saying why, in their own words, after every game</li>
               </ul>
               <h3 className="s-h3">Privacy, plainly</h3>
               <p className="s-lede">We built Figurd to collect as little as possible about children, in line with the US children&apos;s privacy rule (COPPA, as updated in 2025). You can erase everything on a device from Settings at any time.</p>
@@ -200,16 +200,6 @@ export function Pricing() {
             <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
             <ul><li>5 new games every day</li><li>Free play with every game</li><li>Hints that never give the answer</li><li>The grown-ups&apos; page</li></ul>
             <Link href="/play" className="s-btn">Play today&apos;s games</Link>
-          </article>
-          <article>
-            <small>Later</small><h3>Family plan</h3><b className="s-price">To be announced</b>
-            <ul><li>Several children on one device</li><li>Weekly email for grown-ups</li><li>Printable take-home puzzles</li><li>More games and themes</li></ul>
-            <span className="s-tbd">Placeholder: details not decided yet</span>
-          </article>
-          <article>
-            <small>Later</small><h3>Schools</h3><b className="s-price">To be announced</b>
-            <ul><li>Class view for teachers</li><li>Lesson ideas for each kind of game</li><li>No student accounts needed</li></ul>
-            <span className="s-tbd">Placeholder: details not decided yet</span>
           </article>
         </div>
       </div>

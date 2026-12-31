@@ -233,7 +233,7 @@ export function TargetGame({ p, onDone }: { p: TargetP; onDone: Done }) {
   const text = expr.map((t) => ("tile" in t ? p.tiles[t.tile] : t.op)).join(" ");
   if (hit || skipped) return (
     <Room title="Make the number" line={hit ? `You made ${p.target}.` : "On to the next one."} deck={
-      <Finish summary={hit ? `${text} = ${p.target}. Nice working.` : "Tricky one. Sol can help next time."} situation={`Made ${p.target} from tiles ${p.tiles.join(", ")}.`} prompt="Tell Sol the steps you used." good={hit} clues={clues} onDone={onDone} />}>
+      <Finish summary={hit ? `${text} = ${p.target}. Nice working.` : "Tricky one. A hint can help next time."} situation={`Made ${p.target} from tiles ${p.tiles.join(", ")}.`} prompt="Tell Sol the steps you used." good={hit} clues={clues} onDone={onDone} />}>
       <div className="tgt"><b>{p.target}</b><span>{text}</span></div>
     </Room>
   );
