@@ -1,6 +1,6 @@
 import BigName from "@/components/BigName";
 import TryJar from "@/components/TryJar";
-import { HomeParents, HomeRooms, SiteFooter, SiteNav } from "@/components/site";
+import { HomeParents, HomeRooms, ScienceLabs, SiteFooter, SiteNav } from "@/components/site";
 import "./home.css";
 
 export default function Landing() {
@@ -11,6 +11,7 @@ export default function Landing() {
         <BigName />
         <TryJar />
         <HomeRooms />
+        <ScienceLabs />
         <HomeParents />
       </main>
       <SiteFooter />

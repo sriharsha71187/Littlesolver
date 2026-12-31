@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { LABS, TOPICS } from "@/labs/info";
+import { PlayStore } from "./PlayStore";
 
 // The marketing site's shared sections.
 
@@ -23,7 +25,7 @@ export function SiteFooter() {
   return (
     <footer className="s-foot sign">
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14+, plus over 100 to play any time.</p></div>
+        <div><b className="s-logo"><img src="/brand/figurd-lockup.svg" alt="Figurd" width={132} height={34} /></b><p>Five new puzzle games every day for kids aged 7 to 14+, plus over 100 more and 25 science labs to play any time.</p><PlayStore /></div>
         <nav aria-label="Footer">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/parents">For parents</Link>
@@ -53,6 +55,29 @@ const GALLERIES = [
   { n: 15, min: 6, name: "Challenge", what: "Contest-style puzzles for ages 10 to 14+: magic squares, matchstick sums, folding cubes, weighing coins, truth-tellers and fibbers.", img: "crown" },
   { n: 4, min: 5, name: "AI skills", what: "Catch an AI's mistakes, fix bad training data, see how chat AI picks its next word, spot chatbot red flags, use AI to learn rather than copy.", img: "robot" },
 ];
+
+// Reads the app's own lab list, so names, pictures and counts always match the app.
+export function ScienceLabs({ full = false }: { full?: boolean }) {
+  const shown = full ? LABS : ["lift", "moon", "mud"].map((id) => LABS.find((l) => l.id === id)!);
+  const topics = full ? TOPICS.map((t) => ({ name: t.name, labs: shown.filter((l) => l.topic === t.id) })) : [{ name: "", labs: shown }];
+  return (
+    <section className="s-sec s-science" id="science">
+      <div className="s-wrap">
+        <h2>{LABS.length} science labs to build, launch and light up</h2>
+        <p className="s-lede">Each lab is a real problem to solve in 3D, with five levels. A short explainer shows the idea first, and kids can skip it. They try something, watch what happens, and change it.</p>
+        {topics.map((t) => (
+          <div key={t.name}>
+            {t.name && <h3 className="s-h3 s-topic">{t.name}</h3>}
+            <ul className={full ? "s-labs all" : "s-labs"}>
+              {t.labs.map((l) => <li key={l.id}><img src={`/labs/${l.id}.webp`} alt="" width={480} height={300} loading="lazy" /><b>{l.name}</b><span>{l.card}</span></li>)}
+            </ul>
+          </div>
+        ))}
+        {full ? <p className="s-lede s-after">The labs sit beside the five daily games, open any time. They earn skill points of their own.</p> : <Link href="/how-it-works#science" className="h-more">See all {LABS.length} labs</Link>}
+      </div>
+    </section>
+  );
+}
 
 export function HowItWorks({ full = false }: { full?: boolean }) {
   return (
@@ -176,6 +201,7 @@ export function Parents({ full = false }: { full?: boolean }) {
                 <li><b>Logic and space</b>: finding a rule from examples, reasoning from clues, fitting shapes</li>
                 <li><b>Memory and focus</b>: holding a path in mind, searching carefully</li>
                 <li><b>How the world works</b>: predicting and testing heat, water and growth</li>
+                <li><b>Science labs</b>: changing one thing at a time, and seeing why it worked</li>
                 <li><b>AI skills</b>: deciding when AI should help, asking it clearly, and how AI learns from examples</li>
               </ul>
               <h3 className="s-h3">Privacy, plainly</h3>
@@ -193,13 +219,14 @@ export function Pricing() {
   return (
     <section className="s-sec" id="pricing">
       <div className="s-wrap">
-        <h2>Free while Figurd is in early access</h2>
-        <p className="s-lede">We&apos;re still building games and listening to families. Plans and prices will be announced before anything changes, and nothing will ever be charged without a grown-up choosing it.</p>
+        <h2>Figurd is free</h2>
+        <p className="s-lede">Every game and every science lab, on the web and on Android. If that ever changes we&apos;ll say so first, and nothing will ever be charged without a grown-up choosing it.</p>
         <div className="s-prices">
           <article className="on">
-            <small>Now</small><h3>Early access</h3><b className="s-price">Free</b>
-            <ul><li>5 new games every day</li><li>Free play with every game</li><li>Hints that never give the answer</li><li>The grown-ups&apos; page</li></ul>
+            <h3>Everything in Figurd</h3><b className="s-price">Free</b>
+            <ul><li>5 new games every day</li><li>Free play with every game</li><li>{LABS.length} science labs</li><li>Hints that never give the answer</li><li>The grown-ups&apos; page</li></ul>
             <Link href="/play" className="s-btn">Play today&apos;s games</Link>
+            <PlayStore />
           </article>
         </div>
       </div>

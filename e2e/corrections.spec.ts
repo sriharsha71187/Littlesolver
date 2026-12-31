@@ -14,10 +14,19 @@ test("days played counts every day and a missed day takes nothing away", async (
 test("the website makes no claims the app doesn't keep, and has a share picture", async ({ page, request }) => {
   for (const path of ["/", "/how-it-works", "/parents", "/pricing", "/privacy"]) {
     await page.goto(path);
-    await expect(page.locator("body")).not.toContainText(/No scores|own words, after every game|Placeholder|littlesolver\.app/i);
+    await expect(page.locator("body")).not.toContainText(/No scores|own words, after every game|Placeholder|early access|littlesolver\.app/i);
   }
   await page.goto("/");
   const url = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect(url).toBe("https://www.figurd.app/site/share.png");
   expect((await request.get("/site/share.png")).ok()).toBe(true);
+});
+
+test("the website shows every science lab and links to Google Play", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".s-labs li")).toHaveCount(3);
+  await expect(page.locator(".big .s-store")).toHaveAttribute("href", /play\.google\.com\/store\/apps\/details\?id=app\.littlesolver$/);
+  await page.goto("/how-it-works#science");
+  await expect(page.locator(".s-labs li")).toHaveCount(25);
+  await expect(page.locator("body")).not.toContainText(/early access/i);
 });

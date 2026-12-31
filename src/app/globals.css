@@ -429,6 +429,27 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .s-prices h3{font:700 24px/1.1 var(--head);margin:4px 0 0}
 .s-price{font:700 34px/1.1 var(--head);margin:4px 0 10px;letter-spacing:-.01em}
 .s-prices ul{padding-left:20px;margin:0 0 20px;font:500 16px/1.6 var(--body);flex:1}
+.s-store{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font:600 16px/1 var(--body);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.s-store svg{width:20px;height:20px}
+.s-prices .s-store{align-self:center;margin-top:8px}
+.s-foot .s-store{margin-top:8px}
+.s-science{background:#cdebf2}
+.s-science .s-lede{color:var(--ink-2)}
+.s-labs{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.s-labs li{background:var(--card);border-radius:24px;overflow:hidden;padding-bottom:20px;font:500 16px/1.4 var(--body);color:var(--ink-2)}
+.s-science .h-more{margin-top:28px}
+.s-labs img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;margin-bottom:16px}
+.s-labs b,.s-labs span{display:block;padding:0 20px}
+.s-labs b{font:700 22px/1.15 var(--head);color:var(--ink);margin-bottom:4px}
+.s-topic{margin:40px 0 0}
+.s-labs.all{margin-top:16px;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.s-labs.all li{border-radius:20px;padding-bottom:16px;font-size:15px}
+.s-labs.all b,.s-labs.all span{padding:0 16px}
+.s-labs.all b{font-size:18px}
+.s-labs.all img{margin-bottom:12px}
+.s-after{margin:40px 0 0}
+@media (max-width:900px){.s-labs.all{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.s-labs{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}.s-labs.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.s-labs.all b,.s-labs.all span{padding:0 12px}.s-labs.all b{font-size:16px}.s-labs.all li{font-size:14px}}
 .s-cta{padding:88px 0;background:var(--action)}
 .s-cta-in{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .s-cta h2{margin-bottom:8px}
