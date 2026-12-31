@@ -232,6 +232,7 @@ export const fossils = {
   all(l) { return [...new Set(this.levels[l - 1].c.flat())].sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11)); },
   start: () => [],
   check(l, order) {
+    if (order.length < this.all(l).length) return { ok: false, pair: [], say: "Place every fossil first." };
     for (const [i, c] of this.levels[l - 1].c.entries()) for (let k = 1; k < c.length; k++) if (order.indexOf(c[k - 1]) > order.indexOf(c[k])) return { ok: false, cliff: i, pair: [c[k - 1], c[k]], say: `Look at ${this.levels[l - 1].c.length > 1 ? `cliff ${"ABCD"[i]}` : "the cliff"} again. Which is deeper, the ${FOS[c[k - 1]].toLowerCase()} or the ${FOS[c[k]].toLowerCase()}?` };
     return { ok: true, say: `That's the right order, from the ${FOS[order[0]].toLowerCase()} up to the ${FOS[order[order.length - 1]].toLowerCase()}.` };
   },

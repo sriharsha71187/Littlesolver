@@ -150,7 +150,7 @@ function mountMix(ui, lv) {
   cup.g.position.set(0.1, 0, -1.5);
   const tag = d.tag(jar.g, "", 2.75), grains = {};
   function fill() {
-    const r = S.rng(17); Object.values(grains).forEach((g) => d.scene.remove(g.im)); solid = {};
+    const r = S.rng(17); Object.values(grains).forEach((g) => d.scene.remove(g.im));
     L.has.forEach((x) => { const im = new T.InstancedMesh(geo[x](), d.mat(STUFF[x][1]), N[x]); im.castShadow = true; im.frustumCulled = false; d.scene.add(im); const P = Array.from({ length: N[x] }, (_, i) => { const a = r() * 6.283, q = Math.sqrt(r()) * 0.74; return { p: new T.Vector3(JX + Math.cos(a) * q, 0.08 + (x === "cork" ? 0.35 + r() * 0.4 : r() * 0.55), Math.sin(a) * q), r: [r() * 3, r() * 3, r() * 3], a, q: r(), i }; }); grains[x] = { im, P }; put(x); });
     jar.g.position.set(JX, 0, 0); jar.g.rotation.z = 0; level(jar, L.wet ? 1 : 0); level(cup, 0); cup.g.visible = false; if (L.wet) { grains.salt.im.visible = false; }
     tag.textContent = L.wet ? "All mixed up in water" : "All mixed up"; sun.visible = false; magnet.visible = spoon.visible = false; d.draw();
