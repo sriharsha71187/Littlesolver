@@ -380,36 +380,12 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .s-btn.small{--e:4px;min-height:42px;padding:0 18px;font-size:15px;border-radius:12px}
 .s-btn .long{white-space:pre}
 .s-btn.ghost{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule),0 var(--e) 0 0 var(--edge)}
-.s-link{display:inline-grid;place-items:center;min-height:54px;padding:0 20px;border-radius:var(--r-ctl);font:600 17px/1 var(--body);color:var(--ink);text-decoration:none;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule),0 5px 0 0 var(--edge)}
-.s-link:hover{background:var(--paper-2)}
 .site h1{font:700 clamp(40px,4.6vw,64px)/1.02 var(--head);letter-spacing:-.03em;margin:0 0 24px;max-width:14ch;text-wrap:balance}
 .site h2{font:700 clamp(32px,3.6vw,48px)/1.05 var(--head);letter-spacing:-.02em;margin:0 0 16px;max-width:20ch}
 .site h3{letter-spacing:-.01em}
 .s-lede{font:500 19px/1.55 var(--body);color:var(--muted);max-width:52ch;margin:0 0 24px}
 .s-lede.light{color:var(--on-wall)}
-.s-meta{margin:20px 0 0;font:500 15px/1.4 var(--body);color:var(--muted)}
 .s-room-tag{display:none}
-/* hero */
-.s-hero{padding:72px 0 88px;position:relative;overflow:clip}
-.s-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
-.s-hero-copy>p:first-of-type{font:500 21px/1.5 var(--body);color:var(--ink-2);max-width:32rem;margin:0 0 32px}
-.s-ctas{display:flex;gap:14px;flex-wrap:wrap}
-/* hero visual: the first exhibit, on its gallery mat */
-.s-exhibit{position:relative;background:var(--g-warm);border-radius:36px;padding:28px;display:grid;gap:16px}
-.s-exhibit::before{content:"";position:absolute;inset:auto -18px -18px 40%;height:62%;background:var(--g-core);border-radius:36px;z-index:-1}
-.s-ex-wall{display:flex;flex-direction:column;gap:14px}
-.s-ex-wall .placard{max-width:80%;grid-template-columns:minmax(0,1fr);order:0;margin:0}
-.s-ex-wall .placard h2{font:600 24px/1.1 var(--head);margin:0;max-width:none;letter-spacing:-.01em}
-.s-ex-wall .placard p{margin-top:6px}
-.s-ex-wall .plinth{margin:0}
-.s-ex-wall .jar{height:260px}
-.s-ex-deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 18px;align-items:center;background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
-.s-ex-deck .push{display:grid;place-items:center;text-align:center;min-width:0}
-.s-ex-deck .readout b{font-size:36px}
-.s-ex-deck .line{grid-column:1/-1;background:var(--paper);border-radius:16px;padding:10px 14px}
-.s-slider{display:block;height:8px;border-radius:4px;background:var(--paper-3);margin-top:12px;position:relative}
-.s-slider i{position:absolute;left:0;top:0;bottom:0;width:34%;border-radius:4px;background:var(--action)}
-.s-slider i::after{content:"";position:absolute;right:-10px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--card);box-shadow:0 0 0 3px var(--action)}
 /* sections */
 .s-sec{padding:96px 0}
 .s-sec.alt{background:var(--card)}
@@ -477,12 +453,7 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
   .s-nav .s-btn{margin-left:auto;white-space:nowrap;padding-inline:16px}
   .s-nav .s-btn .long{display:none}
   .s-nav-in{min-height:60px}
-  .s-hero{padding:40px 0 64px}
-  .s-hero-in,.s-two{grid-template-columns:minmax(0,1fr);gap:40px}
-  .s-hero-copy>p:first-of-type{font-size:19px}
-  .s-exhibit{padding:18px;border-radius:28px}
-  .s-exhibit::before{inset:auto -10px -10px 30%}
-  .s-ex-wall .jar{height:200px}
+  .s-two{grid-template-columns:minmax(0,1fr);gap:40px}
   .s-plan,.s-cards,.s-prices,.s-shots{grid-template-columns:minmax(0,1fr)}
   .s-room{min-height:0;padding-bottom:28px;padding-right:128px}
   .s-room img{width:88px;height:88px;top:50%;bottom:auto;translate:0 -50%}
@@ -1013,7 +984,6 @@ input[type=range]{width:100%;accent-color:var(--action);height:36px}
 .h-more{display:inline-block;font:600 17px/1.4 var(--body);color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .h-more:hover{color:var(--ink)}
 .h-rooms,.h-parents{padding:72px 0}
-@media (max-width:520px){.s-ex-deck{grid-template-columns:1fr}.s-ex-deck .readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.s-ex-deck .s-slider{margin-top:0}}
 
 /* ---------- Real-world rooms (Dec 2026): money, data, fair, build, fake ---------- */
 :root{

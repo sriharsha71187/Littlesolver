@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Jar } from "./exhibits";
 
 // The marketing site's shared sections.
 
@@ -36,35 +35,6 @@ export function SiteFooter() {
         <small>3D objects: Microsoft Fluent Emoji (MIT). No ads, no tracking cookies, no accounts.</small>
       </div>
     </footer>
-  );
-}
-
-export function Hero() {
-  return (
-    <section className="s-hero terr">
-      <div className="s-wrap s-hero-in">
-        <div className="s-hero-copy">
-          <h1>Five new puzzle games every day</h1>
-          <p>Every day brings 5 games picked at random, each a different kind of thinking: real-world problems, money, logic, AI and more. Play them in any order, then keep going in free play.</p>
-          <div className="s-ctas">
-            <Link href="/play" className="s-btn">Play today&apos;s games</Link>
-            <Link href="/how-it-works" className="s-link">How it works</Link>
-          </div>
-          <p className="s-meta">Ages 7 to 14+. Over 100 games. No account. Free in early access.</p>
-        </div>
-        <div className="s-exhibit" aria-label="An example game, guessing how many marbles are in a jar">
-          <div className="s-ex-wall">
-            <div className="placard"><span className="no">Game 1 of 5</span><h2>Guess the jar</h2><p>How many marbles? Don&apos;t count them all.</p></div>
-            <div className="plinth"><Jar count={112} palette={0} seed="site-hero" /></div>
-          </div>
-          <div className="s-ex-deck">
-            <span className="push" aria-hidden="true">Lock it in</span>
-            <div className="readout"><b>90</b><i className="s-slider" aria-hidden="true"><i /></i></div>
-            <div className="hintrow"><div className="line quiet">Guess first, then lock it in.</div><span className="hintbtn" aria-hidden="true">Hint</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -267,8 +237,8 @@ export function HomeRooms() {
   return (
     <section className="s-sec h-rooms">
       <div className="s-wrap">
-        <h2>Five new games every day</h2>
-        <p className="s-lede">Picked at random from thirteen kinds and over 100 games, so every day is a new mix. Free play has all of them, any time.</p>
+        <h2>Thirteen kinds of thinking</h2>
+        <p className="s-lede">Each day&apos;s five are picked at random from over 100 games, so every day is a new mix. Free play has all of them, any time.</p>
         <ul className="h-room-row">
           {HOME_ROOMS.map(([img, name]) => <li key={name}><img src={`/exhibits/${img}.webp`} alt="" /><span>{name}</span></li>)}
         </ul>
