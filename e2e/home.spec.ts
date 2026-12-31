@@ -51,7 +51,9 @@ test("home page: a guess made before the page has finished loading is kept", asy
   await page.getByLabel("Your guess").fill("105");
   go();
   await expect(async () => {
-    await page.getByRole("button", { name: "Lock it in" }).click({ timeout: 500 });
+    // Once a click has landed the button is gone, so only press it while it is still there.
+    const lock = page.getByRole("button", { name: "Lock it in" });
+    if (await lock.isVisible()) await lock.click({ timeout: 500 });
     await expect(page.getByRole("heading", { name: "112 marbles" })).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(page.getByText("You said 105. So close.")).toBeVisible();
