@@ -101,7 +101,8 @@ function bestStreak(dates: string[]) {
 export function badges(results: Result[]): Badge[] {
   const by = (s: Strand) => results.filter((r) => r.area === s && r.good).length;
   const areas = new Set(results.map((r) => r.area)).size;
-  const games = new Set(results.map((r) => r.game)).size;
+  const games = new Set(results.filter((r) => r.area !== "science").map((r) => r.game)).size;
+  const labs = new Set(results.filter((r) => r.area === "science" && r.good).map((r) => r.game)).size;
   const visits = loadLog().filter((d) => d.complete).map((d) => d.date);
   const streak = bestStreak(visits);
   const run = bestRun(results);
@@ -117,6 +118,7 @@ export function badges(results: Result[]): Badge[] {
     b("streak7", "Week of wonder", "rocket", "Finish all of the day's games 7 days in a row", streak, 7),
     b("ai", "AI guide", "robot", "Get 5 AI games right", by("ai"), 5),
     b("memory", "Elephant memory", "brain", "Get 5 memory games right", by("memory"), 5),
+    b("labs", "Lab scientist", "test-tube", "Solve 10 different science labs", labs, 10),
     b("top", "Top level", "crown", "Get a game right at level 5", lvl5 ? 1 : 0, 1),
   ];
 }

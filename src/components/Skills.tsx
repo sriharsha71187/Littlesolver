@@ -4,17 +4,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STRAND_NAMES, STRANDS, startLevels, type Levels, type Strand } from "@/lib/daily";
+import "@/app/labs.css";
 import { loadProfile } from "@/lib/profile";
 import { areaStats, badges, loadResults, overallRank, rankOf, type AreaStats, type Badge } from "@/lib/stats";
 
 export const AREA_IMG: Record<Strand, string> = {
   solve: "light-bulb", estimate: "magnifier", number: "coin", logic: "gear", space: "puzzle",
   memory: "brain", attention: "eagle", world: "globe", ai: "robot",
-  money: "coin", data: "books", fair: "dice", build: "tool", fake: "magnifier", challenge: "crown",
+  money: "coin", data: "books", fair: "dice", build: "tool", fake: "magnifier", challenge: "crown", science: "test-tube",
 };
 export const AREA_ROOM: Record<Strand, string> = {
   solve: "solve", estimate: "warm", number: "core", logic: "logic", space: "space", memory: "memory", attention: "attention", world: "world", ai: "ai",
-  money: "money", data: "data", fair: "fair", build: "build", fake: "fake", challenge: "challenge",
+  money: "money", data: "data", fair: "fair", build: "build", fake: "fake", challenge: "challenge", science: "science",
 };
 
 export default function Skills() {
