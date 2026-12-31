@@ -15,7 +15,12 @@ export default defineConfig({
   outputDir: "e2e-results/artifacts",
   projects: [
     { name: "desktop-chrome", use: on({ ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }) },
-    { name: "desktop-firefox", use: on({ ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } }) },
+    { name: "desktop-firefox", use: {
+      ...on({ ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } }),
+      // Firefox without a window has no 3D on a machine with no graphics card, so the labs couldn't start.
+      // In CI it opens a real window on a virtual screen (xvfb-run in e2e.yml) and draws 3D in software.
+      ...(local ? {} : { headless: false, launchOptions: { firefoxUserPrefs: { "webgl.disabled": false, "webgl.force-enabled": true } } }),
+    } },
     { name: "desktop-safari", use: on({ ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } }) },
     { name: "iphone-se", use: on(devices["iPhone SE"]) },
     { name: "iphone-15-pro-max", use: on(devices["iPhone 15 Pro Max"]) },
