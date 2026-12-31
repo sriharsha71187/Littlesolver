@@ -48,7 +48,7 @@ const GALLERIES = [
   { n: 12, min: 5, name: "Fair or not?", what: "Fix an unfair spinner, pick the bag with the best chance, share the chores evenly.", img: "dice" },
   { n: 6, min: 5, name: "Shapes and space", what: "Turn and fit pieces into a crate with no gaps.", img: "basket" },
   { n: 13, min: 5, name: "Build and fix", what: "Test a paper plane, a bridge, a broken torch. Change one thing, test again.", img: "tool" },
-  { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then explain why.", img: "test-tube" },
+  { n: 3, min: 5, name: "How the world works", what: "Predict and run a melting, drying or sprouting race, then see what really happens.", img: "test-tube" },
   { n: 14, min: 5, name: "Real or fake?", what: "Spot the warning signs in a message, pick who would really know, decide before you share.", img: "speech-balloon" },
   { n: 15, min: 6, name: "Challenge", what: "Contest-style puzzles for ages 10 to 14+: magic squares, matchstick sums, folding cubes, weighing coins, truth-tellers and fibbers.", img: "crown" },
   { n: 4, min: 5, name: "AI skills", what: "Catch an AI's mistakes, fix bad training data, see how chat AI picks its next word, spot chatbot red flags, use AI to learn rather than copy.", img: "robot" },
@@ -95,7 +95,7 @@ export function Rules() {
           </ol>
         </div>
         <div className="s-sol">
-          <div className="s-handset" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 4c-3 1-5 4-4 8 2 7 8 13 15 15 4 1 7-1 8-4l-5-4-3 2c-3-1-6-4-7-7l2-3z" fill="var(--ink)" /></svg></div>
+          <img className="s-hint-img" src="/exhibits/light-bulb.webp" alt="" width={56} height={56} />
           <h3>Hints that never give it away</h3>
           <p>There&apos;s no chatty mascot. When a child is stuck, a small Hint button gives one short clue, a little more specific each time.</p>
           <p className="s-quote">&ldquo;Try counting just one row.&rdquo;</p>
@@ -175,7 +175,7 @@ export function Parents({ full = false }: { full?: boolean }) {
                 <li><b>Number sense</b>: fair sharing, remainders, balancing</li>
                 <li><b>Logic and space</b>: finding a rule from examples, reasoning from clues, fitting shapes</li>
                 <li><b>Memory and focus</b>: holding a path in mind, searching carefully</li>
-                <li><b>How the world works</b>: predicting, testing and explaining heat, water and growth</li>
+                <li><b>How the world works</b>: predicting and testing heat, water and growth</li>
                 <li><b>AI skills</b>: deciding when AI should help, asking it clearly, and how AI learns from examples</li>
               </ul>
               <h3 className="s-h3">Privacy, plainly</h3>
